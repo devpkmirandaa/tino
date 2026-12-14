@@ -13,10 +13,12 @@ import '../application/shopping_controller.dart';
 import '../domain/finished_purchase.dart';
 import '../domain/money.dart';
 import 'budget_seal_chip.dart';
+import 'purchase_saved.dart';
 
 /// Finalizar (design/telas/Folha-finalizar.dc.html): fora das abas. Mostra quanto
 /// vai pagar, o que ficou fora da lista e o mercado; "Concluir e guardar"
-/// faz o M11 e vai para o Histórico.
+/// faz o M11 e volta ao Comprar com o aviso "Compra guardada no Histórico"
+/// (Casa-momento-concluida).
 class FinishPage extends ConsumerStatefulWidget {
   const FinishPage({super.key});
 
@@ -37,7 +39,7 @@ class _FinishPageState extends ConsumerState<FinishPage> {
   /// M4 ao entrar: o valor conta de zero até o total.
   var _shownCents = 0;
 
-  /// M11: 400 ms depois do check, vai para o Histórico.
+  /// M11: 400 ms depois do check, volta ao Comprar.
   static const _leaveDelay = Duration(milliseconds: 400);
 
   @override
@@ -59,8 +61,9 @@ class _FinishPageState extends ConsumerState<FinishPage> {
       _phase = _Phase.saving;
       _failed = false;
     });
+    final int? id;
     try {
-      await ref.read(shoppingProvider.notifier).finish(place: _place.text);
+      id = await ref.read(shoppingProvider.notifier).finish(place: _place.text);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -75,7 +78,9 @@ class _FinishPageState extends ConsumerState<FinishPage> {
     TinoHaptics.success();
     setState(() => _phase = _Phase.done);
     await Future<void>.delayed(_leaveDelay);
-    if (mounted) context.go('/historico');
+    if (!mounted) return;
+    if (id != null) ref.read(purchaseSavedProvider.notifier).show(id);
+    context.go('/');
   }
 
   void _back() => context.canPop() ? context.pop() : context.go('/');

@@ -21,6 +21,7 @@ import 'cart_entrance.dart';
 import 'cart_item_row.dart';
 import 'cart_removal.dart';
 import 'item_detail_sheet.dart';
+import 'purchase_saved.dart';
 import 'scanner_page.dart';
 import 'scanner_route.dart';
 import 'type_price_sheet.dart';
@@ -170,14 +171,18 @@ class ShoppingPage extends ConsumerWidget {
                                 CartRowEntrance(
                                   key: ValueKey('cart-row-${item.id}'),
                                   play: entering.contains(item.id),
-                                  child: TinoItemRow(
-                                    key: ValueKey('cart-item-$i'),
-                                    title: cartItemName(item),
-                                    titleMuted: item.unnamed,
-                                    subtitle: cartItemDetail(item),
-                                    price: item.total.format(),
-                                    onPressed: () =>
-                                        showItemDetailSheet(context, item),
+                                  builder: (highlight) => CartRowSwipe(
+                                    item: item,
+                                    child: TinoItemRow(
+                                      key: ValueKey('cart-item-$i'),
+                                      title: cartItemName(item),
+                                      titleMuted: item.unnamed,
+                                      subtitle: cartItemDetail(item),
+                                      price: item.total.format(),
+                                      highlight: highlight,
+                                      onPressed: () =>
+                                          showItemDetailSheet(context, item),
+                                    ),
                                   ),
                                 ),
                             },
@@ -210,12 +215,17 @@ class ShoppingPage extends ConsumerWidget {
           child: Stack(
             children: [
               Positioned.fill(child: scroll),
-              // Aviso do M8 logo acima dos botões do rodapé.
+              // Avisos (item tirado, compra guardada) logo acima do rodapé.
               const Positioned(
                 left: TinoSpace.s16,
                 right: TinoSpace.s16,
                 bottom: TinoSpace.s8,
-                child: _Width(child: CartUndoToast()),
+                child: _Width(
+                  child: Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [CartUndoToast(), PurchaseSavedToast()],
+                  ),
+                ),
               ),
             ],
           ),

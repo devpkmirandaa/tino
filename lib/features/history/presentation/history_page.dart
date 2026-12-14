@@ -191,7 +191,7 @@ class _MonthGroup extends StatelessWidget {
                 CartRowEntrance(
                   key: ValueKey('history-row-${p.id}'),
                   play: p.id == fresh,
-                  child: _PurchaseRow(p, now: now),
+                  builder: (_) => _PurchaseRow(p, now: now),
                 ),
               ],
             ],

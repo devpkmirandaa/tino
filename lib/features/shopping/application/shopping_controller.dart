@@ -86,8 +86,9 @@ class ShoppingController extends AsyncNotifier<ShoppingSession> {
 
   /// Grava o que falta, finaliza a compra ativa (com o mercado, se houver)
   /// e começa uma nova, vazia. A lista usada fica toda desmarcada, pronta
-  /// para a próxima compra.
-  Future<void> finish({String? place}) async {
+  /// para a próxima compra. Devolve o id da compra guardada (nulo se não
+  /// havia compra ativa).
+  Future<int?> finish({String? place}) async {
     await _saving;
     final listId = _session.listId;
     final id = await ref
@@ -98,6 +99,7 @@ class ShoppingController extends AsyncNotifier<ShoppingSession> {
     ref.read(freshPurchaseProvider.notifier).set(id);
     ref.invalidate(historyProvider);
     if (listId != null) await ref.read(listsActionsProvider).uncheckAll(listId);
+    return id;
   }
 
   /// Aguarda as gravações pendentes (usado em testes).

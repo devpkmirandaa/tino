@@ -18,9 +18,14 @@ class TinoItemRow extends StatelessWidget {
     this.leading,
     this.onPressed,
     this.titleMuted = false,
+    this.highlight = 0,
   });
 
   final String title;
+
+  /// Realce de linha nova (Casa-momento-entrou), de 0 a 1: fundo vai para
+  /// `action-soft` e os textos para `action-soft-text`.
+  final double highlight;
 
   /// Título em `text-secondary` (ex.: "Sem nome", que não é nome de verdade).
   final bool titleMuted;
@@ -36,15 +41,18 @@ class TinoItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
+    final h = highlight.clamp(0.0, 1.0);
+    Color ink(Color base) => Color.lerp(base, c.actionSoftText, h)!;
     Widget row(bool pressed) => AnimatedContainer(
-      duration: tinoSurfacePressDuration,
+      // Durante o realce a cor muda a cada quadro: sem atraso.
+      duration: h > 0 ? Duration.zero : tinoSurfacePressDuration,
       curve: TinoCurves.easeOut,
       constraints: const BoxConstraints(minHeight: minHeight),
       padding: const EdgeInsets.symmetric(
         horizontal: TinoSpace.s16,
         vertical: TinoSpace.s12,
       ),
-      color: pressed ? c.surfaceSoft : c.surface,
+      color: pressed ? c.surfaceSoft : Color.lerp(c.surface, c.actionSoft, h),
       child: Row(
         children: [
           if (leading != null) ...[
@@ -59,13 +67,13 @@ class TinoItemRow extends StatelessWidget {
                 Text(
                   title,
                   style: TinoType.corpo.withColor(
-                    titleMuted ? c.textSecondary : c.textPrimary,
+                    ink(titleMuted ? c.textSecondary : c.textPrimary),
                   ),
                 ),
                 if (subtitle != null)
                   Text(
                     subtitle!,
-                    style: TinoType.secundario.withColor(c.textSecondary),
+                    style: TinoType.secundario.withColor(ink(c.textSecondary)),
                   ),
               ],
             ),
@@ -75,7 +83,7 @@ class TinoItemRow extends StatelessWidget {
             Text(
               price!,
               textAlign: TextAlign.right,
-              style: TinoType.preco.withColor(c.textPrimary),
+              style: TinoType.preco.withColor(ink(c.textPrimary)),
             ),
           ],
         ],

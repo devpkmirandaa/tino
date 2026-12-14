@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/motion/tino_springs.dart';
@@ -9,12 +8,13 @@ import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
 import '../application/shopping_controller.dart';
 import '../domain/cart.dart';
+import 'cart_item_row.dart';
 
 /// Item tirado do carrinho e a posição que ele ocupava, para desfazer.
 typedef RemovedItem = ({CartItem item, int index});
 
 /// M8 no Comprar: [leaving] são as linhas que ainda fazem a saída;
-/// [undo] é o último item tirado, com o aviso "Item tirado. Desfazer".
+/// [undo] é o último item tirado, com o aviso "X saiu do carrinho".
 typedef CartRemovalState = ({List<RemovedItem> leaving, RemovedItem? undo});
 
 final cartRemovalProvider = NotifierProvider<CartRemoval, CartRemovalState>(
@@ -34,13 +34,18 @@ class CartRemoval extends Notifier<CartRemovalState> {
   }
 
   /// Tira o item do carrinho na hora (o total já muda) e abre o desfazer.
-  void remove(String id) {
+  /// [animate] falso: a linha já saiu da tela por conta própria (deslizar
+  /// pra tirar), então não refaz a saída.
+  void remove(String id, {bool animate = true}) {
     final items = ref.read(shoppingProvider).value?.cart.items ?? const [];
     final index = items.indexWhere((i) => i.id == id);
     if (index < 0) return;
     final removed = (item: items[index], index: index);
     ref.read(shoppingProvider.notifier).remove(id);
-    state = (leaving: [...state.leaving, removed], undo: removed);
+    state = (
+      leaving: animate ? [...state.leaving, removed] : state.leaving,
+      undo: removed,
+    );
     _timer?.cancel();
     _timer = Timer(undoWindow, dismiss);
   }
@@ -152,109 +157,73 @@ class _CartRowExitState extends State<CartRowExit>
   }
 }
 
-/// Aviso "Item tirado. Desfazer" (M8): sobe de baixo (y 80 → 0,
-/// `confirmacao`). Usa as cores do tema oposto para destacar do fundo.
-class CartUndoToast extends ConsumerStatefulWidget {
+/// Deslizar pra esquerda tira o item (Casa-momento-tirado): por trás aparece
+/// `danger-soft` com a lixeira e "Tirar" em `danger-text` numa faixa de 96.
+/// Passar de 40% da largura tira; o aviso oferece desfazer.
+class CartRowSwipe extends ConsumerWidget {
+  const CartRowSwipe({super.key, required this.item, required this.child});
+  final CartItem item;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.tino;
+    return Dismissible(
+      key: ValueKey('swipe-${item.id}'),
+      direction: DismissDirection.endToStart,
+      background: const SizedBox.shrink(),
+      secondaryBackground: ColoredBox(
+        color: c.dangerSoft,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: SizedBox(
+            width: 96,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  TinoIcons.trash2,
+                  size: TinoSize.icon,
+                  color: c.dangerText,
+                ),
+                const SizedBox(height: TinoSpace.s2),
+                Text('Tirar', style: TinoType.rotulo.withColor(c.dangerText)),
+              ],
+            ),
+          ),
+        ),
+      ),
+      onDismissed: (_) => ref
+          .read(cartRemovalProvider.notifier)
+          .remove(item.id, animate: false),
+      child: child,
+    );
+  }
+}
+
+/// Aviso "Frango saiu do carrinho · Desfazer" (M8), por 4 s.
+class CartUndoToast extends ConsumerWidget {
   const CartUndoToast({super.key});
 
   @override
-  ConsumerState<CartUndoToast> createState() => _CartUndoToastState();
-}
-
-class _CartUndoToastState extends ConsumerState<CartUndoToast>
-    with SingleTickerProviderStateMixin {
-  late final _y = AnimationController.unbounded(vsync: this, value: 0);
-  RemovedItem? _shown;
-
-  @override
-  void dispose() {
-    _y.dispose();
-    super.dispose();
-  }
-
-  void _sync(RemovedItem? undo) {
-    if (undo == null) {
-      if (_shown == null) return;
-      final reduced = TinoMotion.reduced(context);
-      final hide = reduced
-          ? _y.animateTo(0, duration: TinoMotion.reducedFade)
-          : _y.animateWith(
-              TinoMotion.spring(TinoSprings.confirmacao, _y.value, 0),
-            );
-      hide.whenComplete(() {
-        if (mounted && ref.read(cartRemovalProvider).undo == null) {
-          setState(() => _shown = null);
-        }
-      });
-      return;
-    }
-    setState(() => _shown = undo);
-    if (TinoMotion.reduced(context)) {
-      _y.animateTo(1, duration: TinoMotion.reducedFade);
-    } else {
-      _y.animateWith(TinoMotion.spring(TinoSprings.confirmacao, _y.value, 1));
-    }
-    SemanticsService.sendAnnouncement(
-      View.of(context),
-      '${undo.item.name} tirado do carrinho.',
-      Directionality.of(context),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    ref.listen(cartRemovalProvider.select((s) => s.undo), (_, next) {
-      _sync(next);
-    });
-    final shown = _shown;
-    if (shown == null) return const SizedBox.shrink();
-    final reduced = TinoMotion.reduced(context);
-    final inverse = TinoColorScheme.of(
-      context.tino.brightness == Brightness.light
-          ? Brightness.dark
-          : Brightness.light,
-    );
-    return AnimatedBuilder(
-      animation: _y,
-      builder: (context, child) => reduced
-          ? Opacity(opacity: _y.value.clamp(0.0, 1.0), child: child)
-          : Transform.translate(
-              offset: Offset(0, 80 * (1 - _y.value)),
-              child: Opacity(opacity: _y.value.clamp(0.0, 1.0), child: child),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final undo = ref.watch(cartRemovalProvider.select((s) => s.undo));
+    final name = undo == null || undo.item.unnamed
+        ? 'Item'
+        : cartItemName(undo.item);
+    final message = '$name saiu do carrinho';
+    return TinoToastPresenter(
+      announcement: undo == null ? null : '$message.',
+      toast: undo == null
+          ? null
+          : TinoToast(
+              key: ValueKey('cart-undo-toast-${undo.item.id}'),
+              message: message,
+              actionLabel: 'Desfazer',
+              actionIcon: TinoIcons.undo2,
+              actionKey: const ValueKey('cart-undo'),
+              onAction: ref.read(cartRemovalProvider.notifier).undo,
             ),
-      child: Container(
-        key: const ValueKey('cart-undo-toast'),
-        padding: const EdgeInsets.only(
-          left: TinoSpace.s16,
-          right: TinoSpace.s4,
-        ),
-        decoration: BoxDecoration(
-          color: inverse.surface,
-          borderRadius: BorderRadius.circular(TinoRadius.cardCompact),
-          border: Border.all(
-            color: inverse.border,
-            width: TinoSize.borderWidth,
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Item tirado.',
-                style: TinoType.secundario.withColor(inverse.textPrimary),
-              ),
-            ),
-            Theme(
-              data: buildTinoTheme(inverse.brightness),
-              child: TinoButton.text(
-                key: const ValueKey('cart-undo'),
-                label: 'Desfazer',
-                onPressed: ref.read(cartRemovalProvider.notifier).undo,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
