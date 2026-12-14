@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lista, item excluído, escuro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..400,0..1,-25..0&amp;display=block" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0}
+.claro{--canvas:#F3F8F6;--surface:#FFFFFF;--surface-soft:#E7EFEC;--border:#D0DAD6;--text-primary:#111E19;--text-secondary:#505F59;--action:#1F6A4F;--on-action:#FFFFFF;--action-soft:#D3F0E2;--action-soft-text:#0B4F38;--info:#445DAD;--info-soft:#E2EBFF;--info-soft-text:#2C4188;--danger-text:#A4273F;--danger-soft:#FFE7E8;--track:#E7EFEC;--grad:0}
+.escuro{--canvas:#0D100F;--surface:#181B19;--surface-soft:#222524;--border:#313433;--text-primary:#EBF0EE;--text-secondary:#A2A6A4;--action:#9CDBBE;--on-action:#141615;--action-soft:#133529;--action-soft-text:#A6E0C6;--info:#A1B4F8;--info-soft:#222A44;--info-soft-text:#BBCBFF;--danger-text:#FF9DA5;--danger-soft:#441D22;--track:#262928;--grad:-25}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 0,'wght' 400,'GRAD' var(--grad),'opsz' 24;display:inline-block}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' var(--grad),'opsz' 24}
+.num{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.claro{--border-strong:#6B7470}.escuro{--border-strong:#8C908E}
+input{font:inherit;color:inherit}input::placeholder{color:var(--text-secondary)}
+.alvo{position:relative}.alvo::after{content:"";position:absolute;left:0;right:0;top:50%;height:48px;transform:translateY(-50%)}
+</style>
+</helmet>
+<div class="escuro" style="width: 390px; height: 844px; box-sizing: border-box; background: var(--canvas); color: var(--text-primary); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-direction: column;">
+
+  <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; padding: 56px 16px 12px; gap: 12px;">
+    <div style="display: flex; align-items: center; gap: 4px;">
+      <button type="button" aria-label="Voltar" style="width: 48px; height: 48px; margin-left: -12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;"><span class="ms" aria-hidden="true" style="font-size: 24px;">arrow_back</span></button>
+      <h1 style="margin: 0; flex-grow: 1; min-width: 0; font-size: 28px; line-height: 32px; font-weight: 800; letter-spacing: -0.02em;">Compras de hoje</h1>
+      <button type="button" aria-label="Mais opções da lista" style="width: 48px; height: 48px; margin-right: -12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--text-secondary);"><span class="ms" aria-hidden="true" style="font-size: 24px;">more_horiz</span></button>
+    </div>
+    <div style="margin-top: 4px; border-radius: 24px; background: var(--info-soft); color: var(--info-soft-text); padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
+        <span style="font-size: 15px; line-height: 22px; font-weight: 700;"><span class="num">2</span> de <span class="num">5</span> no carrinho</span>
+        <span style="font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.02em;">Em uso</span>
+      </div>
+      <div aria-hidden="true" style="height: 12px; border-radius: 999px; background: var(--surface);"><div style="width: 40%; height: 12px; border-radius: 999px; background: var(--info);"></div></div>
+    </div>
+    <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between;">
+      <h2 style="margin: 0; padding-left: 4px; font-size: 17px; line-height: 22px; font-weight: 700; letter-spacing: -0.01em;">Faltam <span class="num">3</span></h2>
+      <button type="button" style="height: 48px; padding: 0 4px 0 12px; margin-right: -4px; display: flex; align-items: center; gap: 4px; color: var(--text-secondary); font-size: 13px; line-height: 18px; font-weight: 600;">Por categoria<span class="ms" aria-hidden="true" style="font-size: 20px;">expand_more</span></button>
+    </div>
+    <div style="border-radius: 24px; background: var(--surface); overflow: hidden;">
+        <div style="padding: 16px 16px 4px; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.02em; color: var(--text-secondary);">Mercearia</div>
+        <div style="min-height: 64px; display: flex; align-items: center;">
+          <button type="button" role="checkbox" aria-checked="false" aria-label="Arroz no carrinho" style="width: 48px; height: 48px; margin-left: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--text-secondary);"><span class="ms" aria-hidden="true" style="font-size: 24px;">check_box_outline_blank</span></button>
+          <button type="button" style="flex-grow: 1; min-width: 0; min-height: 64px; padding: 12px 16px 12px 4px; box-sizing: border-box; text-align: left; display: flex; flex-direction: column;"><span style="font-size: 15px; line-height: 22px; font-weight: 500;">Arroz</span><span style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--text-secondary);"><span class="num">2</span> pacotes · <span class="num">5 kg</span></span></button>
+        </div>
+        <div style="padding: 20px 16px 4px; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.02em; color: var(--text-secondary);">Laticínios</div>
+        <div style="min-height: 64px; display: flex; align-items: center;">
+          <button type="button" role="checkbox" aria-checked="mixed" aria-label="Leite integral, 4 de 6 no carrinho" style="width: 48px; height: 48px; margin-left: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--info);"><span class="ms fill" aria-hidden="true" style="font-size: 24px;">indeterminate_check_box</span></button>
+          <button type="button" style="flex-grow: 1; min-width: 0; min-height: 64px; padding: 12px 16px 12px 4px; box-sizing: border-box; text-align: left; display: flex; flex-direction: column;"><span style="font-size: 15px; line-height: 22px; font-weight: 500;">Leite integral</span><span style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--text-secondary);"><span class="num">4</span> de <span class="num">6</span> caixas no carrinho</span></button>
+        </div>
+        <div style="padding: 20px 16px 4px; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.02em; color: var(--text-secondary);">Limpeza</div>
+        <div style="min-height: 64px; display: flex; align-items: center;">
+          <button type="button" role="checkbox" aria-checked="false" aria-label="Detergente no carrinho" style="width: 48px; height: 48px; margin-left: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--text-secondary);"><span class="ms" aria-hidden="true" style="font-size: 24px;">check_box_outline_blank</span></button>
+          <button type="button" style="flex-grow: 1; min-width: 0; min-height: 64px; padding: 12px 16px 12px 4px; box-sizing: border-box; text-align: left; display: flex; flex-direction: column;"><span style="font-size: 15px; line-height: 22px; font-weight: 500;">Detergente</span><span style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--text-secondary);"><span class="num">3</span> unidades</span></button>
+        </div>
+        <div style="height: 1px; background: var(--border);"></div>
+        <button type="button" aria-expanded="false" style="width: 100%; min-height: 56px; padding: 0 12px 0 16px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; text-align: left; color: var(--text-secondary);">
+          <span style="flex-grow: 1; font-size: 15px; line-height: 22px; font-weight: 600;">No carrinho · <span class="num">2</span></span>
+          <span class="ms" aria-hidden="true" style="font-size: 20px;">expand_more</span>
+        </button>
+    </div>
+  </div>
+
+  <div role="status" style="margin: 0 16px 12px; min-height: 48px; box-sizing: border-box; padding: 4px 4px 4px 16px; border-radius: 16px; background: var(--text-primary); color: var(--canvas); display: flex; align-items: center; gap: 12px;">
+    <span style="flex-grow: 1; font-size: 15px; line-height: 22px; font-weight: 500;">Café saiu da lista</span>
+    <button class="alvo" type="button" style="height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 4px; color: var(--action-soft); font-size: 15px; line-height: 20px; font-weight: 700;"><span class="ms" aria-hidden="true" style="font-size: 20px;">undo</span>Desfazer</button>
+  </div>
+  <div style="border-radius: 28px 28px 0 0; background: var(--surface); padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 12px;">
+    <label style="height: 56px; box-sizing: border-box; padding: 0 14px; border-radius: 16px; background: var(--surface-soft); display: flex; align-items: center; gap: 8px; color: var(--text-secondary);">
+      <span class="ms" aria-hidden="true" style="font-size: 24px;">add</span>
+      <input aria-label="Adicionar item" placeholder="Adicionar item" style="flex-grow: 1; min-width: 0; border: 0; background: transparent; padding: 0; font-size: 17px; line-height: 22px; font-weight: 600; outline: none; color: var(--text-primary);">
+    </label>
+    <div role="group" aria-label="Sugestões" style="display: flex; gap: 8px; overflow: hidden;"><button class="alvo" type="button" style="height: 40px; padding: 0 14px 0 10px; flex-shrink: 0; border-radius: 999px; background: var(--surface-soft); display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-weight: 600;"><span class="ms" aria-hidden="true" style="font-size: 18px;">add</span>Ovos</button><button class="alvo" type="button" style="height: 40px; padding: 0 14px 0 10px; flex-shrink: 0; border-radius: 999px; background: var(--surface-soft); display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-weight: 600;"><span class="ms" aria-hidden="true" style="font-size: 18px;">add</span>Pão francês</button><button class="alvo" type="button" style="height: 40px; padding: 0 14px 0 10px; flex-shrink: 0; border-radius: 999px; background: var(--surface-soft); display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-weight: 600;"><span class="ms" aria-hidden="true" style="font-size: 18px;">add</span>Banana</button><button class="alvo" type="button" style="height: 40px; padding: 0 14px 0 10px; flex-shrink: 0; border-radius: 999px; background: var(--surface-soft); display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-weight: 600;"><span class="ms" aria-hidden="true" style="font-size: 18px;">add</span>Açúcar</button></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

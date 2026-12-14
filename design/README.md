@@ -1,6 +1,6 @@
 # Tino · Pacote de design para implementação
 
-Versão 1 · 6 nov 2026 · base: Manual de marca provisório v0.2 e o canvas "Tino — Mapa de telas".
+Versão 2 · 14 dez 2026 · base: planta corrigida do Tino (telas claras e escuras) e tokens v3, que substituem o manual provisório v0.2.
 
 Coloque esta pasta na raiz do projeto como `design/` e peça ao Claude Code pra ler este arquivo primeiro.
 
@@ -10,8 +10,8 @@ Coloque esta pasta na raiz do projeto como `design/` e peça ao Claude Code pra 
 | --- | --- |
 | `tokens/tokens.json` | Cores (claro e escuro), tipografia, espaçamento, raios e tamanhos. Fonte única de valores. |
 | `assets/tino-wordmark.svg` | Wordmark positivo. Usar o arquivo, nunca recompor com fonte. |
-| `telas/*.html` | Referência visual das 11 telas, 390 × 844. Abra `telas/00-mapa.html` e navegue clicando. |
-| `specs/telas.md` | O que cada tela faz, componentes, estados, regras de texto e acessibilidade. |
+| `telas/*.dc.html` | Referência visual de cada tela e "momento", 390 × 844; `-escuro` é a versão escura. Abrem sem o `support.js` do editor original, mas HTML e CSS estão completos. |
+| `telas/canvas.json` | Título e posição de cada tela no mapa; o título diz o fluxo (ex.: "1c · Casa · compra ativa"). |
 | `motion/motion.md` | Molas, coreografia de cada interação (M1 a M12), háptico e som. |
 | `motion/prototipo.html` | As animações principais rodando de verdade, com câmera lenta e movimento reduzido. |
 
@@ -27,7 +27,7 @@ Coloque esta pasta na raiz do projeto como `design/` e peça ao Claude Code pra 
 ## Ordem sugerida
 
 1. Tema (tokens), fonte, ícones e o módulo de molas.
-2. Componentes base da tabela em `specs/telas.md` com o pressionar (M1).
+2. Componentes base, tirados das telas, com o pressionar (M1).
 3. Navegação de 3 abas + Comprar vazio e com itens.
 4. Scanner com M2, M3 e M4 (o coração do app).
 5. Detalhe do item (folha, M5 e M6).
@@ -42,4 +42,4 @@ Coloque esta pasta na raiz do projeto como `design/` e peça ao Claude Code pra 
 
 ## Pedido sugerido pro Claude Code
 
-> Leia `design/README.md`, `design/specs/telas.md` e `design/motion/motion.md`. Comece pelo passo 1 da ordem sugerida: gere o tema a partir de `design/tokens/tokens.json` e o módulo de molas, sem mexer em telas ainda. Me mostre o plano antes de editar.
+> Leia `design/README.md`, `design/telas/canvas.json` e `design/motion/motion.md`. Comece pelo passo 1 da ordem sugerida: gere o tema a partir de `design/tokens/tokens.json` e o módulo de molas, sem mexer em telas ainda. Me mostre o plano antes de editar.

@@ -1,0 +1,1252 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Casa-compra-ativa-escuro.dc.html": {
+   "h": 844,
+   "title": "1c · Casa · compra ativa · escuro",
+   "w": 390,
+   "x": 2510,
+   "y": 1240
+  },
+  "Casa-compra-ativa.dc.html": {
+   "h": 844,
+   "title": "1c · Casa · compra ativa · claro",
+   "w": 390,
+   "x": 2040,
+   "y": 1240
+  },
+  "Casa-lista-sem-orcamento-escuro.dc.html": {
+   "h": 844,
+   "title": "Variação da 1c · lista sem orçamento · escuro",
+   "w": 390,
+   "x": 3530,
+   "y": 1240
+  },
+  "Casa-lista-sem-orcamento.dc.html": {
+   "h": 844,
+   "title": "Variação da 1c · lista sem orçamento · claro",
+   "w": 390,
+   "x": 3060,
+   "y": 1240
+  },
+  "Casa-momento-entrou-escuro.dc.html": {
+   "h": 844,
+   "title": "Momento · item entrou · escuro",
+   "w": 390,
+   "x": 470,
+   "y": 2444
+  },
+  "Casa-momento-entrou.dc.html": {
+   "h": 844,
+   "title": "Momento · item entrou · claro",
+   "w": 390,
+   "x": 0,
+   "y": 2444
+  },
+  "Casa-momento-passou-escuro.dc.html": {
+   "h": 844,
+   "title": "Momento · passou do orçamento · escuro",
+   "w": 390,
+   "x": 3530,
+   "y": 2444
+  },
+  "Casa-momento-passou.dc.html": {
+   "h": 844,
+   "title": "Momento · passou do orçamento · claro",
+   "w": 390,
+   "x": 3060,
+   "y": 2444
+  },
+  "Casa-momento-perto-escuro.dc.html": {
+   "h": 844,
+   "title": "Momento · perto do limite · escuro",
+   "w": 390,
+   "x": 2510,
+   "y": 2444
+  },
+  "Casa-momento-perto.dc.html": {
+   "h": 844,
+   "title": "Momento · perto do limite · claro",
+   "w": 390,
+   "x": 2040,
+   "y": 2444
+  },
+  "Casa-momento-tirado-escuro.dc.html": {
+   "h": 844,
+   "title": "Momento · item tirado · escuro",
+   "w": 390,
+   "x": 1490,
+   "y": 2444
+  },
+  "Casa-momento-tirado.dc.html": {
+   "h": 844,
+   "title": "Momento · item tirado · claro",
+   "w": 390,
+   "x": 1020,
+   "y": 2444
+  },
+  "Casa-primeira-vez-escuro.dc.html": {
+   "h": 844,
+   "title": "1a · Casa · primeira vez · escuro",
+   "w": 390,
+   "x": 470,
+   "y": 1240
+  },
+  "Casa-primeira-vez.dc.html": {
+   "h": 844,
+   "title": "1a · Casa · primeira vez · claro",
+   "w": 390,
+   "x": 0,
+   "y": 1240
+  },
+  "Casa-sem-compra-escuro.dc.html": {
+   "h": 844,
+   "title": "1b · Casa · sem compra · escuro",
+   "w": 390,
+   "x": 1490,
+   "y": 1240
+  },
+  "Casa-sem-compra.dc.html": {
+   "h": 844,
+   "title": "1b · Casa · sem compra · claro",
+   "w": 390,
+   "x": 1020,
+   "y": 1240
+  },
+  "Main.dc.html": {
+   "h": 760,
+   "title": "Planta do Tino",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "Scanner-lendo-escuro.dc.html": {
+   "h": 844,
+   "title": "2b · Scanner · lendo · escuro",
+   "w": 390,
+   "x": 1490,
+   "y": 3648
+  },
+  "Scanner-lendo.dc.html": {
+   "h": 844,
+   "title": "2b · Scanner · lendo · claro",
+   "w": 390,
+   "x": 1020,
+   "y": 3648
+  },
+  "Scanner-lido-escuro.dc.html": {
+   "h": 844,
+   "title": "2c · Scanner · item lido · escuro",
+   "w": 390,
+   "x": 2510,
+   "y": 3648
+  },
+  "Scanner-lido.dc.html": {
+   "h": 844,
+   "title": "2c · Scanner · item lido · claro",
+   "w": 390,
+   "x": 2040,
+   "y": 3648
+  },
+  "Scanner-mirando.dc.html": {
+   "h": 844,
+   "title": "2a · Scanner · mirando · igual nos dois temas",
+   "w": 390,
+   "x": 0,
+   "y": 3648
+  },
+  "Scanner-editar.dc.html": {
+   "x": 3060,
+   "y": 3648,
+   "w": 390,
+   "h": 844,
+   "title": "2d · Editar item · por unidade · claro"
+  },
+  "Scanner-editar-escuro.dc.html": {
+   "x": 3530,
+   "y": 3648,
+   "w": 390,
+   "h": 844,
+   "title": "2d · Editar item · por unidade · escuro"
+  },
+  "Scanner-editar-quilo.dc.html": {
+   "x": 4080,
+   "y": 3648,
+   "w": 390,
+   "h": 844,
+   "title": "2e · Editar item · por quilo · claro"
+  },
+  "Scanner-editar-quilo-escuro.dc.html": {
+   "x": 4550,
+   "y": 3648,
+   "w": 390,
+   "h": 844,
+   "title": "2e · Editar item · por quilo · escuro"
+  },
+  "Scanner-momento-lanterna.dc.html": {
+   "x": 0,
+   "y": 5180,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · lanterna ligada · igual nos dois temas"
+  },
+  "Scanner-momento-outro-preco.dc.html": {
+   "x": 1020,
+   "y": 5180,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · já tem com outro preço · claro"
+  },
+  "Scanner-momento-outro-preco-escuro.dc.html": {
+   "x": 1490,
+   "y": 5180,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · já tem com outro preço · escuro"
+  },
+  "Scanner-momento-atacado.dc.html": {
+   "x": 2040,
+   "y": 5180,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · dois preços (atacado) · claro"
+  },
+  "Scanner-momento-atacado-escuro.dc.html": {
+   "x": 2510,
+   "y": 5180,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · dois preços (atacado) · escuro"
+  },
+  "Scanner-momento-nao-leu.dc.html": {
+   "x": 3060,
+   "y": 5180,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · não deu pra ler · claro"
+  },
+  "Scanner-momento-nao-leu-escuro.dc.html": {
+   "x": 3530,
+   "y": 5180,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · não deu pra ler · escuro"
+  },
+  "Scanner-momento-sem-preco.dc.html": {
+   "x": 4080,
+   "y": 5180,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · etiqueta sem preço · claro"
+  },
+  "Scanner-momento-sem-preco-escuro.dc.html": {
+   "x": 4550,
+   "y": 5180,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · etiqueta sem preço · escuro"
+  },
+  "Folha-orcamento.dc.html": {
+   "x": 0,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3a · Orçamento · definir · claro"
+  },
+  "Folha-orcamento-escuro.dc.html": {
+   "x": 470,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3a · Orçamento · definir · escuro"
+  },
+  "Folha-orcamento-mudar.dc.html": {
+   "x": 1020,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3b · Orçamento · mudar na compra · claro"
+  },
+  "Folha-orcamento-mudar-escuro.dc.html": {
+   "x": 1490,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3b · Orçamento · mudar na compra · escuro"
+  },
+  "Folha-lista.dc.html": {
+   "x": 2040,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3c · Escolher lista · com listas · claro"
+  },
+  "Folha-lista-escuro.dc.html": {
+   "x": 2510,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3c · Escolher lista · com listas · escuro"
+  },
+  "Folha-lista-vazia.dc.html": {
+   "x": 3060,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3d · Escolher lista · sem listas · claro"
+  },
+  "Folha-lista-vazia-escuro.dc.html": {
+   "x": 3530,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3d · Escolher lista · sem listas · escuro"
+  },
+  "Folha-digitar.dc.html": {
+   "x": 4080,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3e · Digitar · por unidade · claro"
+  },
+  "Folha-digitar-escuro.dc.html": {
+   "x": 4550,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3e · Digitar · por unidade · escuro"
+  },
+  "Folha-digitar-quilo.dc.html": {
+   "x": 5100,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3f · Digitar · por quilo · claro"
+  },
+  "Folha-digitar-quilo-escuro.dc.html": {
+   "x": 5570,
+   "y": 6554,
+   "w": 390,
+   "h": 844,
+   "title": "3f · Digitar · por quilo · escuro"
+  },
+  "Folha-finalizar.dc.html": {
+   "x": 0,
+   "y": 7928,
+   "w": 390,
+   "h": 844,
+   "title": "3g · Finalizar compra · claro"
+  },
+  "Folha-finalizar-escuro.dc.html": {
+   "x": 470,
+   "y": 7928,
+   "w": 390,
+   "h": 844,
+   "title": "3g · Finalizar compra · escuro"
+  },
+  "Casa-momento-concluida.dc.html": {
+   "x": 1020,
+   "y": 7928,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · compra concluída · claro"
+  },
+  "Casa-momento-concluida-escuro.dc.html": {
+   "x": 1490,
+   "y": 7928,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · compra concluída · escuro"
+  },
+  "Listas.dc.html": {
+   "x": 0,
+   "y": 9402,
+   "w": 390,
+   "h": 844,
+   "title": "4a · Minhas listas · claro"
+  },
+  "Listas-escuro.dc.html": {
+   "x": 470,
+   "y": 9402,
+   "w": 390,
+   "h": 844,
+   "title": "4a · Minhas listas · escuro"
+  },
+  "Listas-vazia.dc.html": {
+   "x": 1020,
+   "y": 9402,
+   "w": 390,
+   "h": 844,
+   "title": "4b · Minhas listas · vazia · claro"
+  },
+  "Listas-vazia-escuro.dc.html": {
+   "x": 1490,
+   "y": 9402,
+   "w": 390,
+   "h": 844,
+   "title": "4b · Minhas listas · vazia · escuro"
+  },
+  "Lista.dc.html": {
+   "x": 2040,
+   "y": 9402,
+   "w": 390,
+   "h": 844,
+   "title": "4c · Lista aberta · claro"
+  },
+  "Lista-escuro.dc.html": {
+   "x": 2510,
+   "y": 9402,
+   "w": 390,
+   "h": 844,
+   "title": "4c · Lista aberta · escuro"
+  },
+  "Lista-adicionando.dc.html": {
+   "x": 3060,
+   "y": 9402,
+   "w": 390,
+   "h": 844,
+   "title": "4d · Lista · adicionando item · claro"
+  },
+  "Lista-adicionando-escuro.dc.html": {
+   "x": 3530,
+   "y": 9402,
+   "w": 390,
+   "h": 844,
+   "title": "4d · Lista · adicionando item · escuro"
+  },
+  "Lista-vazia.dc.html": {
+   "x": 4080,
+   "y": 9402,
+   "w": 390,
+   "h": 844,
+   "title": "4e · Lista nova · vazia · claro"
+  },
+  "Lista-vazia-escuro.dc.html": {
+   "x": 4550,
+   "y": 9402,
+   "w": 390,
+   "h": 844,
+   "title": "4e · Lista nova · vazia · escuro"
+  },
+  "Lista-organizar.dc.html": {
+   "x": 0,
+   "y": 10776,
+   "w": 390,
+   "h": 844,
+   "title": "4f · Organizar lista · claro"
+  },
+  "Lista-organizar-escuro.dc.html": {
+   "x": 470,
+   "y": 10776,
+   "w": 390,
+   "h": 844,
+   "title": "4f · Organizar lista · escuro"
+  },
+  "Lista-editar-item.dc.html": {
+   "x": 1020,
+   "y": 10776,
+   "w": 390,
+   "h": 844,
+   "title": "4g · Editar item da lista · claro"
+  },
+  "Lista-editar-item-escuro.dc.html": {
+   "x": 1490,
+   "y": 10776,
+   "w": 390,
+   "h": 844,
+   "title": "4g · Editar item da lista · escuro"
+  },
+  "Lista-momento-excluido.dc.html": {
+   "x": 2040,
+   "y": 10776,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · item excluído da lista · claro"
+  },
+  "Lista-momento-excluido-escuro.dc.html": {
+   "x": 2510,
+   "y": 10776,
+   "w": 390,
+   "h": 844,
+   "title": "Momento · item excluído da lista · escuro"
+  },
+  "Historico.dc.html": {
+   "x": 0,
+   "y": 12390,
+   "w": 390,
+   "h": 844,
+   "title": "5a · Compras por mês · claro"
+  },
+  "Historico-escuro.dc.html": {
+   "x": 470,
+   "y": 12390,
+   "w": 390,
+   "h": 844,
+   "title": "5a · Compras por mês · escuro"
+  },
+  "Historico-vazio.dc.html": {
+   "x": 1020,
+   "y": 12390,
+   "w": 390,
+   "h": 844,
+   "title": "5b · Histórico vazio · claro"
+  },
+  "Historico-vazio-escuro.dc.html": {
+   "x": 1490,
+   "y": 12390,
+   "w": 390,
+   "h": 844,
+   "title": "5b · Histórico vazio · escuro"
+  },
+  "Resumo-compra.dc.html": {
+   "x": 2040,
+   "y": 12390,
+   "w": 390,
+   "h": 844,
+   "title": "5c · Resumo da compra · claro"
+  },
+  "Resumo-compra-escuro.dc.html": {
+   "x": 2510,
+   "y": 12390,
+   "w": 390,
+   "h": 844,
+   "title": "5c · Resumo da compra · escuro"
+  },
+  "Ajustes.dc.html": {
+   "x": 0,
+   "y": 14094,
+   "w": 390,
+   "h": 844,
+   "title": "6a · Ajustes · claro"
+  },
+  "Ajustes-escuro.dc.html": {
+   "x": 470,
+   "y": 14094,
+   "w": 390,
+   "h": 844,
+   "title": "6a · Ajustes · escuro"
+  },
+  "Sobre.dc.html": {
+   "x": 1020,
+   "y": 14094,
+   "w": 390,
+   "h": 844,
+   "title": "6b · Sobre o Tino · claro"
+  },
+  "Sobre-escuro.dc.html": {
+   "x": 1490,
+   "y": 14094,
+   "w": 390,
+   "h": 844,
+   "title": "6b · Sobre o Tino · escuro"
+  },
+  "Termos.dc.html": {
+   "x": 2040,
+   "y": 14094,
+   "w": 390,
+   "h": 844,
+   "title": "6c · Privacidade · claro"
+  },
+  "Termos-escuro.dc.html": {
+   "x": 2510,
+   "y": 14094,
+   "w": 390,
+   "h": 844,
+   "title": "6c · Privacidade · escuro"
+  },
+  "Termos-uso.dc.html": {
+   "x": 3060,
+   "y": 14094,
+   "w": 390,
+   "h": 844,
+   "title": "6d · Termos de uso · claro"
+  },
+  "Termos-uso-escuro.dc.html": {
+   "x": 3530,
+   "y": 14094,
+   "w": 390,
+   "h": 844,
+   "title": "6d · Termos de uso · escuro"
+  },
+  "Abertura.dc.html": {
+   "x": 0,
+   "y": 15818,
+   "w": 390,
+   "h": 844,
+   "title": "0a · Abertura · claro"
+  },
+  "Abertura-escuro.dc.html": {
+   "x": 470,
+   "y": 15818,
+   "w": 390,
+   "h": 844,
+   "title": "0a · Abertura · escuro"
+  },
+  "Boas-vindas.dc.html": {
+   "x": 1020,
+   "y": 15818,
+   "w": 390,
+   "h": 844,
+   "title": "0b · Boas-vindas · claro"
+  },
+  "Boas-vindas-escuro.dc.html": {
+   "x": 1490,
+   "y": 15818,
+   "w": 390,
+   "h": 844,
+   "title": "0b · Boas-vindas · escuro"
+  },
+  "Camera-antes.dc.html": {
+   "x": 2040,
+   "y": 15818,
+   "w": 390,
+   "h": 844,
+   "title": "0c · Câmera, antes de pedir · claro"
+  },
+  "Camera-antes-escuro.dc.html": {
+   "x": 2510,
+   "y": 15818,
+   "w": 390,
+   "h": 844,
+   "title": "0c · Câmera, antes de pedir · escuro"
+  },
+  "Camera-negada.dc.html": {
+   "x": 3060,
+   "y": 15818,
+   "w": 390,
+   "h": 844,
+   "title": "0d · Câmera bloqueada · claro"
+  },
+  "Camera-negada-escuro.dc.html": {
+   "x": 3530,
+   "y": 15818,
+   "w": 390,
+   "h": 844,
+   "title": "0d · Câmera bloqueada · escuro"
+  },
+  "Boas-vindas-animacao.dc.html": {
+   "x": 4080,
+   "y": 15818,
+   "w": 390,
+   "h": 844,
+   "title": "0b · Boas-vindas, animação · claro"
+  },
+  "Boas-vindas-animacao-escuro.dc.html": {
+   "x": 4550,
+   "y": 15818,
+   "w": 390,
+   "h": 844,
+   "title": "0b · Boas-vindas, animação · escuro"
+  },
+  "Notif-celular.dc.html": {
+   "x": 0,
+   "y": 17402,
+   "w": 390,
+   "h": 844,
+   "title": "7a · Notificações no celular · claro"
+  },
+  "Notif-celular-escuro.dc.html": {
+   "x": 470,
+   "y": 17402,
+   "w": 390,
+   "h": 844,
+   "title": "7a · Notificações no celular · escuro"
+  },
+  "Notif-permissao.dc.html": {
+   "x": 1020,
+   "y": 17402,
+   "w": 390,
+   "h": 844,
+   "title": "7b · Permissão pra avisar · claro"
+  },
+  "Notif-permissao-escuro.dc.html": {
+   "x": 1490,
+   "y": 17402,
+   "w": 390,
+   "h": 844,
+   "title": "7b · Permissão pra avisar · escuro"
+  },
+  "Aviso-termos.dc.html": {
+   "x": 2040,
+   "y": 17402,
+   "w": 390,
+   "h": 844,
+   "title": "7c · Termos mudaram · claro"
+  },
+  "Aviso-termos-escuro.dc.html": {
+   "x": 2510,
+   "y": 17402,
+   "w": 390,
+   "h": 844,
+   "title": "7c · Termos mudaram · escuro"
+  },
+  "Aviso-florence.dc.html": {
+   "x": 3060,
+   "y": 17402,
+   "w": 390,
+   "h": 844,
+   "title": "7d · Ajudar a Florence · claro"
+  },
+  "Aviso-florence-escuro.dc.html": {
+   "x": 3530,
+   "y": 17402,
+   "w": 390,
+   "h": 844,
+   "title": "7d · Ajudar a Florence · escuro"
+  },
+  "Aviso-novidade.dc.html": {
+   "x": 4080,
+   "y": 17402,
+   "w": 390,
+   "h": 844,
+   "title": "7e · Novidade da versão · claro"
+  },
+  "Aviso-novidade-escuro.dc.html": {
+   "x": 4550,
+   "y": 17402,
+   "w": 390,
+   "h": 844,
+   "title": "7e · Novidade da versão · escuro"
+  },
+  "Scanner-confirmar.dc.html": {
+   "h": 844,
+   "title": "2c+ · Confirmar item · adição direta desligada · claro",
+   "w": 390,
+   "x": 7140,
+   "y": 3648
+  },
+  "Scanner-confirmar-escuro.dc.html": {
+   "h": 844,
+   "title": "2c+ · Confirmar item · adição direta desligada · escuro",
+   "w": 390,
+   "x": 7610,
+   "y": 3648
+  },
+  "Casa-momento-limite.dc.html": {
+   "h": 844,
+   "title": "Momento · chegou no limite (100%) · claro",
+   "w": 390,
+   "x": 2550,
+   "y": 2444
+  },
+  "Casa-momento-limite-escuro.dc.html": {
+   "h": 844,
+   "title": "Momento · chegou no limite (100%) · escuro",
+   "w": 390,
+   "x": 3020,
+   "y": 2444
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-11-12T16:55:00Z",
+  "v": 1
+ },
+ "designSystems": [
+  {
+   "artifact": "https://claude.ai/artifact/BFnLRLhQYhhA9nrvtNNbx1",
+   "copiedAt": "2026-11-12T16:55:00Z",
+   "namespace": "tino",
+   "title": "Tino",
+   "version": "1794501521-1a67"
+  }
+ ],
+ "launch": {
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "casa",
+  "momentos",
+  "scanner",
+  "sc-mirando",
+  "sc-lendo",
+  "sc-lido",
+  "sc-editar",
+  "sc-quilo",
+  "sc-momentos",
+  "scm-lanterna",
+  "scm-outro",
+  "scm-atacado",
+  "scm-naoleu",
+  "scm-sempreco",
+  "folhas",
+  "f-orc",
+  "f-orc-mudar",
+  "f-lista",
+  "f-lista-vazia",
+  "f-digitar",
+  "finalizar",
+  "f-final",
+  "f-concluida",
+  "listas",
+  "l-listas",
+  "l-vazia",
+  "l-lista",
+  "l-add",
+  "l-nova",
+  "listas2",
+  "l-org",
+  "l-edit",
+  "l-excl",
+  "historico",
+  "h-mes",
+  "h-vazio",
+  "h-resumo",
+  "ajustes",
+  "a-aj",
+  "a-sobre",
+  "a-termos",
+  "entrada",
+  "e-ab",
+  "e-bv",
+  "e-ca",
+  "e-cn",
+  "e-anim",
+  "avisos",
+  "v-cel",
+  "v-perm",
+  "v-termos",
+  "v-flor",
+  "v-nov"
+ ],
+ "notes": {
+  "casa": {
+   "kind": "title1",
+   "maxW": 3920,
+   "text": "1 · Casa (aba Comprar) · aprovada",
+   "w": 240,
+   "x": 0,
+   "y": 1000
+  },
+  "momentos": {
+   "kind": "title1",
+   "maxW": 3920,
+   "text": "Momentos da casa · aprovados",
+   "w": 240,
+   "x": 0,
+   "y": 2204
+  },
+  "sc-lendo": {
+   "text": "A moldura aperta em volta da etiqueta e o selo mostra que está lendo. A folha sobe com o esqueleto assim que há imagem suficiente (mola suave). Os botões sobem junto com a folha.",
+   "w": 860,
+   "x": 1020,
+   "y": 4532
+  },
+  "sc-lido": {
+   "text": "Leu o preço: vibração leve, som lido e a moldura fica verde. O item já entrou no carrinho e o contador rola pra 4 itens. A câmera segue ativa: apontar pra próxima etiqueta lê de novo. Desfazer tira o item; o lápis abre o detalhe.",
+   "w": 860,
+   "x": 2040,
+   "y": 4532
+  },
+  "sc-mirando": {
+   "text": "Câmera sempre escura, nos dois temas. Fechar, Digitar e Lanterna ficam embaixo, no alcance do polegar. Em cima só o contador, que é leitura.",
+   "w": 390,
+   "x": 0,
+   "y": 4532
+  },
+  "scanner": {
+   "kind": "title1",
+   "maxW": 4940,
+   "text": "2 · Scanner e folha do item lido · aprovado",
+   "w": 240,
+   "x": 0,
+   "y": 3408
+  },
+  "sc-editar": {
+   "x": 3060,
+   "y": 4532,
+   "w": 860,
+   "text": "O lápis abre esta folha sobre o scanner. O total do item muda na hora, enquanto a pessoa mexe. Pronto fecha; arrastar pra baixo também fecha e guarda."
+  },
+  "sc-quilo": {
+   "x": 4080,
+   "y": 4532,
+   "w": 860,
+   "text": "Por quilo, quantidade vira peso. O campo de peso já abre com o teclado numérico, porque é o que falta preencher depois de pesar."
+  },
+  "sc-momentos": {
+   "kind": "title1",
+   "text": "Momentos do scanner · aprovados",
+   "x": 0,
+   "y": 4940,
+   "maxW": 4940
+  },
+  "scm-lanterna": {
+   "x": 0,
+   "y": 6064,
+   "w": 390,
+   "text": "Lanterna ligada: o botão fica verde e preenchido. Desliga sozinha ao fechar o scanner."
+  },
+  "scm-outro": {
+   "x": 1020,
+   "y": 6064,
+   "w": 860,
+   "text": "O item já estava no carrinho com outro preço. Os dois preços viram as opções; a etiqueta de agora vem marcada. Tocar escolhe e fecha. Sem botões de Atualizar e Manter."
+  },
+  "scm-atacado": {
+   "x": 2040,
+   "y": 6064,
+   "w": 860,
+   "text": "Os dois preços aparecem lado a lado. Com 6 ou mais, o Tino marca o atacado sozinho e mostra quanto economiza; abaixo do mínimo, volta pro varejo. Tocar no outro preço troca na mão."
+  },
+  "scm-naoleu": {
+   "x": 3060,
+   "y": 6064,
+   "w": 860,
+   "text": "Vibração leve duas vezes e som falhou. A folha troca a faixa de botões: Digitar como ação principal e a lanterna ao lado. Arrastar pra baixo volta a mirar."
+  },
+  "scm-sempreco": {
+   "x": 4080,
+   "y": 6064,
+   "w": 860,
+   "text": "A Florence leu o produto, mas a etiqueta não tem preço. O campo já abre com o teclado numérico; Adicionar coloca no carrinho."
+  },
+  "folhas": {
+   "kind": "title1",
+   "text": "3 · Folhas da casa · aprovadas",
+   "x": 0,
+   "y": 6314,
+   "maxW": 5960
+  },
+  "f-orc": {
+   "x": 0,
+   "y": 7438,
+   "w": 860,
+   "text": "Abre pela linha Orçamento da Próxima compra. O campo já vem em foco, com o teclado numérico; a folha sobe acima do teclado. Os atalhos de valor ficam logo acima do botão, no alcance do polegar."
+  },
+  "f-orc-mudar": {
+   "x": 1020,
+   "y": 7438,
+   "w": 860,
+   "text": "Abre tocando na barra durante a compra. Mostra quanto já está no carrinho. Tirar orçamento volta a barra pro progresso da lista, ou some se não houver lista."
+  },
+  "f-lista": {
+   "x": 2040,
+   "y": 7438,
+   "w": 860,
+   "text": "Abre pela linha Lista da Próxima compra. Tocar numa lista escolhe e fecha a folha. Sem lista fica por último. Nova lista abre a criação de lista."
+  },
+  "f-lista-vazia": {
+   "x": 3060,
+   "y": 7438,
+   "w": 860,
+   "text": "Na primeira vez ainda não há listas: um estado vazio com um botão só."
+  },
+  "f-digitar": {
+   "x": 4080,
+   "y": 7438,
+   "w": 1880,
+   "text": "Abre pelo botão do teclado, na casa ou no scanner. Mesmo formulário da edição, pra pessoa aprender uma vez só. O preço já vem em foco com o teclado numérico; o nome é opcional. Adicionar coloca no carrinho e fecha."
+  },
+  "finalizar": {
+   "kind": "title1",
+   "text": "Finalizar compra · aprovado",
+   "x": 0,
+   "y": 7688,
+   "maxW": 1880
+  },
+  "f-final": {
+   "x": 0,
+   "y": 8812,
+   "w": 860,
+   "text": "Abre pelo botão redondo de Finalizar. Total, quanto sobrou do orçamento e o que ficou fora da lista. O mercado é opcional e aparece depois no Histórico."
+  },
+  "f-concluida": {
+   "x": 1020,
+   "y": 8812,
+   "w": 860,
+   "text": "Concluir: o total desce até o resumo do mês com a mola festa, o carrinho esvazia, vibração média e depois leve, som finalizou. A casa volta pro estado sem compra, com o aviso e o atalho pro Histórico."
+  },
+  "listas": {
+   "kind": "title1",
+   "text": "4 · Listas · aprovada",
+   "x": 0,
+   "y": 9162,
+   "maxW": 4940
+  },
+  "l-listas": {
+   "x": 0,
+   "y": 10286,
+   "w": 860,
+   "text": "A lista em uso fica no topo, em índigo suave, com o progresso do carrinho. As outras ficam num bloco só, com quantos itens e quando foram usadas. Nova lista desceu pro rodapé, no alcance do polegar."
+  },
+  "l-vazia": {
+   "x": 1020,
+   "y": 10286,
+   "w": 860,
+   "text": "Estado vazio: ensina uma coisa e tem um botão só."
+  },
+  "l-lista": {
+   "x": 2040,
+   "y": 10286,
+   "w": 860,
+   "text": "Categorias num bloco só, com seções. A caixa marca o item; tocar no resto da linha abre a edição (sem lápis). Deslizar pro lado exclui, com Desfazer. Os já pegos ficam recolhidos no fim. Por categoria abre Organizar lista."
+  },
+  "l-add": {
+   "x": 3060,
+   "y": 10286,
+   "w": 860,
+   "text": "Campo e sugestões fixos embaixo. Enquanto digita, o Tino já diz a categoria e sugere nomes parecidos. Adicionar fica dentro do campo."
+  },
+  "l-nova": {
+   "x": 4080,
+   "y": 10286,
+   "w": 860,
+   "text": "Lista nova: estado vazio com uma frase só. O campo de adicionar já está à mão."
+  },
+  "listas2": {
+   "kind": "title1",
+   "text": "Folhas e momento da lista · aprovados",
+   "x": 0,
+   "y": 10536,
+   "maxW": 2900
+  },
+  "l-org": {
+   "x": 0,
+   "y": 11660,
+   "w": 860,
+   "text": "Abre por Por categoria. Manual troca pra ordem livre, arrastando cada item. A alça tem toque de 48. Arrastar segue o dedo um pra um."
+  },
+  "l-edit": {
+   "x": 1020,
+   "y": 11660,
+   "w": 860,
+   "text": "Abre tocando na linha do item. Nome, detalhe (peso, marca), quantidade e categoria. A lixeira exclui com Desfazer."
+  },
+  "l-excl": {
+   "x": 2040,
+   "y": 11660,
+   "w": 860,
+   "text": "Deslizar pro lado exclui (fundo framboesa suave revelado). O aviso com Desfazer aparece acima do campo de adicionar; vibração média e som removido."
+  },
+  "historico": {
+   "kind": "title1",
+   "text": "5 · Histórico · aprovado",
+   "x": 0,
+   "y": 12150,
+   "maxW": 2900
+  },
+  "h-mes": {
+   "x": 0,
+   "y": 13274,
+   "w": 860,
+   "text": "Barras dos últimos 6 meses; o mês atual em verde, os outros em trilho. Tocar numa barra troca o mês da lista. Total e número de compras em cima."
+  },
+  "h-vazio": {
+   "x": 1020,
+   "y": 13274,
+   "w": 860,
+   "text": "Aparece até a primeira compra finalizada. Sem botão: quem quer comprar vai pela aba Comprar."
+  },
+  "h-resumo": {
+   "x": 2040,
+   "y": 13274,
+   "w": 860,
+   "text": "Abre tocando numa compra. Total em destaque, quanto ficou do orçamento e os itens com preço em coluna. Quilo e atacado mostram a conta na linha de baixo."
+  },
+  "ajustes": {
+   "kind": "title1",
+   "text": "6 · Ajustes · aprovado",
+   "x": 0,
+   "y": 13854,
+   "maxW": 3920
+  },
+  "a-aj": {
+   "x": 0,
+   "y": 14978,
+   "w": 860,
+   "text": "Abre pela engrenagem do Comprar. Chaves no lugar das caixas de marcação. Adicionar direto, Sons e Vibração vêm ligados; Lembretes desligado; Enviar recortes vem desligado. Aparência em três opções."
+  },
+  "a-sobre": {
+   "x": 1020,
+   "y": 14978,
+   "w": 860,
+   "text": "Uma das três telas com a logo (junto com Abertura e Boas-vindas). Logotipo sozinho com 24 px de altura (o mesmo peso visual do título da tela), slogan e versão. Código aberto abre o GitHub."
+  },
+  "a-termos": {
+   "x": 2040,
+   "y": 14978,
+   "w": 1880,
+   "text": "Os dois documentos na mesma tela, trocados no seletor, com o texto do doc \"Termos de Uso e Política de Privacidade\". A tela rola; aqui aparece só o começo. Os campos entre colchetes ([RAZÃO SOCIAL], [CNPJ], [DATA]) esperam os dados reais."
+  },
+  "entrada": {
+   "kind": "title1",
+   "text": "0 · Entrada · aprovada",
+   "x": 0,
+   "y": 15578,
+   "maxW": 4940
+  },
+  "e-ab": {
+   "x": 0,
+   "y": 16702,
+   "w": 860,
+   "text": "Só o logotipo, 32 px, no centro, enquanto o app carrega. Sem frase, sem barra."
+  },
+  "e-bv": {
+   "x": 1020,
+   "y": 16702,
+   "w": 860,
+   "text": "Uma tela só, sem carrossel. Bloco verde em cima com a conta do Tino: preços somando em cima do total, em Inter grande. Embaixo o slogan, uma frase, Começar no alcance do polegar e o aceite dos termos numa linha. No escuro o bloco usa o verde escuro de superfície. Rever apresentação em Ajustes abre esta tela."
+  },
+  "e-ca": {
+   "x": 2040,
+   "y": 16702,
+   "w": 860,
+   "text": "Aparece no primeiro Escanear, antes do pedido do sistema. Agora não fecha e volta pra casa."
+  },
+  "e-cn": {
+   "x": 3060,
+   "y": 16702,
+   "w": 860,
+   "text": "Quando a câmera foi negada. Abrir ajustes leva pros ajustes do celular; Digitar abre a folha de digitar o preço."
+  },
+  "e-anim": {
+   "x": 4080,
+   "y": 16702,
+   "w": 860,
+   "text": "Animação em laço (6,6 s). Cada preço sobe com a mola viva, um a cada 0,6 s, e o total rola dígito por dígito a cada soma: 3,00 → 21,90 → 29,39 → 42,38. Com movimento reduzido ligado, a tela aparece pronta, sem animar."
+  },
+  "avisos": {
+   "kind": "title1",
+   "text": "7 · Avisos e notificações · aprovados",
+   "x": 0,
+   "y": 17162,
+   "maxW": 4940
+  },
+  "v-cel": {
+   "x": 0,
+   "y": 18286,
+   "w": 860,
+   "text": "Notificações locais, sem servidor. Compra esquecida: compra aberta há 3 horas, com Finalizar e Abrir. Lista pra hoje: só se a lista tiver dia marcado. As duas dependem da chave Lembretes, desligada de fábrica."
+  },
+  "v-perm": {
+   "x": 1020,
+   "y": 18286,
+   "w": 860,
+   "text": "Aparece ao ligar Lembretes em Ajustes, antes do pedido do sistema. Nunca na Boas-vindas."
+  },
+  "v-termos": {
+   "x": 2040,
+   "y": 18286,
+   "w": 860,
+   "text": "Uma vez, ao abrir depois de uma atualização com mudança relevante nos termos. Mudança pequena só troca a data em Termos e privacidade."
+  },
+  "v-flor": {
+   "x": 3060,
+   "y": 18286,
+   "w": 860,
+   "text": "Uma vez, ao voltar pra casa depois da primeira compra finalizada. Agora não encerra o assunto; a chave segue em Ajustes."
+  },
+  "v-nov": {
+   "x": 4080,
+   "y": 18286,
+   "w": 860,
+   "text": "Só pra mudança grande de versão. Folha alta com o bloco verde da Boas-vindas: a moldura do scanner lendo etiqueta e código de barras juntos. Selo \"Nova versão\", nome da versão em 32 px, uma frase e Entendi."
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Casa-primeira-vez.dc.html",
+  "Casa-primeira-vez-escuro.dc.html",
+  "Casa-sem-compra.dc.html",
+  "Casa-sem-compra-escuro.dc.html",
+  "Casa-compra-ativa.dc.html",
+  "Casa-compra-ativa-escuro.dc.html",
+  "Casa-lista-sem-orcamento.dc.html",
+  "Casa-lista-sem-orcamento-escuro.dc.html",
+  "Casa-momento-entrou.dc.html",
+  "Casa-momento-entrou-escuro.dc.html",
+  "Casa-momento-tirado.dc.html",
+  "Casa-momento-tirado-escuro.dc.html",
+  "Casa-momento-perto.dc.html",
+  "Casa-momento-perto-escuro.dc.html",
+  "Casa-momento-passou.dc.html",
+  "Casa-momento-passou-escuro.dc.html",
+  "Scanner-mirando.dc.html",
+  "Scanner-lendo.dc.html",
+  "Scanner-lendo-escuro.dc.html",
+  "Scanner-lido.dc.html",
+  "Scanner-lido-escuro.dc.html",
+  "Scanner-editar.dc.html",
+  "Scanner-editar-escuro.dc.html",
+  "Scanner-editar-quilo.dc.html",
+  "Scanner-editar-quilo-escuro.dc.html",
+  "Scanner-momento-lanterna.dc.html",
+  "Scanner-momento-outro-preco.dc.html",
+  "Scanner-momento-outro-preco-escuro.dc.html",
+  "Scanner-momento-atacado.dc.html",
+  "Scanner-momento-atacado-escuro.dc.html",
+  "Scanner-momento-nao-leu.dc.html",
+  "Scanner-momento-nao-leu-escuro.dc.html",
+  "Scanner-momento-sem-preco.dc.html",
+  "Scanner-momento-sem-preco-escuro.dc.html",
+  "Folha-orcamento.dc.html",
+  "Folha-orcamento-escuro.dc.html",
+  "Folha-orcamento-mudar.dc.html",
+  "Folha-orcamento-mudar-escuro.dc.html",
+  "Folha-lista.dc.html",
+  "Folha-lista-escuro.dc.html",
+  "Folha-lista-vazia.dc.html",
+  "Folha-lista-vazia-escuro.dc.html",
+  "Folha-digitar.dc.html",
+  "Folha-digitar-escuro.dc.html",
+  "Folha-digitar-quilo.dc.html",
+  "Folha-digitar-quilo-escuro.dc.html",
+  "Folha-finalizar.dc.html",
+  "Folha-finalizar-escuro.dc.html",
+  "Casa-momento-concluida.dc.html",
+  "Casa-momento-concluida-escuro.dc.html",
+  "Listas.dc.html",
+  "Listas-escuro.dc.html",
+  "Listas-vazia.dc.html",
+  "Listas-vazia-escuro.dc.html",
+  "Lista.dc.html",
+  "Lista-escuro.dc.html",
+  "Lista-adicionando.dc.html",
+  "Lista-adicionando-escuro.dc.html",
+  "Lista-vazia.dc.html",
+  "Lista-vazia-escuro.dc.html",
+  "Lista-organizar.dc.html",
+  "Lista-organizar-escuro.dc.html",
+  "Lista-editar-item.dc.html",
+  "Lista-editar-item-escuro.dc.html",
+  "Lista-momento-excluido.dc.html",
+  "Lista-momento-excluido-escuro.dc.html",
+  "Historico.dc.html",
+  "Historico-escuro.dc.html",
+  "Historico-vazio.dc.html",
+  "Historico-vazio-escuro.dc.html",
+  "Resumo-compra.dc.html",
+  "Resumo-compra-escuro.dc.html",
+  "Ajustes.dc.html",
+  "Ajustes-escuro.dc.html",
+  "Sobre.dc.html",
+  "Sobre-escuro.dc.html",
+  "Termos.dc.html",
+  "Termos-escuro.dc.html",
+  "Termos-uso.dc.html",
+  "Termos-uso-escuro.dc.html",
+  "Abertura.dc.html",
+  "Abertura-escuro.dc.html",
+  "Boas-vindas.dc.html",
+  "Boas-vindas-escuro.dc.html",
+  "Camera-antes.dc.html",
+  "Camera-antes-escuro.dc.html",
+  "Camera-negada.dc.html",
+  "Camera-negada-escuro.dc.html",
+  "Boas-vindas-animacao.dc.html",
+  "Boas-vindas-animacao-escuro.dc.html",
+  "Notif-celular.dc.html",
+  "Notif-celular-escuro.dc.html",
+  "Notif-permissao.dc.html",
+  "Notif-permissao-escuro.dc.html",
+  "Aviso-termos.dc.html",
+  "Aviso-termos-escuro.dc.html",
+  "Aviso-florence.dc.html",
+  "Aviso-florence-escuro.dc.html",
+  "Aviso-novidade.dc.html",
+  "Aviso-novidade-escuro.dc.html"
+ ],
+ "pages": [],
+ "title": "Planta do Tino"
+}

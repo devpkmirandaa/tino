@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Scanner, não deu pra ler, escuro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..400,0..1,-25..0&amp;display=block" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0}
+.claro{--surface:#FFFFFF;--surface-soft:#E7EFEC;--border:#D0DAD6;--text-primary:#111E19;--text-secondary:#505F59;--grad:0}
+.escuro{--surface:#181B19;--surface-soft:#222524;--border:#313433;--text-primary:#EBF0EE;--text-secondary:#A2A6A4;--grad:-25}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 0,'wght' 400,'GRAD' -25,'opsz' 24;display:inline-block}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' -25,'opsz' 24}
+.folha .ms{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' var(--grad),'opsz' 24}
+.num{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.claro{--action:#1F6A4F;--on-action:#FFFFFF;--action-soft:#D3F0E2;--action-soft-text:#0B4F38;--border-strong:#6B7470;--danger-text:#A4273F;--scrim:rgba(10,17,15,0.4)}
+.escuro{--action:#9CDBBE;--on-action:#141615;--action-soft:#133529;--action-soft-text:#A6E0C6;--border-strong:#8C908E;--danger-text:#FF9DA5;--scrim:rgba(0,0,0,0.6)}
+input{font:inherit;color:inherit}
+.claro{--info-soft:#E2EBFF;--info-soft-text:#2C4188}
+.escuro{--info-soft:#222A44;--info-soft-text:#BBCBFF}
+</style>
+</helmet>
+<div class="escuro" style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #0D100F; color: #EBF0EE; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #1C201E;">
+    <div style="position: absolute; left: -20px; right: -20px; top: 120px; height: 120px; display: flex; gap: 14px; align-items: flex-end;">
+      <div style="width: 70px; height: 96px; border-radius: 10px; background: #2D302F;"></div>
+      <div style="width: 54px; height: 120px; border-radius: 10px; background: #333635;"></div>
+      <div style="width: 90px; height: 80px; border-radius: 10px; background: #2B2E2D;"></div>
+      <div style="width: 62px; height: 110px; border-radius: 10px; background: #333635;"></div>
+      <div style="width: 80px; height: 90px; border-radius: 10px; background: #2D302F;"></div>
+    </div>
+    <div style="position: absolute; left: 0; right: 0; top: 240px; height: 16px; background: #373A39;"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 470px; height: 16px; background: #373A39;"></div>
+    <div style="position: absolute; left: 95px; top: 262px; width: 200px; box-sizing: border-box; padding: 10px 12px; border-radius: 6px; background: #F4F1E6; color: #262927; display: flex; flex-direction: column; gap: 2px; filter: blur(2.5px); transform: rotate(-7deg) translate(18px, 26px);">
+      <span style="font-family: Inter, system-ui, sans-serif; font-size: 10px; line-height: 13px; font-weight: 600; letter-spacing: 0.02em;">MOLHO DE TOMATE QUERO 240G</span>
+      <span style="display: flex; align-items: flex-start; gap: 3px; font-family: Inter, system-ui, sans-serif;"><span style="font-size: 13px; line-height: 16px; font-weight: 700; margin-top: 6px;">R$</span><span style="font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.02em;">3,00</span></span>
+    </div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; top: 56px; display: flex; justify-content: center;">
+    <div aria-label="3 itens, total R$ 25,50, faltam R$ 124,50 do orçamento" style="height: 40px; padding: 0 16px; border-radius: 999px; background: #0D100F; display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 13px; line-height: 18px; font-weight: 500; color: #A2A6A4;"><span class="num">3</span> itens</span>
+      <span class="num" style="font-size: 15px; line-height: 20px; font-weight: 600;">R$ 25,50</span>
+      <span aria-hidden="true" style="width: 1px; height: 16px; background: #313433;"></span>
+      <span style="font-size: 13px; line-height: 18px; font-weight: 500; color: #9CDBBE;">faltam <span class="num">R$ 124,50</span></span>
+    </div>
+  </div>
+  <svg aria-hidden="true" width="272" height="160" viewBox="0 0 272 160" fill="none" style="position: absolute; left: 59px; top: 234px;"><path d="M2 30V16A14 14 0 0 1 16 2h14M242 2h14a14 14 0 0 1 14 14v14M270 130v14a14 14 0 0 1-14 14h-14M30 158H16A14 14 0 0 1 2 144v-14" stroke="#EBF0EE" stroke-width="4" stroke-linecap="round"></path></svg>
+  <div class="folha" role="region" style="position: absolute; left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; background: var(--surface); color: var(--text-primary); padding: 8px 20px 32px; display: flex; flex-direction: column; gap: 16px;">
+    <div aria-hidden="true" style="width: 36px; height: 5px; border-radius: 999px; background: var(--border); align-self: center;"></div>
+    <div style="display: flex; align-items: flex-start; gap: 12px;">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+        <span style="font-size: 17px; line-height: 22px; font-weight: 700; letter-spacing: -0.01em;">Não deu pra ler. Quer digitar?</span>
+        <span style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--text-secondary);">Tente mais perto ou com a lanterna.</span>
+      </div>
+      <button type="button" aria-label="Fechar" style="width: 48px; height: 48px; margin: -8px -12px 0 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--text-secondary);"><span class="ms" aria-hidden="true" style="font-size: 24px;">close</span></button>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <button type="button" aria-label="Lanterna" aria-pressed="false" style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 999px; background: var(--surface-soft); display: flex; align-items: center; justify-content: center;"><span class="ms" aria-hidden="true" style="font-size: 24px;">flashlight_on</span></button>
+      <button type="button" style="flex-grow: 1; height: 56px; border-radius: 999px; background: var(--action); color: var(--on-action); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; line-height: 20px; font-weight: 700;"><span class="ms" aria-hidden="true" style="font-size: 24px;">keyboard</span>Digitar</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
