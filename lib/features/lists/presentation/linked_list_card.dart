@@ -20,11 +20,14 @@ typedef ActiveListSummary = ({
   List<String> pending,
 });
 
-/// Resumo da lista [listId], ou nulo enquanto carrega ou se ela sumiu.
+/// Resumo da lista [listId], ou nulo enquanto a lista ou os itens carregam,
+/// se der erro ou se ela sumiu: sem os itens confirmados, nada de contagem.
 ActiveListSummary? watchActiveList(WidgetRef ref, int listId) {
   final info = ref.watch(listProvider(listId)).value;
   if (info == null) return null;
-  final items = ref.watch(listItemsProvider(listId)).value ?? const [];
+  final itemsState = ref.watch(listItemsProvider(listId));
+  if (itemsState.hasError || !itemsState.hasValue) return null;
+  final items = itemsState.requireValue;
   final pending = [
     for (final s in arrangeList(
       items,

@@ -603,7 +603,7 @@ class _ListProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.tino;
     final done = '${list.done} de ${list.total} no carrinho';
-    final detail = '${list.name} · ${pendingSummary(list.pending)}';
+    final detail = '${list.name} · ${pendingSummary(list.total, list.pending)}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

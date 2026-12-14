@@ -1,9 +1,11 @@
 /// Textos do Comprar (design/telas/Casa-*.dc.html) que dependem de contas.
 library;
 
-/// O que falta da lista: "faltam arroz", "faltam arroz e café", "faltam
-/// arroz, café e mais 2". Sem nada faltando: "tudo no carrinho".
-String pendingSummary(List<String> pending) => switch (pending) {
+/// O que falta da lista de [total] itens: "faltam arroz", "faltam arroz e
+/// café", "faltam arroz, café e mais 2". Sem nada faltando: "tudo no
+/// carrinho"; lista sem itens: "lista sem itens".
+String pendingSummary(int total, List<String> pending) => switch (pending) {
+  _ when total == 0 => 'lista sem itens',
   [] => 'tudo no carrinho',
   [final a] => 'faltam $a',
   [final a, final b] => 'faltam $a e $b',

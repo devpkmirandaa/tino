@@ -53,12 +53,16 @@ void main() {
   });
 
   group('o que falta da lista', () {
+    test('lista sem itens não é "tudo no carrinho"', () {
+      expect(pendingSummary(0, []), 'lista sem itens');
+    });
+
     test('nenhum, um, dois e mais', () {
-      expect(pendingSummary([]), 'tudo no carrinho');
-      expect(pendingSummary(['arroz']), 'faltam arroz');
-      expect(pendingSummary(['arroz', 'café']), 'faltam arroz e café');
+      expect(pendingSummary(3, []), 'tudo no carrinho');
+      expect(pendingSummary(3, ['arroz']), 'faltam arroz');
+      expect(pendingSummary(3, ['arroz', 'café']), 'faltam arroz e café');
       expect(
-        pendingSummary(['arroz', 'café', 'leite', 'ovos']),
+        pendingSummary(6, ['arroz', 'café', 'leite', 'ovos']),
         'faltam arroz, café e mais 2',
       );
     });
