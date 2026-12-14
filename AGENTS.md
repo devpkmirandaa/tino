@@ -21,21 +21,24 @@ repositório, não em conversas.
 
 ## Design system
 
-Fonte da verdade: `docs/marca/` (manual provisório v0.2). Leia
+Fonte da verdade: `design/tokens/tokens.json` (v3) e a planta em
+`design/telas/` (`canvas.json` diz o fluxo de cada tela). Leia
 `docs/marca/README.md` antes de mexer em tela, componente ou asset visual;
-`design/tokens/tokens.json` traz cores claro/escuro, tipografia, espaçamento,
-raios e medidas.
+o manual provisório v0.2 foi substituído e só vale para essência, voz,
+símbolo e wordmark. Abra só o `.dc.html` da tela em questão.
 Vitrine: https://claude.ai/artifact/BFnLRLhQYhhA9nrvtNNbx1.
 
 - No código, só tokens semânticos (`canvas`, `surface`, `text-primary`,
   `action`…) via `lib/core/theme/`; nunca hex solto em widgets.
-- Plus Jakarta Sans só na escala do manual; preço em 700, numerais tabulares.
-- Lucide Outline, traço 2 px, 24/20 px; ativo muda só a cor. Nunca Filled.
-- Espaços 4, 8, 12, 16, 24, 32, 48. Raios: cartão 20, compacto 16,
-  botão/input 12, painel 24. Toque mínimo 48, input 52, contraste AA.
+- Plus Jakarta Sans no texto e Inter nos números, só na escala v3;
+  algarismos de largura fixa.
+- Material Symbols Rounded, peso 400, 24/20 px; ativo preenche (FILL 1).
+- Espaços 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. Raios: selo 8, item 12,
+  campo 16, cartão 24, folha 28, botão pílula. Toque mínimo 48, botão 56,
+  campo 52, contraste AA. App plano, sem degradê; véu no lugar de sombra.
 - Wordmark sempre pelo SVG (positivo em fundo claro, negativo em escuro).
-- Não invente símbolo da saúva, lockup, ícone do app ou componente aprovado;
-  o UI Kit é exploratório.
+- Não invente símbolo da saúva, lockup, ícone do app ou componente fora da
+  planta.
 - Antes de trocar token ou decisão definida, explique o motivo e peça
   aprovação. Se um token mudar, atualize `design/tokens/tokens.json` e avise
   que a vitrine no Claude precisa ser atualizada.
