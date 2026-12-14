@@ -46,6 +46,11 @@ ActiveListSummary? watchActiveList(WidgetRef ref, int listId) {
   );
 }
 
+/// Nome da lista [listId], ou nulo enquanto carrega. Serve para mostrar o
+/// vínculo mesmo quando o resumo dos itens ainda não está confirmado.
+String? watchListName(WidgetRef ref, int listId) =>
+    ref.watch(listProvider(listId)).value?.name;
+
 /// Abre a lista ligada à compra.
 void openActiveList(BuildContext context, int listId) =>
     context.go('/listas/$listId');

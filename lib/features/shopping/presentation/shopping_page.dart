@@ -469,12 +469,14 @@ class _TotalCard extends ConsumerWidget {
               ],
             ),
           ),
+          // Sem orçamento, a lista com resumo já aparece acima; sem resumo
+          // (itens carregando ou com erro) a linha curta mantém o vínculo.
           if (budget != null || list == null) ...[
             if (budget != null) ...[
               const SizedBox(height: TinoSpace.s12),
               const Divider(indent: TinoSpace.s4, endIndent: TinoSpace.s4),
             ],
-            _ListLink(list: list),
+            _ListLink(listId: listId, list: list),
           ],
         ],
       ),
@@ -658,24 +660,29 @@ class _ListProgress extends StatelessWidget {
 }
 
 /// Linha curta da lista no pé do cartão: "Compras de hoje · 2 de 6 no
-/// carrinho", ou "Usar uma lista" quando nenhuma está ligada.
+/// carrinho", ou "Usar uma lista" quando nenhuma está ligada. O vínculo vem
+/// de [listId]; [list] (o resumo) pode faltar enquanto os itens carregam.
 class _ListLink extends ConsumerWidget {
-  const _ListLink({required this.list});
+  const _ListLink({required this.listId, required this.list});
+  final int? listId;
   final ActiveListSummary? list;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.tino;
+    final listId = this.listId;
     final list = this.list;
-    final text = list == null
+    final text = listId == null
         ? 'Usar uma lista'
+        : list == null
+        ? watchListName(ref, listId) ?? 'Lista em uso'
         : '${list.name} · ${list.done} de ${list.total} no carrinho';
     return TinoPressable(
-      key: ValueKey(list == null ? 'use-list' : 'linked-list'),
-      onPressed: list == null
+      key: ValueKey(listId == null ? 'use-list' : 'linked-list'),
+      onPressed: listId == null
           ? () => chooseShoppingList(context, ref)
-          : () => openActiveList(context, list.id),
-      semanticLabel: list == null ? text : '$text. Abrir lista',
+          : () => openActiveList(context, listId),
+      semanticLabel: listId == null ? text : '$text. Abrir lista',
       excludeSemantics: true,
       builder: (context, _) => Container(
         constraints: const BoxConstraints(minHeight: TinoSize.touchTarget),
@@ -937,10 +944,14 @@ class _NextPurchase extends ConsumerWidget {
                 icon: TinoIcons.listChecks,
                 title: 'Lista',
                 hint: 'Cada item escaneado sai dela.',
-                value: list?.name,
-                onPressed: list == null
+                value: listId == null
+                    ? null
+                    : list?.name ??
+                          watchListName(ref, listId) ??
+                          'Lista em uso',
+                onPressed: listId == null
                     ? () => chooseShoppingList(context, ref)
-                    : () => openActiveList(context, list.id),
+                    : () => openActiveList(context, listId),
               ),
             ],
           ),
