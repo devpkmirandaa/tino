@@ -1,6 +1,7 @@
 /// Componentes base do Tino (planta em design/telas).
 library;
 
+export 'tino_amount.dart';
 export 'tino_button.dart';
 export 'tino_card.dart';
 export 'tino_cascade_block.dart';

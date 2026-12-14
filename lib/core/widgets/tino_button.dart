@@ -151,6 +151,7 @@ class TinoIconButton extends StatelessWidget {
     required this.onPressed,
     this.accent = false,
     this.compact = false,
+    this.muted = false,
   });
 
   final IconData icon;
@@ -160,13 +161,16 @@ class TinoIconButton extends StatelessWidget {
   /// Ícone em `action` em vez de `text-primary`.
   final bool accent;
 
+  /// Ícone em `text-secondary` (engrenagem de Ajustes, fechar).
+  final bool muted;
+
   /// Ícone de 20 em vez de 24; a área de toque continua 48.
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    final color = onPressed == null
+    final color = onPressed == null || muted
         ? c.textSecondary
         : accent
         ? c.action
@@ -183,6 +187,45 @@ class TinoIconButton extends StatelessWidget {
             size: compact ? TinoSize.iconCompact : TinoSize.icon,
             color: color,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão redondo de 56 da barra de ação: fundo `surface-soft`, ícone 24
+/// `text-primary` (Digitar, Finalizar). Sempre com rótulo de acessibilidade.
+class TinoRoundButton extends StatelessWidget {
+  const TinoRoundButton({
+    super.key,
+    required this.icon,
+    required this.semanticLabel,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String semanticLabel;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return TinoPressable(
+      onPressed: onPressed,
+      semanticLabel: semanticLabel,
+      excludeSemantics: true,
+      builder: (context, pressed) => AnimatedContainer(
+        duration: TinoButton._colorDuration,
+        width: TinoSize.buttonHeight,
+        height: TinoSize.buttonHeight,
+        decoration: BoxDecoration(
+          color: pressed ? c.border : c.surfaceSoft,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          size: TinoSize.icon,
+          color: onPressed == null ? c.textSecondary : c.textPrimary,
         ),
       ),
     );

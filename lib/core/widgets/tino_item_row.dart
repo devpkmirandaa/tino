@@ -5,8 +5,9 @@ import '../theme/tino_theme.dart';
 import 'tino_card.dart';
 import 'tino_pressable.dart';
 
-/// Linha de item: altura mín. 64, padding 12/16, nome 16/600, apoio 12/500
-/// `text-secondary`, preço 16/700 tabular à direita. Com [onPressed],
+/// Linha de item: altura mín. 64, padding 12/16, nome `corpo` 15/500, apoio
+/// `secundario` 13/500 `text-secondary`, preço `preco` (Inter 15/600) à
+/// direita. Com [onPressed],
 /// pressionar M1 (0,96 + fundo `surface-soft`).
 class TinoItemRow extends StatelessWidget {
   const TinoItemRow({
@@ -57,17 +58,15 @@ class TinoItemRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TinoType.corpoForte.withColor(
+                  style: TinoType.corpo.withColor(
                     titleMuted ? c.textSecondary : c.textPrimary,
                   ),
                 ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: TinoSpace.s4),
+                if (subtitle != null)
                   Text(
                     subtitle!,
-                    style: TinoType.caption.withColor(c.textSecondary),
+                    style: TinoType.secundario.withColor(c.textSecondary),
                   ),
-                ],
               ],
             ),
           ),
@@ -76,7 +75,7 @@ class TinoItemRow extends StatelessWidget {
             Text(
               price!,
               textAlign: TextAlign.right,
-              style: TinoType.corpo.withColor(c.textPrimary).money,
+              style: TinoType.preco.withColor(c.textPrimary),
             ),
           ],
         ],

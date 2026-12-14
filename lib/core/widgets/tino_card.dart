@@ -7,9 +7,9 @@ import 'tino_pressable.dart';
 /// Fundo que vai pra `surface-soft` ao pressionar cartões e linhas (M1).
 const tinoSurfacePressDuration = Duration(milliseconds: 120);
 
-/// Cartão: raio 20 (ou 16 compacto), padding 16, fundo `surface`, borda 1
-/// `border`, sem sombra. Com [onPressed], pressionar M1 (0,96 + fundo
-/// `surface-soft`).
+/// Cartão: raio 24 (ou 16 compacto), padding 16, fundo `surface` sobre o
+/// `canvas`, sem borda nem sombra (app plano). Com [onPressed], pressionar M1
+/// (0,96 + fundo `surface-soft`).
 class TinoCard extends StatelessWidget {
   const TinoCard({
     super.key,
@@ -32,8 +32,7 @@ class TinoCard extends StatelessWidget {
     final radius = BorderRadius.circular(
       compact ? TinoRadius.cardCompact : TinoRadius.card,
     );
-    // Recorta o conteúdo nos cantos (linhas com fundo próprio) e desenha a
-    // borda por cima, para o fundo das linhas não cobri-la.
+    // Recorta o conteúdo nos cantos (linhas com fundo próprio).
     Widget surface(bool pressed) => AnimatedContainer(
       duration: tinoSurfacePressDuration,
       curve: TinoCurves.easeOut,
@@ -42,10 +41,6 @@ class TinoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: pressed ? c.surfaceSoft : c.surface,
         borderRadius: radius,
-      ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: radius,
-        border: Border.all(color: c.border, width: TinoSize.borderWidth),
       ),
       child: child,
     );

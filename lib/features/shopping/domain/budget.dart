@@ -24,6 +24,33 @@ int budgetUsedPercent(Money total, Money budget) {
   return total.cents * 100 ~/ budget.cents;
 }
 
+/// A barra do orçamento vai até 110%: o que passou do limite ainda aparece.
+const budgetBarMaxPercent = 110;
+
+/// Marcas fixas da barra: 90% (perto) e 100% (limite), em fração da largura.
+const budgetBarNearMark = nearBudgetPercent / budgetBarMaxPercent;
+const budgetBarLimitMark = 100 / budgetBarMaxPercent;
+
+/// Largura preenchida da barra, de 0 a 1, na escala de 0 a 110%.
+double budgetBarFraction(Money total, Money budget) {
+  if (budget.cents <= 0) throw ArgumentError("Orçamento deve ser positivo");
+  final f = total.cents * 100 / (budget.cents * budgetBarMaxPercent);
+  return f.clamp(0.0, 1.0);
+}
+
+/// Frase sob a barra: "Faltam R$ X do orçamento", "R$ X pra chegar no
+/// limite" (a partir de 90%), "Você chegou no limite" (exato) ou "R$ X acima
+/// do orçamento".
+String budgetLine(Money total, Money budget) {
+  final left = budget - total;
+  return switch (budgetStatus(total, budget)) {
+    BudgetStatus.over => '${(total - budget).format()} acima do orçamento',
+    BudgetStatus.near when left.cents == 0 => 'Você chegou no limite',
+    BudgetStatus.near => '${left.format()} pra chegar no limite',
+    _ => 'Faltam ${left.format()} do orçamento',
+  };
+}
+
 /// A compra acabou de passar de 90% do orçamento por gasto: o total subiu,
 /// com o mesmo orçamento, de "dentro" para "perto". Mudar o orçamento não
 /// conta, e pular direto para "passou" fica com o aviso de 100%.

@@ -10,116 +10,42 @@ import '../domain/shopping_list.dart';
 import 'list_card.dart';
 import 'lists_sheets.dart';
 
-/// Em Comprar: faixa da lista ligada à compra (fundo `info`), com o que já
-/// está no carrinho e o que falta. Tocar abre a lista; o X desliga a lista
-/// da compra. Itens que entram no carrinho são riscados sozinhos.
-class ActiveListBand extends ConsumerWidget {
-  const ActiveListBand(this.listId, {super.key});
-  final int listId;
+/// Lista ligada à compra, como o Comprar mostra: nome, quantos itens já
+/// estão no carrinho e o que falta, na ordem em que aparece na Lista.
+typedef ActiveListSummary = ({
+  int id,
+  String name,
+  int done,
+  int total,
+  List<String> pending,
+});
 
-  /// Quantos nomes do que falta aparecem antes das reticências.
-  static const _preview = 2;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.tino;
-    final info = ref.watch(listProvider(listId)).value;
-    if (info == null) return const SizedBox.shrink();
-    final items = ref.watch(listItemsProvider(listId)).value ?? const [];
-    // O que falta, na ordem em que aparece na Lista.
-    final pending = [
-      for (final s in arrangeList(
-        items,
-        info.order,
-        categoryOrder: info.categoryOrder,
-      ))
-        for (final i in s.items)
-          if (!i.done) i.name,
-    ];
-    final done = items.length - pending.length;
-    final detail = items.isEmpty
-        ? 'Lista sem itens'
-        : pending.isEmpty
-        ? 'Tudo da lista no carrinho'
-        : '$done de ${items.length} no carrinho · faltam '
-              '${pending.take(_preview).join(', ')}'
-              '${pending.length > _preview ? '…' : ''}';
-    return TinoPressable(
-      key: const ValueKey('linked-list'),
-      onPressed: () => context.go('/listas/${info.id}'),
-      scale: TinoPressScale.surface,
-      semanticLabel: 'Lista ${info.name}. $detail. Abrir lista',
-      excludeSemantics: true,
-      builder: (context, _) => Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.fromLTRB(
-          TinoSpace.s16,
-          TinoSpace.s4,
-          TinoSpace.s4,
-          TinoSpace.s4,
-        ),
-        decoration: BoxDecoration(
-          color: c.infoSoft,
-          borderRadius: BorderRadius.circular(TinoRadius.cardCompact),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              TinoIcons.listChecks,
-              size: TinoSize.icon,
-              color: c.infoSoftText,
-            ),
-            const SizedBox(width: TinoSpace.s12),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: TinoSpace.s4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      info.name,
-                      style: TinoType.label.withColor(c.infoSoftText),
-                    ),
-                    Text(
-                      detail,
-                      style: TinoType.caption.withColor(c.infoSoftText),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            _StopButton(
-              onPressed: () =>
-                  ref.read(shoppingProvider.notifier).setList(null),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// X sobre o fundo `info`: o ícone usa `on-info`, não o `text-primary` do
-/// tema (que no escuro some no azul-glacial).
-class _StopButton extends StatelessWidget {
-  const _StopButton({required this.onPressed});
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => TinoPressable(
-    onPressed: onPressed,
-    semanticLabel: 'Parar de usar a lista',
-    excludeSemantics: true,
-    builder: (context, _) => SizedBox.square(
-      dimension: TinoSize.touchTarget,
-      child: Icon(
-        TinoIcons.x,
-        size: TinoSize.iconCompact,
-        color: context.tino.infoSoftText,
-      ),
-    ),
+/// Resumo da lista [listId], ou nulo enquanto carrega ou se ela sumiu.
+ActiveListSummary? watchActiveList(WidgetRef ref, int listId) {
+  final info = ref.watch(listProvider(listId)).value;
+  if (info == null) return null;
+  final items = ref.watch(listItemsProvider(listId)).value ?? const [];
+  final pending = [
+    for (final s in arrangeList(
+      items,
+      info.order,
+      categoryOrder: info.categoryOrder,
+    ))
+      for (final i in s.items)
+        if (!i.done) i.name,
+  ];
+  return (
+    id: info.id,
+    name: info.name,
+    done: items.length - pending.length,
+    total: items.length,
+    pending: pending,
   );
 }
+
+/// Abre a lista ligada à compra.
+void openActiveList(BuildContext context, int listId) =>
+    context.go('/listas/$listId');
 
 /// Seletor "Usar uma lista": folha com as listas que ainda têm o que pegar,
 /// nos mesmos cartões da aba Listas (design/telas/Listas.dc.html).

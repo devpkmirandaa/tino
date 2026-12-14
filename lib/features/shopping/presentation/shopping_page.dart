@@ -6,12 +6,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
+import '../../history/domain/history_summary.dart';
 import '../../lists/presentation/linked_list_card.dart';
-import '../../settings/data/settings_preferences.dart';
+import '../application/camera_access.dart';
 import '../application/shopping_controller.dart';
 import '../domain/budget.dart';
 import '../domain/cart.dart';
-import '../application/camera_access.dart';
+import '../domain/finished_purchase.dart';
+import '../domain/home_summary.dart';
+import '../domain/money.dart';
 import 'budget_sheet.dart';
 import 'camera_sheets.dart';
 import 'cart_entrance.dart';
@@ -22,7 +25,8 @@ import 'scanner_page.dart';
 import 'scanner_route.dart';
 import 'type_price_sheet.dart';
 
-/// Aba inicial (design/telas/Casa-sem-compra.dc.html e Casa-compra-ativa).
+/// Aba inicial, a Casa da planta (design/telas/Casa-*.dc.html): primeira
+/// vez, sem compra, compra ativa e lista sem orçamento.
 class ShoppingPage extends ConsumerWidget {
   const ShoppingPage({super.key});
 
@@ -54,55 +58,92 @@ class ShoppingPage extends ConsumerWidget {
     final loading = !state.hasValue;
     final session = state.value ?? const ShoppingSession();
     final items = session.cart.items;
-    final listId = session.listId;
     final entering = ref.watch(cartEntranceProvider).playing;
     final leaving = ref.watch(cartRemovalProvider).leaving;
+    final empty = items.isEmpty && leaving.isEmpty;
 
-    final header = [
-      Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                'Comprar',
-                style: TinoType.tela.withColor(c.textPrimary),
+    final header = Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              'Comprar',
+              style: TinoType.tituloTela.withColor(c.textPrimary),
+            ),
+          ),
+        ),
+        Transform.translate(
+          // O ícone alinha com a margem; a área de toque passa dela.
+          offset: const Offset(TinoSpace.s12, 0),
+          child: TinoIconButton(
+            key: const ValueKey('open-settings'),
+            icon: TinoIcons.settings,
+            semanticLabel: 'Ajustes',
+            muted: true,
+            onPressed: () => context.push('/ajustes'),
+          ),
+        ),
+      ],
+    );
+
+    final Widget scroll;
+    if (empty) {
+      final history = ref.watch(historyProvider).value;
+      scroll = CustomScrollView(
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                TinoSpace.s16,
+                TinoSpace.s8,
+                TinoSpace.s16,
+                TinoSpace.s12,
+              ),
+              child: _Width(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    header,
+                    const SizedBox(height: TinoSpace.s24),
+                    if (history == null)
+                      const SizedBox.shrink()
+                    else if (history.isEmpty)
+                      const _FirstTimeCard()
+                    else
+                      _SpentCard(history),
+                    const Spacer(),
+                    const SizedBox(height: TinoSpace.s24),
+                    _NextPurchase(session),
+                  ],
+                ),
               ),
             ),
           ),
-          TinoIconButton(
-            key: const ValueKey('open-settings'),
-            icon: TinoIcons.settings2,
-            semanticLabel: 'Ajustes',
-            onPressed: () => context.push('/ajustes'),
-          ),
         ],
-      ),
-      const SizedBox(height: TinoSpace.s16),
-      _TotalCard(session),
-      if (listId != null) ...[
-        const SizedBox(height: TinoSpace.s16),
-        ActiveListBand(listId),
-      ],
-    ];
-
-    final scroll = CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            TinoSpace.s16,
-            TinoSpace.s16,
-            TinoSpace.s16,
-            TinoSpace.s16,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: _Width(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ...header,
-                  if (items.isNotEmpty || leaving.isNotEmpty) ...[
-                    const SizedBox(height: TinoSpace.s16),
+      );
+    } else {
+      scroll = CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              TinoSpace.s16,
+              TinoSpace.s8,
+              TinoSpace.s16,
+              TinoSpace.s16,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: _Width(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    header,
+                    const SizedBox(height: TinoSpace.s12),
+                    _TotalCard(session),
+                    const SizedBox(height: TinoSpace.s24),
+                    const _SectionTitle('No carrinho'),
+                    const SizedBox(height: TinoSpace.s8),
                     TinoCard(
                       padding: EdgeInsets.zero,
                       child: Column(
@@ -111,7 +152,7 @@ class ShoppingPage extends ConsumerWidget {
                             items,
                             leaving,
                           ).indexed) ...[
-                            if (i > 0) const Divider(),
+                            if (i > 0) const Divider(indent: TinoSpace.s16),
                             switch (row) {
                               (item: final item, leaving: true) => CartRowExit(
                                 key: ValueKey('cart-exit-${item.id}'),
@@ -144,33 +185,24 @@ class ShoppingPage extends ConsumerWidget {
                         ],
                       ),
                     ),
+                    if (items.isNotEmpty) ...[
+                      const SizedBox(height: TinoSpace.s8),
+                      TinoButton.text(
+                        key: const ValueKey('clear-cart'),
+                        label: 'Limpar carrinho',
+                        icon: TinoIcons.trash2,
+                        muted: true,
+                        onPressed: () => _confirmClear(context, ref),
+                      ),
+                    ],
                   ],
-                  if (items.isNotEmpty) ...[
-                    const SizedBox(height: TinoSpace.s16),
-                    TinoButton.outlined(
-                      key: const ValueKey('finish'),
-                      label: 'Finalizar compra',
-                      accent: true,
-                      expand: true,
-                      onPressed: () => context.push('/finalizar'),
-                    ),
-                    const SizedBox(height: TinoSpace.s8),
-                    TinoButton.text(
-                      key: const ValueKey('clear-cart'),
-                      label: 'Limpar carrinho',
-                      icon: TinoIcons.trash2,
-                      onPressed: () => _confirmClear(context, ref),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
-        ),
-        if (items.isEmpty && leaving.isEmpty)
-          const SliverFillRemaining(hasScrollBody: false, child: _EmptyCart()),
-      ],
-    );
+        ],
+      );
+    }
 
     return Column(
       children: [
@@ -189,40 +221,32 @@ class ShoppingPage extends ConsumerWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            TinoSpace.s16,
-            TinoSpace.s8,
-            TinoSpace.s16,
-            TinoSpace.s16,
+          padding: const EdgeInsets.symmetric(
+            horizontal: TinoSpace.s16,
+            vertical: TinoSpace.s12,
           ),
           child: _Width(
-            child: items.isEmpty
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _ScanButton(loading: loading),
-                      const SizedBox(height: TinoSpace.s4),
-                      TinoButton.text(
-                        key: const ValueKey('add-product'),
-                        label: 'Digitar preço',
-                        icon: TinoIcons.keyboard,
-                        onPressed: loading
-                            ? null
-                            : () => showTypePriceSheet(context),
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      _TypeSquareButton(
-                        onPressed: loading
-                            ? null
-                            : () => showTypePriceSheet(context),
-                      ),
-                      const SizedBox(width: TinoSpace.s8),
-                      Expanded(child: _ScanButton(loading: loading)),
-                    ],
+            child: Row(
+              children: [
+                TinoRoundButton(
+                  key: const ValueKey('add-product'),
+                  icon: TinoIcons.keyboard,
+                  semanticLabel: 'Digitar preço',
+                  onPressed: loading ? null : () => showTypePriceSheet(context),
+                ),
+                const SizedBox(width: TinoSpace.s12),
+                Expanded(child: _ScanButton(loading: loading)),
+                if (items.isNotEmpty) ...[
+                  const SizedBox(width: TinoSpace.s12),
+                  TinoRoundButton(
+                    key: const ValueKey('finish'),
+                    icon: TinoIcons.check,
+                    semanticLabel: 'Finalizar compra',
+                    onPressed: () => context.push('/finalizar'),
                   ),
+                ],
+              ],
+            ),
           ),
         ),
       ],
@@ -252,50 +276,12 @@ class _ScanButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TinoButton.primary(
     key: const ValueKey('scan'),
-    label: 'Escanear preço',
+    label: 'Escanear',
     icon: TinoIcons.scanLine,
     size: TinoButtonSize.scan,
     expand: true,
     onPressed: loading ? null : () => scanPrice(context),
   );
-}
-
-/// Quadrado 64 "Digitar preço" ao lado do Escanear (04 · rodapé). Mesmas
-/// medidas provisórias do botão de escanear.
-class _TypeSquareButton extends StatelessWidget {
-  const _TypeSquareButton({required this.onPressed});
-  final VoidCallback? onPressed;
-
-  static const _size = 64.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.tino;
-    final enabled = onPressed != null;
-    return TinoPressable(
-      key: const ValueKey('add-product'),
-      onPressed: onPressed,
-      semanticLabel: 'Digitar preço',
-      excludeSemantics: true,
-      builder: (context, _) => Container(
-        width: _size,
-        height: _size,
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(TinoRadius.cardCompact),
-          border: Border.all(
-            color: enabled ? c.borderStrong : c.border,
-            width: TinoSize.borderWidth,
-          ),
-        ),
-        child: Icon(
-          TinoIcons.keyboard,
-          size: TinoSize.icon,
-          color: enabled ? c.action : c.textSecondary,
-        ),
-      ),
-    );
-  }
 }
 
 /// Pergunta antes de esvaziar o carrinho: não dá para desfazer.
@@ -400,6 +386,26 @@ class _Width extends StatelessWidget {
   );
 }
 
+/// Título de seção ("No carrinho", "Próxima compra"), recuado 4.
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: TinoSpace.s4),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: TinoType.tituloSecao.withColor(context.tino.textPrimary),
+      ),
+    ),
+  );
+}
+
+/// Cartão do total (Casa-compra-ativa e Casa-lista-sem-orcamento): total,
+/// orçamento com barra de 0 a 110% e frase de estado, e a lista ligada.
 class _TotalCard extends ConsumerWidget {
   const _TotalCard(this.session);
   final ShoppingSession session;
@@ -410,45 +416,65 @@ class _TotalCard extends ConsumerWidget {
     final total = session.cart.total;
     final budget = session.budget;
     final count = session.cart.items.length;
-    final label = count == 0
-        ? 'Total'
-        : 'Total · ${count == 1 ? '1 item' : '$count itens'}';
-    return TinoCard(
+    final listId = session.listId;
+    final list = listId == null ? null : watchActiveList(ref, listId);
+
+    final totalBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Total · ${count == 1 ? '1 item' : '$count itens'}',
+          style: TinoType.secundario.withColor(c.textSecondary),
+        ),
+        const SizedBox(height: TinoSpace.s4),
+        TinoAmount(total.formatAmount(), key: const ValueKey('cart-total')),
+      ],
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(TinoSpace.s12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(TinoRadius.card),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label, style: TinoType.secundario.withColor(c.textSecondary)),
-          const SizedBox(height: TinoSpace.s4),
-          Text(
-            total.format(),
-            key: const ValueKey('cart-total'),
-            style: TinoType.total.withColor(c.textPrimary).money,
-          ),
-          if (budget != null) ...[
-            const SizedBox(height: TinoSpace.s12),
-            _BudgetMeter(session),
-          ],
-          if (budget == null || session.listId == null) ...[
-            const SizedBox(height: TinoSpace.s8),
-            Wrap(
-              spacing: TinoSpace.s8,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              TinoSpace.s4,
+              TinoSpace.s4,
+              TinoSpace.s4,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (budget == null)
-                  TinoChip(
-                    key: const ValueKey('budget-chip'),
-                    label: 'Orçamento',
-                    icon: TinoIcons.wallet,
-                    onPressed: () => showBudgetSheet(context),
-                  ),
-                if (session.listId == null)
-                  TinoChip(
-                    key: const ValueKey('use-list'),
-                    label: 'Usar uma lista',
-                    icon: TinoIcons.listChecks,
-                    onPressed: () => chooseShoppingList(context, ref),
-                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: totalBlock),
+                      const SizedBox(width: TinoSpace.s12),
+                      _AddBudgetPill(onPressed: () => showBudgetSheet(context)),
+                    ],
+                  )
+                else
+                  totalBlock,
+                const SizedBox(height: TinoSpace.s16),
+                if (budget != null)
+                  _BudgetMeter(total: total, budget: budget)
+                else if (list != null)
+                  _ListProgress(list),
               ],
             ),
+          ),
+          if (budget != null || list == null) ...[
+            if (budget != null) ...[
+              const SizedBox(height: TinoSpace.s12),
+              const Divider(indent: TinoSpace.s4, endIndent: TinoSpace.s4),
+            ],
+            _ListLink(list: list),
           ],
         ],
       ),
@@ -456,193 +482,552 @@ class _TotalCard extends ConsumerWidget {
   }
 }
 
-/// Orçamento no Comprar (Casa-compra-ativa, Casa-momento-perto e -passou): barra (M9), "Faltam R$ X" /
-/// "de R$ Y" e o chip "Mudar". Perto do limite: faixa `info`, só com "Avisar
-/// quando faltar pouco" ligado; passou: barra em `text-primary` e faixa
-/// invertida, sempre. Estado sempre em texto, não só cor.
-class _BudgetMeter extends ConsumerWidget {
-  const _BudgetMeter(this.session);
-  final ShoppingSession session;
+/// "+ Orçamento": pílula de 32 em `surface-soft`, toque de 48.
+class _AddBudgetPill extends StatelessWidget {
+  const _AddBudgetPill({required this.onPressed});
+  final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final c = context.tino;
-    final nearAlert = ref.watch(nearBudgetAlertProvider).value ?? true;
-    final budget = session.budget!;
-    final total = session.cart.total;
-    final status = session.status;
-    final over = status == BudgetStatus.over;
-    final passed = (total - budget).format();
+    return TinoPressable(
+      key: const ValueKey('budget-chip'),
+      onPressed: onPressed,
+      semanticLabel: 'Definir orçamento',
+      excludeSemantics: true,
+      builder: (context, _) => SizedBox(
+        height: TinoSize.touchTarget,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Container(
+            height: 32,
+            padding: const EdgeInsets.fromLTRB(
+              TinoSpace.s8,
+              0,
+              TinoSpace.s12,
+              0,
+            ),
+            decoration: BoxDecoration(
+              color: c.surfaceSoft,
+              borderRadius: BorderRadius.circular(TinoRadius.pill),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  TinoIcons.plus,
+                  size: TinoSize.iconCompact,
+                  color: c.textPrimary,
+                ),
+                const SizedBox(width: TinoSpace.s4),
+                Text(
+                  'Orçamento',
+                  style: TinoType.secundario
+                      .withColor(c.textPrimary)
+                      .weight(FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Orçamento: valor à direita, barra de 0 a 110% com marcas de 90% e 100%
+/// e a frase de estado, que abre a folha do orçamento. Perto: `warning`;
+/// passou: `danger`. O estado sempre vem em texto, não só na cor.
+class _BudgetMeter extends StatelessWidget {
+  const _BudgetMeter({required this.total, required this.budget});
+  final Money total;
+  final Money budget;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    final status = budgetStatus(total, budget);
+    final (Color bar, Color text) = switch (status) {
+      BudgetStatus.over => (c.danger, c.dangerText),
+      BudgetStatus.near => (c.warning, c.warningText),
+      _ => (c.action, c.textPrimary),
+    };
+    final line = budgetLine(total, budget);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text(
+            'Orçamento ${budget.format()}',
+            style: TinoType.numeroApoio.withColor(c.textSecondary),
+          ),
+        ),
+        const SizedBox(height: TinoSpace.s4),
+        TinoProgressBar(
+          key: const ValueKey('budget-meter'),
+          value: budgetBarFraction(total, budget),
+          over: status == BudgetStatus.over,
+          color: bar,
+          marks: const [budgetBarNearMark, budgetBarLimitMark],
+          semanticLabel: 'Orçamento usado',
+          semanticValue: '${budgetUsedPercent(total, budget)}% do orçamento',
+        ),
+        TinoPressable(
+          key: const ValueKey('budget-change'),
+          onPressed: () => showBudgetSheet(context),
+          semanticLabel: '$line. Mudar orçamento',
+          excludeSemantics: true,
+          builder: (context, _) => Container(
+            constraints: const BoxConstraints(minHeight: TinoSize.touchTarget),
+            alignment: Alignment.centerLeft,
+            child: Text(
+              line,
+              key: const ValueKey('budget-left'),
+              style: TinoType.corpo.withColor(text).weight(FontWeight.w600),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Lista sem orçamento: barra `info` de itens no carrinho e a linha da
+/// lista com o que falta.
+class _ListProgress extends StatelessWidget {
+  const _ListProgress(this.list);
+  final ActiveListSummary list;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    final done = '${list.done} de ${list.total} no carrinho';
+    final detail = '${list.name} · ${pendingSummary(list.pending)}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TinoProgressBar(
-          key: const ValueKey('budget-meter'),
-          value: total.cents / budget.cents,
-          over: over,
-          semanticLabel: 'Orçamento usado',
+          value: list.total == 0 ? 0 : list.done / list.total,
+          color: c.info,
+          haptics: false,
+          semanticLabel: 'Itens da lista no carrinho',
+          semanticValue: done,
         ),
-        const SizedBox(height: TinoSpace.s8),
-        Row(
+        const SizedBox(height: TinoSpace.s4),
+        TinoPressable(
+          key: const ValueKey('linked-list'),
+          onPressed: () => openActiveList(context, list.id),
+          semanticLabel: '$done. $detail. Abrir lista',
+          excludeSemantics: true,
+          builder: (context, _) => Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        done,
+                        style: TinoType.corpo
+                            .withColor(c.textPrimary)
+                            .weight(FontWeight.w600),
+                      ),
+                      Text(
+                        detail,
+                        style: TinoType.secundario.withColor(c.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: TinoSpace.s12),
+                Icon(
+                  TinoIcons.chevronRight,
+                  size: TinoSize.iconCompact,
+                  color: c.textSecondary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Linha curta da lista no pé do cartão: "Compras de hoje · 2 de 6 no
+/// carrinho", ou "Usar uma lista" quando nenhuma está ligada.
+class _ListLink extends ConsumerWidget {
+  const _ListLink({required this.list});
+  final ActiveListSummary? list;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.tino;
+    final list = this.list;
+    final text = list == null
+        ? 'Usar uma lista'
+        : '${list.name} · ${list.done} de ${list.total} no carrinho';
+    return TinoPressable(
+      key: ValueKey(list == null ? 'use-list' : 'linked-list'),
+      onPressed: list == null
+          ? () => chooseShoppingList(context, ref)
+          : () => openActiveList(context, list.id),
+      semanticLabel: list == null ? text : '$text. Abrir lista',
+      excludeSemantics: true,
+      builder: (context, _) => Container(
+        constraints: const BoxConstraints(minHeight: TinoSize.touchTarget),
+        padding: const EdgeInsets.symmetric(horizontal: TinoSpace.s4),
+        child: Row(
+          children: [
+            Icon(
+              TinoIcons.listChecks,
+              size: TinoSize.iconCompact,
+              color: c.textSecondary,
+            ),
+            const SizedBox(width: TinoSpace.s8),
+            Expanded(
+              child: Text(
+                text,
+                style: TinoType.secundario.withColor(c.textSecondary),
+              ),
+            ),
+            Icon(
+              TinoIcons.chevronRight,
+              size: TinoSize.iconCompact,
+              color: c.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Primeira vez (Casa-primeira-vez): cantos do visor sobre uma etiqueta de
+/// exemplo e a frase de como o Tino funciona.
+class _FirstTimeCard extends StatelessWidget {
+  const _FirstTimeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        TinoSpace.s16,
+        TinoSpace.s32,
+        TinoSpace.s16,
+        TinoSpace.s24,
+      ),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(TinoRadius.card),
+      ),
+      child: Column(
+        children: [
+          ExcludeSemantics(
+            child: SizedBox(
+              width: 216,
+              height: 148,
+              child: CustomPaint(
+                painter: _ViewfinderPainter(c.action),
+                child: Center(
+                  child: Container(
+                    width: 164,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: TinoSpace.s16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.canvas,
+                      borderRadius: BorderRadius.circular(TinoRadius.medio),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Molho de tomate',
+                          style: TinoType.secundario.withColor(c.textSecondary),
+                        ),
+                        const SizedBox(height: TinoSpace.s4),
+                        const TinoAmount('3,00', size: TinoAmountSize.sheet),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: TinoSpace.s24),
+          Text(
+            'Aponte pra etiqueta e o Tino soma.',
+            textAlign: TextAlign.center,
+            style: TinoType.tituloSecao.withColor(c.textPrimary),
+          ),
+          const SizedBox(height: TinoSpace.s4),
+          Text(
+            'Funciona sem internet.',
+            textAlign: TextAlign.center,
+            style: TinoType.corpo.withColor(c.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cantos arredondados do visor (traço 4, raio 14, perna 28).
+class _ViewfinderPainter extends CustomPainter {
+  const _ViewfinderPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const inset = 2.0;
+    const r = 14.0;
+    const leg = 28.0;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    final l = inset, t = inset;
+    final rt = size.width - inset, b = size.height - inset;
+    Path corner(Offset start, Offset arcStart, Offset arcEnd, Offset end) =>
+        Path()
+          ..moveTo(start.dx, start.dy)
+          ..lineTo(arcStart.dx, arcStart.dy)
+          ..arcToPoint(arcEnd, radius: const Radius.circular(r))
+          ..lineTo(end.dx, end.dy);
+    for (final p in [
+      corner(
+        Offset(l, t + leg),
+        Offset(l, t + r),
+        Offset(l + r, t),
+        Offset(l + leg, t),
+      ),
+      corner(
+        Offset(rt - leg, t),
+        Offset(rt - r, t),
+        Offset(rt, t + r),
+        Offset(rt, t + leg),
+      ),
+      corner(
+        Offset(rt, b - leg),
+        Offset(rt, b - r),
+        Offset(rt - r, b),
+        Offset(rt - leg, b),
+      ),
+      corner(
+        Offset(l + leg, b),
+        Offset(l + r, b),
+        Offset(l, b - r),
+        Offset(l, b - leg),
+      ),
+    ]) {
+      canvas.drawPath(p, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ViewfinderPainter old) => old.color != color;
+}
+
+/// Sem compra (Casa-sem-compra): gasto do mês, número de compras e quando
+/// foi a última. Abre o Histórico.
+class _SpentCard extends StatelessWidget {
+  const _SpentCard(this.history);
+  final List<FinishedPurchase> history;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    final now = DateTime.now();
+    final month = monthComparison(history, now).current;
+    final last = history
+        .map((p) => p.finishedAt)
+        .reduce((a, b) => a.isAfter(b) ? a : b);
+    final title = 'Gasto em ${monthName(month.month).toLowerCase()}';
+    final detail =
+        '${purchaseCount(month.count)} · ${lastPurchaseAgo(last, now)}';
+    return TinoPressable(
+      key: const ValueKey('month-spent'),
+      onPressed: () => context.go('/historico'),
+      scale: TinoPressScale.surface,
+      semanticLabel:
+          '$title: ${month.total.format()}. $detail. Abrir histórico',
+      excludeSemantics: true,
+      builder: (context, pressed) => AnimatedContainer(
+        duration: tinoSurfacePressDuration,
+        padding: const EdgeInsets.all(TinoSpace.s16),
+        decoration: BoxDecoration(
+          color: pressed ? c.surfaceSoft : c.surface,
+          borderRadius: BorderRadius.circular(TinoRadius.card),
+        ),
+        child: Row(
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    over
-                        ? 'Passou $passed'
-                        : 'Faltam ${(budget - total).format()}',
-                    key: const ValueKey('budget-left'),
-                    style: TinoType.label.withColor(c.textPrimary).money,
+                    title,
+                    style: TinoType.secundario.withColor(c.textSecondary),
                   ),
+                  const SizedBox(height: TinoSpace.s4),
+                  TinoAmount(
+                    month.total.formatAmount(),
+                    size: TinoAmountSize.sheet,
+                  ),
+                  const SizedBox(height: TinoSpace.s4),
                   Text(
-                    'de ${budget.format()}',
-                    style: TinoType.caption
-                        .withColor(c.textSecondary)
-                        .copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                    detail,
+                    style: TinoType.secundario.withColor(c.textSecondary),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: TinoSpace.s12),
-            Semantics(
-              label: 'Mudar orçamento',
-              child: TinoChip(
-                key: const ValueKey('budget-change'),
-                label: 'Mudar',
-                icon: TinoIcons.pencil,
-                accent: true,
-                onPressed: () => showBudgetSheet(context),
-              ),
+            Icon(
+              TinoIcons.chevronRight,
+              size: TinoSize.iconCompact,
+              color: c.textSecondary,
             ),
           ],
         ),
-        if (status == BudgetStatus.near && nearAlert) ...[
-          const SizedBox(height: TinoSpace.s12),
-          _BudgetBand(
-            key: const ValueKey('budget-near'),
-            icon: TinoIcons.circleAlert,
-            title: 'Perto do limite do orçamento',
-            detail: 'Você já usou ${budgetUsedPercent(total, budget)}%.',
-            background: c.infoSoft,
-            foreground: c.infoSoftText,
+      ),
+    );
+  }
+}
+
+/// "Próxima compra": orçamento e lista antes de escanear. Sem valor, a linha
+/// explica para que serve; com valor, mostra o que foi escolhido.
+class _NextPurchase extends ConsumerWidget {
+  const _NextPurchase(this.session);
+  final ShoppingSession session;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final listId = session.listId;
+    final list = listId == null ? null : watchActiveList(ref, listId);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SectionTitle('Próxima compra'),
+        const SizedBox(height: TinoSpace.s8),
+        TinoCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              _SetupRow(
+                key: const ValueKey('next-budget'),
+                icon: TinoIcons.wallet,
+                title: 'Orçamento',
+                hint: 'Avisa quando chegar perto do limite.',
+                value: session.budget?.format(),
+                valueIsMoney: true,
+                onPressed: () => showBudgetSheet(context),
+              ),
+              const Divider(indent: 52),
+              _SetupRow(
+                key: const ValueKey('next-list'),
+                icon: TinoIcons.listChecks,
+                title: 'Lista',
+                hint: 'Cada item escaneado sai dela.',
+                value: list?.name,
+                onPressed: list == null
+                    ? () => chooseShoppingList(context, ref)
+                    : () => openActiveList(context, list.id),
+              ),
+            ],
           ),
-        ],
-        if (over) ...[
-          const SizedBox(height: TinoSpace.s12),
-          _BudgetBand(
-            key: const ValueKey('budget-over'),
-            icon: TinoIcons.triangleAlert,
-            title: 'Passou $passed do orçamento.',
-            detail: 'Tire um item ou mude o valor.',
-            background: c.textPrimary,
-            foreground: c.canvas,
-          ),
-        ],
+        ),
       ],
     );
   }
 }
 
-/// Faixa de estado do orçamento: raio 12, padding 12, ícone 20, título
-/// 14/700 e apoio 12/500. Anunciada pelo leitor de tela ao aparecer.
-class _BudgetBand extends StatelessWidget {
-  const _BudgetBand({
+class _SetupRow extends StatelessWidget {
+  const _SetupRow({
     super.key,
     required this.icon,
     required this.title,
-    required this.detail,
-    required this.background,
-    required this.foreground,
+    required this.hint,
+    required this.value,
+    required this.onPressed,
+    this.valueIsMoney = false,
   });
 
   final IconData icon;
   final String title;
-  final String detail;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    container: true,
-    child: Container(
-      padding: const EdgeInsets.all(TinoSpace.s12),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(TinoRadius.control),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: TinoSize.iconCompact, color: foreground),
-          const SizedBox(width: TinoSpace.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TinoType.label
-                      .withColor(foreground)
-                      .weight(FontWeight.w700),
-                ),
-                Text(detail, style: TinoType.caption.withColor(foreground)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _EmptyCart extends StatelessWidget {
-  const _EmptyCart();
-
-  static const _iconBox = 64.0;
+  final String hint;
+  final String? value;
+  final bool valueIsMoney;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        TinoSpace.s24,
-        0,
-        TinoSpace.s24,
-        TinoSpace.s16,
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: _iconBox,
-            height: _iconBox,
-            decoration: BoxDecoration(
-              color: c.surfaceSoft,
-              borderRadius: BorderRadius.circular(TinoRadius.card),
+    final value = this.value;
+    final titleStyle = TinoType.corpo
+        .withColor(c.textPrimary)
+        .weight(FontWeight.w600);
+    return TinoPressable(
+      onPressed: onPressed,
+      scale: TinoPressScale.surface,
+      semanticLabel: value == null ? '$title. $hint' : '$title: $value',
+      excludeSemantics: true,
+      builder: (context, pressed) => AnimatedContainer(
+        duration: tinoSurfacePressDuration,
+        constraints: BoxConstraints(minHeight: value == null ? 64 : 56),
+        padding: const EdgeInsets.symmetric(
+          horizontal: TinoSpace.s16,
+          vertical: TinoSpace.s12,
+        ),
+        color: pressed ? c.surfaceSoft : c.surface,
+        child: Row(
+          children: [
+            Icon(icon, size: TinoSize.icon, color: c.textPrimary),
+            const SizedBox(width: TinoSpace.s12),
+            Expanded(
+              child: value == null
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(title, style: titleStyle),
+                        Text(
+                          hint,
+                          style: TinoType.secundario.withColor(c.textSecondary),
+                        ),
+                      ],
+                    )
+                  : Text(title, style: titleStyle),
             ),
-            child: Icon(
-              TinoIcons.shoppingCart,
-              size: TinoSize.icon,
-              color: c.action,
+            if (value != null) ...[
+              const SizedBox(width: TinoSpace.s12),
+              Flexible(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: valueIsMoney
+                      ? TinoType.preco.withColor(c.textPrimary)
+                      : TinoType.corpo.withColor(c.textSecondary),
+                ),
+              ),
+            ],
+            const SizedBox(width: TinoSpace.s4),
+            Icon(
+              TinoIcons.chevronRight,
+              size: TinoSize.iconCompact,
+              color: c.textSecondary,
             ),
-          ),
-          const SizedBox(height: TinoSpace.s16),
-          Text(
-            'Carrinho vazio',
-            textAlign: TextAlign.center,
-            style: TinoType.subtitulo.withColor(c.textPrimary),
-          ),
-          const SizedBox(height: TinoSpace.s8),
-          Text(
-            'Aponte a câmera para a primeira etiqueta. O resto o Tino soma.',
-            textAlign: TextAlign.center,
-            style: TinoType.secundario.withColor(c.textSecondary),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

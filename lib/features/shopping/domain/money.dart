@@ -14,13 +14,17 @@ extension type const Money(int cents) {
   }
 
   /// Formato brasileiro: R$ 1.234,56.
-  String format() {
-    final abs = cents.abs();
+  String format() => '${cents < 0 ? '-' : ''}R\$ ${_amount(cents.abs())}';
+
+  /// Só o número, sem "R$" (o símbolo vai menor ao lado): -1.234,56.
+  String formatAmount() => '${cents < 0 ? '-' : ''}${_amount(cents.abs())}';
+
+  static String _amount(int abs) {
     final reais = (abs ~/ 100).toString().replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+$)'),
       (_) => '.',
     );
     final centavos = (abs % 100).toString().padLeft(2, '0');
-    return '${cents < 0 ? '-' : ''}R\$ $reais,$centavos';
+    return '$reais,$centavos';
   }
 }
