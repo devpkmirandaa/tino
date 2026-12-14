@@ -44,10 +44,9 @@ Símbolo escolhido: **formiga saúva (Atta)**, metáfora de coleta, organizaçã
 
 O wordmark "Tino" é desenho próprio (não é texto em Plus Jakarta Sans): minúsculo, geométrico, terminais arredondados, pingo do i em círculo. Sempre usar o arquivo, nunca recompor com fonte.
 
-- Positivo `tino-wordmark.svg`: fundos claros.
-- Negativo `tino-wordmark-negativo.svg`: fundos escuros.
+- Positivo `tino-wordmark.svg`, tinta `neutro-escuro` #111E19: fundos claros.
+- Negativo `tino-wordmark-negativo.svg`, tinta `neutro-claro` #F3F8F6: fundos escuros.
 - Sem distorcer, contornar, aplicar sombra ou outras cores.
-- Pendente: os arquivos ainda usam as tintas do v0.2 (#16221F e #F5F7F6); a paleta v3 pede `neutro-escuro` #111E19 e `neutro-claro` #F3F8F6.
 
 Próximos entregáveis: 1. símbolo vetorial da saúva; 2. lockups símbolo + wordmark; 3. versões, área de proteção, tamanhos mínimos e monocromia; 4. ícone do app, splash e aplicações claro/escuro.
 
