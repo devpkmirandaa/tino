@@ -10,7 +10,7 @@ import '../domain/item_edit.dart';
 import 'cart_item_row.dart';
 import 'cart_removal.dart';
 
-/// Detalhe do item (design/telas/05-detalhe-item.html): corrige nome, modo,
+/// Detalhe do item (design/telas/Scanner-editar.dc.html): corrige nome, modo,
 /// preço e quantidade ou peso de um item que já está no carrinho. Folha M5
 /// (arrastar pra baixo fecha), segmentado M6, tirar com desfazer (M8).
 Future<void> showItemDetailSheet(BuildContext context, CartItem item) {

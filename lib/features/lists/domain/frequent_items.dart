@@ -4,7 +4,7 @@ import 'list_matcher.dart';
 import 'shopping_list.dart';
 
 /// Compra finalizada vista pelos chips "Você costuma levar"
-/// (design/specs/lista-v2.md): os produtos do carrinho, com o texto lido
+/// (design/telas/Lista.dc.html): os produtos do carrinho, com o texto lido
 /// na etiqueta, e os itens da lista usada nela.
 typedef PastPurchase = ({
   DateTime finishedAt,

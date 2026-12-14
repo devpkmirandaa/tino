@@ -17,11 +17,11 @@ enum TinoButtonSize {
   scan,
 
   /// 56, raio 16: ação principal no rodapé de uma página ("Escanear preço"
-  /// da Lista, telas/08).
+  /// da Lista, design/telas/Lista.dc.html).
   large,
 }
 
-/// Botões base (design/specs/telas.md · Componentes base) com M1.
+/// Botões base (planta em design/telas) com M1.
 class TinoButton extends StatelessWidget {
   /// Fundo `action`, texto `on-action` 16/600; pressionado `action-pressed`.
   const TinoButton.primary({

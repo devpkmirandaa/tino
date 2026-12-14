@@ -8,7 +8,7 @@ import '../application/lists_providers.dart';
 import '../domain/shopping_list.dart';
 import 'lists_sheets.dart';
 
-/// Organizar lista (design/telas/13): "Por categoria" ou "Ordem manual",
+/// Organizar lista (design/telas/Lista-organizar.dc.html): "Por categoria" ou "Ordem manual",
 /// ordem das categorias pela alça e "Pronto", que grava tudo. Fechar
 /// arrastando descarta. Renomear e apagar ficam no ⋮ da Lista.
 Future<void> showOrganizeSheet(

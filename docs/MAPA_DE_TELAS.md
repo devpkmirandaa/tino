@@ -8,7 +8,7 @@ mapa é o destino do MVP, não autorização para construir tudo numa tarefa.
 
 ## Navegação principal
 
-Três abas: **Comprar (inicial) · Listas · Histórico** (design/specs/telas.md).
+Três abas: **Comprar (inicial) · Listas · Histórico** (design/telas/canvas.json).
 Ajustes abre pela engrenagem no topo do Comprar. O antigo Início virou o Comprar.
 
 | Área | Função |

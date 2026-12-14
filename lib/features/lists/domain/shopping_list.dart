@@ -19,7 +19,7 @@ enum ItemCategory {
       values.where((c) => c.name == name).firstOrNull ?? outros;
 }
 
-/// Como a lista é exibida (Organizar lista, telas/13). A antiga "ordem de
+/// Como a lista é exibida (Organizar lista, Lista-organizar). A antiga "ordem de
 /// adição" (`added` no banco) passa a ser lida como [category].
 enum ListOrder {
   category('Por categoria', 'Agrupa como os corredores do mercado.'),
@@ -91,7 +91,7 @@ List<ItemCategory> categorySequence(List<ItemCategory> chosen) => [
     if (!chosen.contains(c)) c,
 ];
 
-/// Itens na tela (design/telas/08). Por categoria: seções na ordem do
+/// Itens na tela (design/telas/Lista.dc.html). Por categoria: seções na ordem do
 /// mercado, itens na ordem de adição. Manual: uma seção só, na posição
 /// arrastada. Arruma o que recebe; a Lista passa os que faltam e, à parte,
 /// os do "No carrinho" ([splitDone]).
@@ -135,7 +135,7 @@ List<ListSection> arrangeList(
   ],
 );
 
-/// Linha de apoio do item (design/specs/lista-v2.md): só quando diz algo
+/// Linha de apoio do item (design/telas/Lista.dc.html): só quando diz algo
 /// além de "1 unidade".
 String? itemDetail(ListItem item) => switch ((item.quantity, item.unit)) {
   (1, 'un') => null,
@@ -163,7 +163,7 @@ List<ItemCategory> mergeCategoryOrder(
     if (!reordered.contains(c)) c,
 ];
 
-/// Linha de apoio do cartão da lista (design/telas/07): "6 itens · em uso
+/// Linha de apoio do cartão da lista (design/telas/Listas.dc.html): "6 itens · em uso
 /// no carrinho", "24 itens · usada há 12 dias", "8 itens" ou "Vazia".
 String listSummary(
   ShoppingListInfo list, {

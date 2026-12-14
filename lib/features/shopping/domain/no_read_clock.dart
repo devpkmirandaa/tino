@@ -1,5 +1,5 @@
 /// Tempo sem nenhum preço no scanner, para "Não deu pra ler o preço. Quer
-/// digitar?" (design/telas/03c). Recomeça ao abrir a câmera, quando aparece
+/// digitar?" (Scanner-momento-nao-leu). Recomeça ao abrir a câmera, quando aparece
 /// qualquer preço (provisório ou travado), quando um item entra, no
 /// Desfazer e no "Continuar tentando".
 class NoReadClock {

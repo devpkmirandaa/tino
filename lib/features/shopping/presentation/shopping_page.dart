@@ -23,7 +23,7 @@ import 'scanner_page.dart';
 import 'scanner_route.dart';
 import 'type_price_sheet.dart';
 
-/// Aba inicial (design/specs/telas.md · 02 Comprar vazio e 04 com itens).
+/// Aba inicial (design/telas/Casa-sem-compra.dc.html e Casa-compra-ativa).
 class ShoppingPage extends ConsumerWidget {
   const ShoppingPage({super.key});
 
@@ -457,7 +457,7 @@ class _TotalCard extends ConsumerWidget {
   }
 }
 
-/// Orçamento no Comprar (telas/04, 04a, 04b): barra (M9), "Faltam R$ X" /
+/// Orçamento no Comprar (Casa-compra-ativa, Casa-momento-perto e -passou): barra (M9), "Faltam R$ X" /
 /// "de R$ Y" e o chip "Mudar". Perto do limite: faixa `info`, só com "Avisar
 /// quando faltar pouco" ligado; passou: barra em `text-primary` e faixa
 /// invertida, sempre. Estado sempre em texto, não só cor.

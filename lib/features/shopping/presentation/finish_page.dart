@@ -15,7 +15,7 @@ import '../domain/finished_purchase.dart';
 import '../domain/money.dart';
 import 'budget_seal_chip.dart';
 
-/// Finalizar (design/telas/06-finalizar.html): fora das abas. Mostra quanto
+/// Finalizar (design/telas/Folha-finalizar.dc.html): fora das abas. Mostra quanto
 /// vai pagar, o que ficou fora da lista e o mercado; "Concluir e guardar"
 /// faz o M11 e vai para o Histórico.
 class FinishPage extends ConsumerStatefulWidget {

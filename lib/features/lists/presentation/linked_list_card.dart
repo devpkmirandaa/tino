@@ -123,7 +123,7 @@ class _StopButton extends StatelessWidget {
 }
 
 /// Seletor "Usar uma lista": folha com as listas que ainda têm o que pegar,
-/// nos mesmos cartões da aba Listas (design/telas/07).
+/// nos mesmos cartões da aba Listas (design/telas/Listas.dc.html).
 Future<void> chooseShoppingList(BuildContext context, WidgetRef ref) async {
   final c = context.tino;
   final open = [

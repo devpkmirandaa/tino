@@ -16,7 +16,7 @@ import '../domain/shopping_list.dart';
 import 'lists_sheets.dart';
 import 'organize_sheet.dart';
 
-/// Lista v2 (design/specs/lista-v2.md, telas/08): progresso e itens que
+/// Lista v2 (design/telas/Lista.dc.html): progresso e itens que
 /// faltam em cima; o que se faz durante a compra fica no painel de baixo
 /// ("Adicionar item", "Você costuma levar" e "Escanear preço"). Marcar tira
 /// o item da lista e manda para "No carrinho"; tocar na linha edita.
@@ -941,7 +941,7 @@ class _BottomPanel extends StatelessWidget {
   }
 }
 
-/// "Adicionar" dentro do campo (telas/08a): pílula de 40 (toque 48) em
+/// "Adicionar" dentro do campo (Lista-adicionando): pílula de 40 (toque 48) em
 /// `action`, check 18 + rótulo 14/600 `on-action`. Entra e sai com
 /// opacidade (150 ms) e escala 0,8 → 1 na mola `selecao`; sem texto, some.
 class _AddPill extends StatefulWidget {

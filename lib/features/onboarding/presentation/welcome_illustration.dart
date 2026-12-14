@@ -5,7 +5,7 @@ import '../../../core/motion/tino_springs.dart';
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_cascade_block.dart';
 
-/// Ilustração funcional da boas-vindas (design/telas/01): cantos do visor,
+/// Ilustração funcional da boas-vindas (Boas-vindas.dc.html): cantos do visor,
 /// etiqueta "Molho de tomate R$ 3,00" e selo "No carrinho". Decorativa: o
 /// leitor de tela pula. O selo entra por último no M10 ([sealIndex]).
 class WelcomeIllustration extends StatelessWidget {

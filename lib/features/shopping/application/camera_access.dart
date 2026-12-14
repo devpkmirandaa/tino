@@ -3,8 +3,8 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../onboarding/data/onboarding_preference.dart';
 
-/// O que o toque em "Escanear" faz (design/specs/telas-complementares.md ·
-/// 14 e 15).
+/// O que o toque em "Escanear" faz (design/telas/Camera-antes.dc.html e
+/// Camera-negada.dc.html).
 enum CameraStep {
   /// Permissão dada: abre o scanner.
   scan,

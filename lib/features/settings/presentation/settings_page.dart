@@ -9,7 +9,7 @@ import '../../../core/widgets/tino_widgets.dart';
 import '../data/lab_mode.dart';
 import '../data/settings_preferences.dart';
 
-/// Ajustes (design/telas/10-ajustes.html): fora das abas, abre pela
+/// Ajustes (design/telas/Ajustes.dc.html): fora das abas, abre pela
 /// engrenagem do Comprar e volta para ele. Só aparece o que já funciona;
 /// Sons, recortes de etiqueta e Apoiar entram quando existirem.
 class SettingsScreen extends ConsumerWidget {

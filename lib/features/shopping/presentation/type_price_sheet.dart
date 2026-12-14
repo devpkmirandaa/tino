@@ -16,7 +16,7 @@ import '../domain/tag_reader.dart';
 import 'cart_entrance.dart';
 import 'price_conflict.dart';
 
-/// Digitar preço (design/telas/11-digitar-preco.html): item novo pelo
+/// Digitar preço (design/telas/Folha-digitar.dc.html): item novo pelo
 /// teclado numérico do celular. Abre pelos botões "Digitar preço", pelo
 /// "Digitar" do scanner ou com o rascunho de uma leitura ([draft]), que
 /// chega preenchido e com o foco no que falta. Mesmo produto com outro
@@ -171,7 +171,7 @@ class _AmountBlock extends StatelessWidget {
 
   static const _decimal = TextInputType.numberWithOptions(decimal: true);
 
-  /// Preço em 56 de altura, 24/700 tabular (telas/11).
+  /// Preço em 56 de altura, 24/700 tabular (Folha-digitar).
   static const _priceHeight = 56.0;
 
   @override

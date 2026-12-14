@@ -66,7 +66,7 @@ const _swapDelay = Duration(milliseconds: 80);
 /// mínimo podem chegar uns quadros depois do preço.
 const _settle = Duration(milliseconds: 300);
 
-/// Tela do scanner (design/specs/telas.md · 03): câmera e topo sempre
+/// Tela do scanner (design/telas/Scanner-*.dc.html): câmera e topo sempre
 /// escuros, folha na aparência escolhida em Ajustes. A leitura
 /// (câmera, OCR, votação) fica em [ScanReader]; aqui a interface e a
 /// adição: item por unidade com nome lido entra sozinho ao travar.

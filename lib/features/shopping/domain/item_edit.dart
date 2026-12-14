@@ -2,7 +2,7 @@ import 'cart.dart';
 import 'decimal_input.dart';
 import 'money.dart';
 
-/// Campos da folha Detalhe do item (design/specs/telas.md · 05).
+/// Campos da folha Detalhe do item (design/telas/Scanner-editar.dc.html).
 typedef ItemEdit = ({
   String name,
   bool byWeight,

@@ -84,7 +84,7 @@ Future<String?> showListNameSheet(
 }
 
 /// "Mais opções" (⋮) da Lista: renomear, apagar e, se a lista estiver na
-/// compra, "Tirar da compra" (design/specs/lista-v2.md).
+/// compra, "Tirar da compra" (design/telas/Lista.dc.html).
 Future<void> showListOptionsSheet(
   BuildContext context,
   WidgetRef ref, {

@@ -11,7 +11,7 @@ import '../../shopping/presentation/budget_seal_chip.dart';
 import '../../shopping/presentation/cart_item_row.dart';
 import '../domain/history_summary.dart';
 
-/// Resumo da compra (design/telas/16), somente leitura: data, "Você
+/// Resumo da compra (design/telas/Resumo-compra.dc.html), somente leitura: data, "Você
 /// pagou" com selo do orçamento e mercado, e os itens (5 e "Ver os N").
 class PurchaseDetailPage extends ConsumerStatefulWidget {
   const PurchaseDetailPage({super.key, required this.id});

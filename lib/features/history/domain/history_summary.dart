@@ -1,8 +1,8 @@
 import '../../shopping/domain/finished_purchase.dart';
 import '../../shopping/domain/money.dart';
 
-/// Textos e contas do Histórico (design/telas/09) e do Resumo da compra
-/// (design/telas/16).
+/// Textos e contas do Histórico (design/telas/Historico.dc.html) e do Resumo
+/// da compra (design/telas/Resumo-compra.dc.html).
 
 const _months = [
   'janeiro',

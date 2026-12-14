@@ -3,8 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../onboarding/data/onboarding_preference.dart';
 
-/// Aparência escolhida em Ajustes (design/specs/telas-complementares.md ·
-/// Tema). Padrão: Automático, que segue o tema do celular.
+/// Aparência escolhida em Ajustes (design/telas/Ajustes.dc.html). Padrão: Automático, que segue o tema do celular.
 enum Appearance {
   system,
   light,

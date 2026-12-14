@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/theme/tino_theme.dart';
 
-/// Três abas (design/specs/telas.md · Navegação): Comprar (inicial), Listas
+/// Três abas (design/telas/canvas.json): Comprar (inicial), Listas
 /// e Histórico. Ajustes fica na engrenagem do Comprar.
 class TinoShell extends StatelessWidget {
   const TinoShell({super.key, required this.navigationShell});

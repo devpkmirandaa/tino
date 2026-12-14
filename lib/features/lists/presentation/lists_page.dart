@@ -10,7 +10,7 @@ import '../application/lists_providers.dart';
 import 'list_card.dart';
 import 'lists_sheets.dart';
 
-/// Listas (design/telas/07): um cartão por lista; a em uso mostra o
+/// Listas (design/telas/Listas.dc.html): um cartão por lista; a em uso mostra o
 /// progresso. "Nova lista" no topo.
 class ListsPage extends ConsumerWidget {
   const ListsPage({super.key});

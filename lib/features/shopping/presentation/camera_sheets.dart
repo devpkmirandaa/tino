@@ -10,7 +10,7 @@ enum CameraAskChoice { allow, type }
 /// Resposta da folha 15 (câmera sem permissão).
 enum CameraDeniedChoice { type, settings }
 
-/// 14 · Câmera, antes de pedir (design/telas/14-camera-pedido.html). O
+/// Câmera, antes de pedir (design/telas/Camera-antes.dc.html). O
 /// bloco do escudo sobre recortes da Saúva fica escondido até a coleta
 /// existir (docs/ONDE_PARAMOS.md).
 Future<CameraAskChoice?> showCameraAskSheet(BuildContext context) =>
@@ -50,7 +50,7 @@ Future<CameraAskChoice?> showCameraAskSheet(BuildContext context) =>
       ],
     );
 
-/// 15 · Câmera sem permissão (design/telas/15-camera-negada.html).
+/// Câmera sem permissão (design/telas/Camera-negada.dc.html).
 Future<CameraDeniedChoice?> showCameraDeniedSheet(BuildContext context) =>
     showTinoSheet<CameraDeniedChoice>(
       context,

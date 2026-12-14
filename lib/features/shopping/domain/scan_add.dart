@@ -75,7 +75,7 @@ final class ScanAdd {
 }
 
 /// Mesmo produto lido de novo em menos de [window]: não entra outra vez
-/// (design/specs/telas.md · 03).
+/// (design/telas/Scanner-lido.dc.html).
 final class RepeatGuard {
   RepeatGuard({this.window = const Duration(seconds: 3)});
 

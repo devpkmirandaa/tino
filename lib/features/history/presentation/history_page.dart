@@ -13,7 +13,7 @@ import '../../shopping/domain/finished_purchase.dart';
 import '../../shopping/presentation/cart_entrance.dart';
 import '../domain/history_summary.dart';
 
-/// Histórico (design/telas/09): mês atual × anterior e as compras por mês.
+/// Histórico (design/telas/Historico.dc.html): mês atual × anterior e as compras por mês.
 /// A compra recém-concluída entra no topo com M3c.
 class HistoryPage extends ConsumerStatefulWidget {
   const HistoryPage({super.key});

@@ -9,10 +9,10 @@ import '../application/shopping_controller.dart';
 import '../domain/decimal_input.dart';
 import '../domain/money.dart';
 
-/// Atalhos de valor da folha Orçamento (telas/12), em reais.
+/// Atalhos de valor da folha Orçamento (Folha-orcamento), em reais.
 const budgetShortcuts = [100, 150, 200, 300];
 
-/// Orçamento (design/telas/12-orcamento.html): quanto gastar nesta compra,
+/// Orçamento (design/telas/Folha-orcamento.dc.html): quanto gastar nesta compra,
 /// atalhos, aviso de 90% e "Compra sem orçamento". Abre pelo chip
 /// "Orçamento" e pela barra do Comprar.
 Future<void> showBudgetSheet(BuildContext context) {
@@ -85,7 +85,7 @@ class _ValueBlock extends StatelessWidget {
   const _ValueBlock(this.value);
   final TextEditingController value;
 
-  /// Campo do valor em 64 de altura (telas/12); texto 24/32/700.
+  /// Campo do valor em 64 de altura (Folha-orcamento); texto 24/32/700.
   static const _height = 64.0;
 
   @override

@@ -1,4 +1,4 @@
-/// Componentes base do Tino (design/specs/telas.md · Componentes base).
+/// Componentes base do Tino (planta em design/telas).
 library;
 
 export 'tino_button.dart';

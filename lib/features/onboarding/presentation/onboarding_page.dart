@@ -11,7 +11,7 @@ import '../../../core/widgets/tino_wordmark.dart';
 import '../data/onboarding_preference.dart';
 import 'welcome_illustration.dart';
 
-/// Boas-vindas (design/telas/01), com entrada M10. Na primeira abertura,
+/// Boas-vindas (design/telas/Boas-vindas.dc.html), com entrada M10. Na primeira abertura,
 /// "Começar" grava a preferência e vai pro Comprar. Em [review] (Ajustes →
 /// Rever apresentação), "Começar" e o Voltar só voltam pra Ajustes.
 class OnboardingPage extends ConsumerStatefulWidget {

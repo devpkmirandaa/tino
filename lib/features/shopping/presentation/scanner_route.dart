@@ -24,7 +24,7 @@ const _backdropDim = 0.45;
 /// Raio do botão de escanear, que vai a 0 na tela cheia.
 const _startRadius = TinoRadius.cardCompact;
 
-/// Rota do scanner: sempre no tema escuro (design/specs/telas.md · 03).
+/// Rota do scanner: sempre no tema escuro (design/telas/Scanner-mirando.dc.html).
 CustomTransitionPage<ScanResult> scannerPage(GoRouterState state) =>
     CustomTransitionPage<ScanResult>(
       key: state.pageKey,
