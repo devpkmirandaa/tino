@@ -238,7 +238,7 @@ class _LeftOut extends ConsumerWidget {
       key: const ValueKey('finish-left-out'),
       padding: const EdgeInsets.all(TinoSpace.s16),
       decoration: BoxDecoration(
-        color: c.info,
+        color: c.infoSoft,
         borderRadius: BorderRadius.circular(TinoRadius.cardCompact),
       ),
       child: Column(
@@ -246,7 +246,7 @@ class _LeftOut extends ConsumerWidget {
         children: [
           Text(
             'Ficaram fora do carrinho',
-            style: TinoType.label.withColor(c.onInfo),
+            style: TinoType.label.withColor(c.infoSoftText),
           ),
           const SizedBox(height: TinoSpace.s8),
           Wrap(
@@ -273,7 +273,7 @@ class _LeftOut extends ConsumerWidget {
           const SizedBox(height: TinoSpace.s8),
           Text(
             'Eles continuam na lista pra próxima vez.',
-            style: TinoType.caption.withColor(c.onInfo),
+            style: TinoType.caption.withColor(c.infoSoftText),
           ),
         ],
       ),

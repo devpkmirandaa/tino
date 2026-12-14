@@ -1,60 +1,114 @@
 import 'package:flutter/painting.dart';
 
-/// Família registrada no pubspec (Plus Jakarta Sans variável).
+/// Família do texto (Plus Jakarta Sans variável, registrada no pubspec).
 const tinoFontFamily = 'PlusJakartaSans';
 
-/// Escala tipográfica do manual (design/tokens/tokens.json). Sem cor: o tema
-/// aplica `text-primary` ou `text-secondary`.
+/// Família dos números (Inter variável, registrada no pubspec).
+const tinoNumberFamily = 'Inter';
+
+/// Escala tipográfica dos tokens v3 (design/tokens/tokens.json). Sem cor: o
+/// tema aplica `text-primary` ou `text-secondary`.
 abstract final class TinoType {
-  static const display = TinoTypeStyle(32, 40, FontWeight.w700);
-  static const tela = TinoTypeStyle(24, 32, FontWeight.w700);
-  static const secao = TinoTypeStyle(20, 28, FontWeight.w700);
-  static const subtitulo = TinoTypeStyle(18, 26, FontWeight.w600);
-  static const corpo = TinoTypeStyle(16, 24, FontWeight.w400);
-  static const secundario = TinoTypeStyle(14, 20, FontWeight.w500);
-  static const label = TinoTypeStyle(14, 20, FontWeight.w600);
-  static const caption = TinoTypeStyle(12, 16, FontWeight.w500);
+  // Títulos (Plus Jakarta Sans).
+  static const apresentacao = TinoTypeStyle(32, 40, FontWeight.w800, -0.02);
+  static const tituloTela = TinoTypeStyle(28, 32, FontWeight.w800, -0.02);
+  static const tituloSecao = TinoTypeStyle(17, 22, FontWeight.w700, -0.01);
 
-  /// Corpo em peso 600: rótulo do botão primário e nome na linha de item
-  /// (design/specs/telas.md). Fora da escala de 8 estilos; aprovado como
-  /// variação do corpo.
-  static const corpoForte = TinoTypeStyle(16, 24, FontWeight.w600);
+  // Texto (Plus Jakarta Sans).
+  static const corpo = TinoTypeStyle(15, 22, FontWeight.w500);
+  static const botao = TinoTypeStyle(16, 20, FontWeight.w700);
+  static const secundario = TinoTypeStyle(13, 18, FontWeight.w500);
+  static const rotulo = TinoTypeStyle(11, 14, FontWeight.w600, 0.02);
 
-  /// Total do carrinho em Comprar, 40/48/700. Provisório: foge da escala do
-  /// manual e aguarda aprovação de marca (design/README.md).
-  static const total = TinoTypeStyle(40, 48, FontWeight.w700);
+  // Números (Inter, algarismos de largura fixa).
+  static const numeroHeroi = TinoTypeStyle(
+    44,
+    44,
+    FontWeight.w700,
+    -0.025,
+    tinoNumberFamily,
+  );
+  static const numeroFolha = TinoTypeStyle(
+    30,
+    36,
+    FontWeight.w700,
+    -0.02,
+    tinoNumberFamily,
+  );
+  static const preco = TinoTypeStyle(
+    15,
+    20,
+    FontWeight.w600,
+    0,
+    tinoNumberFamily,
+  );
+  static const numeroApoio = TinoTypeStyle(
+    13,
+    18,
+    FontWeight.w500,
+    0,
+    tinoNumberFamily,
+  );
+
+  // Nomes da escala antiga (manual v0.2), apontando para o estilo v3 mais
+  // próximo. Saem à medida que cada tela for refeita pela planta nova.
+  static const display = apresentacao;
+  static const tela = tituloTela;
+  static const secao = tituloSecao;
+  static const subtitulo = tituloSecao;
+  static const corpoForte = botao;
+  static const label = botao;
+  static const caption = secundario;
+  static const total = numeroHeroi;
 
   static const all = {
-    'display': display,
-    'tela': tela,
-    'secao': secao,
-    'subtitulo': subtitulo,
+    'apresentacao': apresentacao,
+    'titulo-tela': tituloTela,
+    'titulo-secao': tituloSecao,
     'corpo': corpo,
+    'botao': botao,
     'secundario': secundario,
-    'label': label,
-    'caption': caption,
+    'rotulo': rotulo,
+    'numero-heroi': numeroHeroi,
+    'numero-folha': numeroFolha,
+    'preco': preco,
+    'numero-apoio': numeroApoio,
   };
 }
 
 class TinoTypeStyle {
-  const TinoTypeStyle(this.fontSize, this.lineHeight, this.fontWeight);
+  const TinoTypeStyle(
+    this.fontSize,
+    this.lineHeight,
+    this.fontWeight, [
+    this.letterSpacingEm = 0,
+    this.fontFamily = tinoFontFamily,
+  ]);
 
   final double fontSize;
   final double lineHeight;
   final FontWeight fontWeight;
 
+  /// Espaçamento entre letras em em (o JSON usa em; o Flutter, px).
+  final double letterSpacingEm;
+  final String fontFamily;
+
   TextStyle withColor(Color color) => TextStyle(
-    fontFamily: tinoFontFamily,
+    fontFamily: fontFamily,
     fontSize: fontSize,
     height: lineHeight / fontSize,
     fontWeight: fontWeight,
     fontVariations: tinoWeightAxis(fontWeight),
+    letterSpacing: letterSpacingEm == 0 ? null : letterSpacingEm * fontSize,
+    fontFeatures: fontFamily == tinoNumberFamily
+        ? const [FontFeature.tabularFigures()]
+        : null,
     color: color,
   );
 }
 
-/// A Plus Jakarta Sans é variável: o eixo `wght` precisa acompanhar
-/// `fontWeight`, senão o Android pode desenhar todos os pesos iguais.
+/// As fontes são variáveis: o eixo `wght` precisa acompanhar `fontWeight`,
+/// senão o Android pode desenhar todos os pesos iguais.
 List<FontVariation> tinoWeightAxis(FontWeight weight) => [
   FontVariation.weight(weight.value.toDouble()),
 ];
@@ -73,8 +127,9 @@ extension TinoWeight on TextStyle {
 }
 
 extension TinoMoney on TextStyle {
-  /// Preço: peso 700 e numerais tabulares.
-  TextStyle get money =>
-      weight(FontWeight.w700)
-          .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+  /// Dinheiro: Inter, peso 700 e algarismos de largura fixa.
+  TextStyle get money => weight(FontWeight.w700).copyWith(
+    fontFamily: tinoNumberFamily,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 }

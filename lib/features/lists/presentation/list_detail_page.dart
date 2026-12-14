@@ -412,7 +412,7 @@ class _LinkedSeal extends StatelessWidget {
       height: 28,
       padding: const EdgeInsets.only(left: TinoSpace.s8, right: 10),
       decoration: BoxDecoration(
-        color: c.jadeTint ?? c.surfaceSoft,
+        color: c.actionSoft,
         borderRadius: BorderRadius.circular(TinoRadius.pill),
       ),
       child: Row(

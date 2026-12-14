@@ -6,8 +6,9 @@ import 'tino_typography.dart';
 export 'tino_colors.dart';
 export 'tino_typography.dart';
 
-// Fonte da verdade de todos os valores: design/tokens/tokens.json.
-// test/theme_tokens_test.dart confere este arquivo contra o JSON.
+// Fonte da verdade de todos os valores: design/tokens/tokens.json (v3).
+// Espaços, raios e medidas ainda seguem o manual v0.2; passam para os
+// valores v3 junto com as telas da planta nova.
 
 /// Escala de 4 pt.
 abstract final class TinoSpace {
@@ -46,15 +47,18 @@ ThemeData buildTinoLightTheme() => buildTinoTheme(Brightness.light);
 /// Claro ou escuro conforme a aparência escolhida em Ajustes.
 ThemeData buildTinoTheme(Brightness brightness) {
   final c = TinoColorScheme.of(brightness);
-  // Erro fica no padrão do Material: o manual ainda não define token de erro.
   final defaults = brightness == Brightness.dark
       ? const ColorScheme.dark()
       : const ColorScheme.light();
   final scheme = defaults.copyWith(
     primary: c.action,
     onPrimary: c.onAction,
-    primaryContainer: c.jadeTint ?? TinoColors.lightJade,
-    onPrimaryContainer: c.textPrimary,
+    primaryContainer: c.actionSoft,
+    onPrimaryContainer: c.actionSoftText,
+    error: c.danger,
+    onError: c.surface,
+    errorContainer: c.dangerSoft,
+    onErrorContainer: c.dangerText,
     secondary: c.action,
     onSecondary: c.onAction,
     secondaryContainer: c.surfaceSoft,
@@ -76,7 +80,7 @@ ThemeData buildTinoTheme(Brightness brightness) {
   );
   final primary = c.textPrimary;
   final secondary = c.textSecondary;
-  final label = TinoType.label.withColor(primary);
+  final label = TinoType.botao.withColor(primary);
   final control = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(TinoRadius.control),
   );
@@ -96,14 +100,15 @@ ThemeData buildTinoTheme(Brightness brightness) {
   return base.copyWith(
     textTheme: _withWeightAxis(
       base.textTheme.copyWith(
-        displaySmall: TinoType.display.withColor(primary).money,
-        headlineLarge: TinoType.tela.withColor(primary),
-        titleLarge: TinoType.secao.withColor(primary),
-        titleMedium: TinoType.subtitulo.withColor(primary),
+        displaySmall: TinoType.numeroHeroi.withColor(primary),
+        headlineLarge: TinoType.tituloTela.withColor(primary),
+        titleLarge: TinoType.tituloSecao.withColor(primary),
+        titleMedium: TinoType.tituloSecao.withColor(primary),
         bodyLarge: TinoType.corpo.withColor(primary),
         bodyMedium: TinoType.secundario.withColor(secondary),
         labelLarge: label,
-        bodySmall: TinoType.caption.withColor(secondary),
+        labelSmall: TinoType.rotulo.withColor(secondary),
+        bodySmall: TinoType.secundario.withColor(secondary),
       ),
     ),
     // Lucide Outline: o traço (2 px) vem da fonte; ativo muda só a cor.
@@ -177,7 +182,7 @@ ThemeData buildTinoTheme(Brightness brightness) {
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: c.action,
-      linearTrackColor: c.surfaceSoft,
+      linearTrackColor: c.track,
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: c.surface,

@@ -528,8 +528,8 @@ class _BudgetMeter extends ConsumerWidget {
             icon: LucideIcons.circleAlert,
             title: 'Perto do limite do orçamento',
             detail: 'Você já usou ${budgetUsedPercent(total, budget)}%.',
-            background: c.info,
-            foreground: c.onInfo,
+            background: c.infoSoft,
+            foreground: c.infoSoftText,
           ),
         ],
         if (over) ...[

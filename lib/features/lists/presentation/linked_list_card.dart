@@ -60,12 +60,16 @@ class ActiveListBand extends ConsumerWidget {
           TinoSpace.s4,
         ),
         decoration: BoxDecoration(
-          color: c.info,
+          color: c.infoSoft,
           borderRadius: BorderRadius.circular(TinoRadius.cardCompact),
         ),
         child: Row(
           children: [
-            Icon(LucideIcons.listChecks, size: TinoSize.icon, color: c.onInfo),
+            Icon(
+              LucideIcons.listChecks,
+              size: TinoSize.icon,
+              color: c.infoSoftText,
+            ),
             const SizedBox(width: TinoSpace.s12),
             Expanded(
               child: Padding(
@@ -73,8 +77,14 @@ class ActiveListBand extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(info.name, style: TinoType.label.withColor(c.onInfo)),
-                    Text(detail, style: TinoType.caption.withColor(c.onInfo)),
+                    Text(
+                      info.name,
+                      style: TinoType.label.withColor(c.infoSoftText),
+                    ),
+                    Text(
+                      detail,
+                      style: TinoType.caption.withColor(c.infoSoftText),
+                    ),
                   ],
                 ),
               ),
@@ -106,7 +116,7 @@ class _StopButton extends StatelessWidget {
       child: Icon(
         LucideIcons.x,
         size: TinoSize.iconCompact,
-        color: context.tino.onInfo,
+        color: context.tino.infoSoftText,
       ),
     ),
   );

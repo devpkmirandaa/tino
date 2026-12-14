@@ -10,9 +10,6 @@ import 'tino_sheet_scope.dart';
 
 /// Regras do M5 (design/motion/motion.md).
 abstract final class TinoSheetMotion {
-  /// Opacidade máxima do `scrim`.
-  static const scrimOpacity = 0.5;
-
   /// Fecha ao soltar depois de descer mais que esta fração da altura...
   static const dismissFraction = 0.3;
 
@@ -333,9 +330,7 @@ class _TinoSheetFrameState extends State<_TinoSheetFrame> {
               animation: animation,
               builder: (context, _) => ColoredBox(
                 color: c.scrim.withValues(
-                  alpha:
-                      TinoSheetMotion.scrimOpacity *
-                      animation.value.clamp(0.0, 1.0),
+                  alpha: c.scrimOpacity * animation.value.clamp(0.0, 1.0),
                 ),
               ),
             ),
