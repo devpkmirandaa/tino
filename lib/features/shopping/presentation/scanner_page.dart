@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/motion/tino_haptics.dart';
 import '../../../core/motion/tino_springs.dart';
@@ -574,7 +573,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
           Expanded(
             child: TinoButton.outlined(
               label: 'Digitar',
-              icon: LucideIcons.keyboard,
+              icon: TinoIcons.keyboard,
               expand: true,
               onPressed: () => context.pop(const ScanTypeInstead()),
             ),
@@ -627,7 +626,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
                 TagReading(name: null) => 'Dar nome',
                 _ => 'Adicionar',
               },
-              icon: LucideIcons.plus,
+              icon: TinoIcons.plus,
               expand: true,
               onPressed: _direct(f)
                   ? () => _add(f)
@@ -636,7 +635,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
           ),
           const SizedBox(width: TinoSpace.s8),
           _OutlinedIconButton(
-            icon: LucideIcons.pencil,
+            icon: TinoIcons.pencil,
             semanticLabel: 'Corrigir',
             onPressed: () => context.pop(ScanRead(_chosen(f))),
           ),
@@ -652,14 +651,14 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
           Expanded(
             child: TinoButton.outlined(
               label: 'Desfazer',
-              icon: LucideIcons.undo2,
+              icon: TinoIcons.undo2,
               expand: true,
               onPressed: _undo,
             ),
           ),
           const SizedBox(width: TinoSpace.s8),
           _OutlinedIconButton(
-            icon: LucideIcons.pencil,
+            icon: TinoIcons.pencil,
             semanticLabel: 'Corrigir item',
             onPressed: () => context.pop(ScanEdit(applied.lineId)),
           ),
@@ -671,7 +670,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
           TinoButton.primary(
             key: const ValueKey('no-read-type'),
             label: 'Digitar preço',
-            icon: LucideIcons.keyboard,
+            icon: TinoIcons.keyboard,
             expand: true,
             onPressed: () => context.pop(const ScanTypeInstead()),
           ),
@@ -686,7 +685,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
       ),
       null => TinoButton.outlined(
         label: 'Digitar',
-        icon: LucideIcons.keyboard,
+        icon: TinoIcons.keyboard,
         expand: true,
         onPressed: () => context.pop(const ScanTypeInstead()),
       ),
@@ -783,7 +782,7 @@ class _TopBar extends StatelessWidget {
       child: Row(
         children: [
           _RoundButton(
-            icon: LucideIcons.x,
+            icon: TinoIcons.x,
             semanticLabel: 'Fechar scanner',
             onPressed: () => context.pop(),
           ),
@@ -816,7 +815,7 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           _RoundButton(
-            icon: LucideIcons.zap,
+            icon: TinoIcons.zap,
             semanticLabel: torch == true ? 'Desligar lanterna' : 'Lanterna',
             active: torch == true,
             onPressed: torch == null ? null : onTorch,
@@ -1095,7 +1094,7 @@ class _CheckPopState extends State<_CheckPop>
   @override
   Widget build(BuildContext context) => ScaleTransition(
     scale: _scale,
-    child: Icon(LucideIcons.circleCheck, size: 16, color: widget.color),
+    child: Icon(TinoIcons.circleCheck, size: 16, color: widget.color),
   );
 }
 

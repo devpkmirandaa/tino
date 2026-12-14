@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/motion/tino_haptics.dart';
 import '../../../core/motion/tino_springs.dart';
@@ -107,7 +106,7 @@ class _FinishPageState extends ConsumerState<FinishPage> {
                         offset: const Offset(-TinoSpace.s12, 0),
                         child: TinoIconButton(
                           key: const ValueKey('finish-back'),
-                          icon: LucideIcons.chevronLeft,
+                          icon: TinoIcons.chevronLeft,
                           semanticLabel: 'Voltar',
                           onPressed: _phase == _Phase.idle ? _back : null,
                         ),
@@ -348,7 +347,7 @@ class _ConcludeButtonState extends State<_ConcludeButton>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      LucideIcons.check,
+                      TinoIcons.check,
                       size: TinoSize.iconCompact,
                       color: c.onAction,
                     ),
@@ -366,7 +365,7 @@ class _ConcludeButtonState extends State<_ConcludeButton>
                   builder: (context, child) =>
                       Transform.scale(scale: _check.value, child: child),
                   child: Icon(
-                    LucideIcons.check,
+                    TinoIcons.check,
                     size: TinoSize.icon,
                     color: c.onAction,
                   ),

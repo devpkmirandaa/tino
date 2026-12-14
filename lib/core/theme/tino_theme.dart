@@ -4,38 +4,58 @@ import 'tino_colors.dart';
 import 'tino_typography.dart';
 
 export 'tino_colors.dart';
+export 'tino_icons.dart';
 export 'tino_typography.dart';
 
 // Fonte da verdade de todos os valores: design/tokens/tokens.json (v3).
-// Espaços, raios e medidas ainda seguem o manual v0.2; passam para os
-// valores v3 junto com as telas da planta nova.
 
-/// Escala de 4 pt.
+/// Múltiplos de 4 (e 2 para ajuste fino).
 abstract final class TinoSpace {
+  static const s2 = 2.0;
   static const s4 = 4.0;
   static const s8 = 8.0;
   static const s12 = 12.0;
   static const s16 = 16.0;
+  static const s20 = 20.0;
   static const s24 = 24.0;
   static const s32 = 32.0;
+  static const s40 = 40.0;
   static const s48 = 48.0;
+  static const s64 = 64.0;
 }
 
 abstract final class TinoRadius {
+  /// Etiquetas e selos (radius-pequeno).
   static const chip = 8.0;
-  static const control = 12.0;
+
+  /// Itens dentro de cartão (radius-medio).
+  static const medio = 12.0;
+
+  /// Campos de texto (radius-campo).
+  static const control = 16.0;
+
+  /// Cartão compacto. O v3 não tem: usa o raio do campo.
   static const cardCompact = 16.0;
-  static const card = 20.0;
-  static const panel = 24.0;
+
+  /// Cartões e grupos de lista (radius-cartao).
+  static const card = 24.0;
+
+  /// Topo das folhas (radius-folha).
+  static const panel = 28.0;
+
+  /// Botões, pílulas, barra de orçamento.
   static const pill = 999.0;
 }
 
 abstract final class TinoSize {
   static const touchTarget = 48.0;
+  static const buttonHeight = 56.0;
   static const inputHeight = 52.0;
+  static const itemRow = 64.0;
+  static const barHeight = 12.0;
   static const icon = 24.0;
   static const iconCompact = 20.0;
-  static const iconStroke = 2.0;
+  static const iconEmpty = 40.0;
   static const borderWidth = 1.0;
 }
 
@@ -81,9 +101,8 @@ ThemeData buildTinoTheme(Brightness brightness) {
   final primary = c.textPrimary;
   final secondary = c.textSecondary;
   final label = TinoType.botao.withColor(primary);
-  final control = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(TinoRadius.control),
-  );
+  // Botões são pílula na planta v3.
+  const control = StadiumBorder();
   const buttonSize = Size(TinoSize.touchTarget, TinoSize.touchTarget);
   const buttonPadding = EdgeInsets.symmetric(
     horizontal: TinoSpace.s16,
@@ -111,8 +130,16 @@ ThemeData buildTinoTheme(Brightness brightness) {
         bodySmall: TinoType.secundario.withColor(secondary),
       ),
     ),
-    // Lucide Outline: o traço (2 px) vem da fonte; ativo muda só a cor.
-    iconTheme: IconThemeData(size: TinoSize.icon, color: c.action),
+    // Material Symbols Rounded, peso 400, contorno; o ativo pede fill: 1.
+    // No escuro o grau −25 afina o traço, como na planta.
+    iconTheme: IconThemeData(
+      size: TinoSize.icon,
+      color: c.action,
+      fill: 0,
+      weight: 400,
+      grade: brightness == Brightness.dark ? -25 : 0,
+      opticalSize: TinoSize.icon,
+    ),
     dividerTheme: DividerThemeData(
       color: c.border,
       thickness: TinoSize.borderWidth,

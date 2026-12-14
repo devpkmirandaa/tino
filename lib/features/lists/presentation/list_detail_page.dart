@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/motion/tino_springs.dart';
 import '../../../core/theme/tino_theme.dart';
@@ -316,7 +315,7 @@ class _Header extends StatelessWidget {
           offset: const Offset(-TinoSpace.s12, 0),
           child: TinoIconButton(
             key: const ValueKey('list-back'),
-            icon: LucideIcons.chevronLeft,
+            icon: TinoIcons.chevronLeft,
             semanticLabel: 'Voltar às listas',
             onPressed: () => context.go('/listas'),
           ),
@@ -337,7 +336,7 @@ class _Header extends StatelessWidget {
           offset: const Offset(TinoSpace.s12, 0),
           child: TinoIconButton(
             key: const ValueKey('list-more'),
-            icon: LucideIcons.ellipsisVertical,
+            icon: TinoIcons.ellipsisVertical,
             semanticLabel: 'Mais opções da lista',
             onPressed: onMore,
           ),
@@ -418,7 +417,7 @@ class _LinkedSeal extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(LucideIcons.link, size: 14, color: c.action),
+          Icon(TinoIcons.link, size: 14, color: c.action),
           const SizedBox(width: TinoSpace.s4),
           Text(
             'Na compra',
@@ -474,7 +473,7 @@ class _Toolbar extends StatelessWidget {
                 children: [
                   Text(order.label, style: TinoType.label.withColor(c.action)),
                   const SizedBox(width: 6),
-                  Icon(LucideIcons.chevronDown, size: 18, color: c.action),
+                  Icon(TinoIcons.chevronDown, size: 18, color: c.action),
                 ],
               ),
             ),
@@ -581,7 +580,7 @@ class _ManualRow extends StatelessWidget {
   }
 }
 
-/// Alça de arrastar (Lucide grip-vertical), botão 48.
+/// Alça de arrastar (drag_indicator), botão 48.
 class _Grip extends StatelessWidget {
   const _Grip({required this.name});
   final String name;
@@ -593,7 +592,7 @@ class _Grip extends StatelessWidget {
     child: SizedBox.square(
       dimension: TinoSize.touchTarget,
       child: Icon(
-        LucideIcons.gripVertical,
+        TinoIcons.gripVertical,
         size: TinoSize.iconCompact,
         color: context.tino.textSecondary,
       ),
@@ -705,7 +704,7 @@ class _ItemRowState extends ConsumerState<_ItemRow> {
                       ),
                       const SizedBox(width: TinoSpace.s12),
                       Icon(
-                        LucideIcons.pencil,
+                        TinoIcons.pencil,
                         size: TinoSize.iconCompact,
                         color: c.textSecondary,
                       ),
@@ -777,7 +776,7 @@ class _CheckState extends State<_Check> with SingleTickerProviderStateMixin {
               animation: _scale,
               builder: (context, child) =>
                   Transform.scale(scale: _scale.value, child: child),
-              child: Icon(LucideIcons.check, size: 16, color: c.onAction),
+              child: Icon(TinoIcons.check, size: 16, color: c.onAction),
             )
           : null,
     );
@@ -835,7 +834,7 @@ class _CartToggle extends StatelessWidget {
                     ? Duration.zero
                     : const Duration(milliseconds: 200),
                 child: Icon(
-                  LucideIcons.chevronDown,
+                  TinoIcons.chevronDown,
                   size: TinoSize.iconCompact,
                   color: c.textPrimary,
                 ),
@@ -929,7 +928,7 @@ class _BottomPanel extends StatelessWidget {
             builder: (button) => TinoButton.primary(
               key: const ValueKey('list-scan'),
               label: 'Escanear preço',
-              icon: LucideIcons.scanLine,
+              icon: TinoIcons.scanLine,
               size: TinoButtonSize.large,
               expand: true,
               onPressed: () => onScan(button),
@@ -1022,7 +1021,7 @@ class _AddPillState extends State<_AddPill> with TickerProviderStateMixin {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.check, size: 18, color: c.onAction),
+              Icon(TinoIcons.check, size: 18, color: c.onAction),
               const SizedBox(width: 6),
               Text('Adicionar', style: TinoType.label.withColor(c.onAction)),
             ],
@@ -1070,7 +1069,7 @@ class _FrequentChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.plus, size: 16, color: c.action),
+              Icon(TinoIcons.plus, size: 16, color: c.action),
               const SizedBox(width: TinoSpace.s4),
               Text(name, style: TinoType.label.withColor(c.textPrimary)),
             ],

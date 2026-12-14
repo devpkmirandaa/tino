@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/tino_theme.dart';
 import 'tino_button.dart';
@@ -36,7 +35,7 @@ class TinoQuantityStepper extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           TinoIconButton(
-            icon: LucideIcons.minus,
+            icon: TinoIcons.minus,
             semanticLabel: 'Diminuir',
             compact: true,
             onPressed: change == null || value <= min
@@ -57,7 +56,7 @@ class TinoQuantityStepper extends StatelessWidget {
             ),
           ),
           TinoIconButton(
-            icon: LucideIcons.plus,
+            icon: TinoIcons.plus,
             semanticLabel: 'Aumentar',
             compact: true,
             onPressed: change == null || value >= max

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
@@ -245,7 +244,7 @@ class _CategoriesBlock extends StatelessWidget {
                               child: SizedBox.square(
                                 dimension: TinoSize.touchTarget,
                                 child: Icon(
-                                  LucideIcons.gripVertical,
+                                  TinoIcons.gripVertical,
                                   size: TinoSize.iconCompact,
                                   color: c.textSecondary,
                                 ),

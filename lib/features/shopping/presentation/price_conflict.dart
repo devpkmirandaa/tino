@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../domain/money.dart';
@@ -72,7 +71,7 @@ class PriceConflictBlock extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(LucideIcons.info, size: 16, color: c.textSecondary),
+                    Icon(TinoIcons.info, size: 16, color: c.textSecondary),
                     const SizedBox(width: TinoSpace.s4),
                     Flexible(
                       child: Text(

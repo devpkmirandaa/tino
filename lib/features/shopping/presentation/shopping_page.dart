@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
@@ -73,7 +72,7 @@ class ShoppingPage extends ConsumerWidget {
           ),
           TinoIconButton(
             key: const ValueKey('open-settings'),
-            icon: LucideIcons.settings2,
+            icon: TinoIcons.settings2,
             semanticLabel: 'Ajustes',
             onPressed: () => context.push('/ajustes'),
           ),
@@ -159,7 +158,7 @@ class ShoppingPage extends ConsumerWidget {
                     TinoButton.text(
                       key: const ValueKey('clear-cart'),
                       label: 'Limpar carrinho',
-                      icon: LucideIcons.trash2,
+                      icon: TinoIcons.trash2,
                       onPressed: () => _confirmClear(context, ref),
                     ),
                   ],
@@ -206,7 +205,7 @@ class ShoppingPage extends ConsumerWidget {
                       TinoButton.text(
                         key: const ValueKey('add-product'),
                         label: 'Digitar preço',
-                        icon: LucideIcons.keyboard,
+                        icon: TinoIcons.keyboard,
                         onPressed: loading
                             ? null
                             : () => showTypePriceSheet(context),
@@ -254,7 +253,7 @@ class _ScanButton extends StatelessWidget {
   Widget build(BuildContext context) => TinoButton.primary(
     key: const ValueKey('scan'),
     label: 'Escanear preço',
-    icon: LucideIcons.scanLine,
+    icon: TinoIcons.scanLine,
     size: TinoButtonSize.scan,
     expand: true,
     onPressed: loading ? null : () => scanPrice(context),
@@ -290,7 +289,7 @@ class _TypeSquareButton extends StatelessWidget {
           ),
         ),
         child: Icon(
-          LucideIcons.keyboard,
+          TinoIcons.keyboard,
           size: TinoSize.icon,
           color: enabled ? c.action : c.textSecondary,
         ),
@@ -438,14 +437,14 @@ class _TotalCard extends ConsumerWidget {
                   TinoChip(
                     key: const ValueKey('budget-chip'),
                     label: 'Orçamento',
-                    icon: LucideIcons.wallet,
+                    icon: TinoIcons.wallet,
                     onPressed: () => showBudgetSheet(context),
                   ),
                 if (session.listId == null)
                   TinoChip(
                     key: const ValueKey('use-list'),
                     label: 'Usar uma lista',
-                    icon: LucideIcons.listChecks,
+                    icon: TinoIcons.listChecks,
                     onPressed: () => chooseShoppingList(context, ref),
                   ),
               ],
@@ -514,7 +513,7 @@ class _BudgetMeter extends ConsumerWidget {
               child: TinoChip(
                 key: const ValueKey('budget-change'),
                 label: 'Mudar',
-                icon: LucideIcons.pencil,
+                icon: TinoIcons.pencil,
                 accent: true,
                 onPressed: () => showBudgetSheet(context),
               ),
@@ -525,7 +524,7 @@ class _BudgetMeter extends ConsumerWidget {
           const SizedBox(height: TinoSpace.s12),
           _BudgetBand(
             key: const ValueKey('budget-near'),
-            icon: LucideIcons.circleAlert,
+            icon: TinoIcons.circleAlert,
             title: 'Perto do limite do orçamento',
             detail: 'Você já usou ${budgetUsedPercent(total, budget)}%.',
             background: c.infoSoft,
@@ -536,7 +535,7 @@ class _BudgetMeter extends ConsumerWidget {
           const SizedBox(height: TinoSpace.s12),
           _BudgetBand(
             key: const ValueKey('budget-over'),
-            icon: LucideIcons.triangleAlert,
+            icon: TinoIcons.triangleAlert,
             title: 'Passou $passed do orçamento.',
             detail: 'Tire um item ou mude o valor.',
             background: c.textPrimary,
@@ -626,7 +625,7 @@ class _EmptyCart extends StatelessWidget {
               borderRadius: BorderRadius.circular(TinoRadius.card),
             ),
             child: Icon(
-              LucideIcons.shoppingCart,
+              TinoIcons.shoppingCart,
               size: TinoSize.icon,
               color: c.action,
             ),

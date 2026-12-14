@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
@@ -65,7 +64,7 @@ class _Header extends StatelessWidget {
               offset: const Offset(TinoSpace.s12, 0),
               child: TinoIconButton(
                 key: const ValueKey('budget-close'),
-                icon: LucideIcons.x,
+                icon: TinoIcons.x,
                 semanticLabel: 'Fechar',
                 onPressed: () => Navigator.pop(context),
               ),

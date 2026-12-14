@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
@@ -118,7 +117,7 @@ class _NewListButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                LucideIcons.plus,
+                TinoIcons.plus,
                 size: TinoSize.iconCompact,
                 color: c.onAction,
               ),
@@ -152,7 +151,7 @@ class _Empty extends StatelessWidget {
               borderRadius: BorderRadius.circular(TinoRadius.card),
             ),
             child: Icon(
-              LucideIcons.listChecks,
+              TinoIcons.listChecks,
               size: TinoSize.icon,
               color: c.action,
             ),

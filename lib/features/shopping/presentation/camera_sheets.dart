@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
@@ -20,7 +19,7 @@ Future<CameraAskChoice?> showCameraAskSheet(BuildContext context) =>
       blocks: [
         const _Header('Usar a câmera'),
         const _Message(
-          icon: LucideIcons.camera,
+          icon: TinoIcons.camera,
           title: 'O Tino lê o preço pela câmera',
           detail:
               'Aponte pra etiqueta e o item entra no carrinho. Nenhuma foto '
@@ -33,7 +32,7 @@ Future<CameraAskChoice?> showCameraAskSheet(BuildContext context) =>
               TinoButton.primary(
                 key: const ValueKey('camera-allow'),
                 label: 'Permitir câmera',
-                icon: LucideIcons.camera,
+                icon: TinoIcons.camera,
                 expand: true,
                 onPressed: () => Navigator.pop(context, CameraAskChoice.allow),
               ),
@@ -58,7 +57,7 @@ Future<CameraDeniedChoice?> showCameraDeniedSheet(BuildContext context) =>
       blocks: [
         const _Header('Câmera desligada'),
         const _Message(
-          icon: LucideIcons.cameraOff,
+          icon: TinoIcons.cameraOff,
           title: 'Sem a câmera, dá pra digitar o preço.',
           detail:
               'Se mudar de ideia, libere a câmera pro Tino nos ajustes do '
@@ -71,7 +70,7 @@ Future<CameraDeniedChoice?> showCameraDeniedSheet(BuildContext context) =>
               TinoButton.primary(
                 key: const ValueKey('camera-denied-type'),
                 label: 'Digitar preço',
-                icon: LucideIcons.keyboard,
+                icon: TinoIcons.keyboard,
                 expand: true,
                 onPressed: () =>
                     Navigator.pop(context, CameraDeniedChoice.type),
@@ -80,7 +79,7 @@ Future<CameraDeniedChoice?> showCameraDeniedSheet(BuildContext context) =>
               TinoButton.outlined(
                 key: const ValueKey('camera-denied-settings'),
                 label: 'Abrir ajustes do celular',
-                icon: LucideIcons.settings,
+                icon: TinoIcons.settings,
                 expand: true,
                 onPressed: () =>
                     Navigator.pop(context, CameraDeniedChoice.settings),
@@ -110,7 +109,7 @@ class _Header extends StatelessWidget {
       Transform.translate(
         offset: const Offset(TinoSpace.s12, 0),
         child: TinoIconButton(
-          icon: LucideIcons.x,
+          icon: TinoIcons.x,
           semanticLabel: 'Fechar',
           onPressed: () => Navigator.pop(context),
         ),

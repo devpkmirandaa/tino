@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
@@ -54,7 +53,7 @@ class ListCard extends StatelessWidget {
                 ),
                 const SizedBox(width: TinoSpace.s12),
                 Icon(
-                  LucideIcons.chevronRight,
+                  TinoIcons.chevronRight,
                   size: TinoSize.iconCompact,
                   color: c.textSecondary,
                 ),

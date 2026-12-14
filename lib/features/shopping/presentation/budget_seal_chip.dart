@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 
@@ -9,7 +8,7 @@ class BudgetSealChip extends StatelessWidget {
   const BudgetSealChip({
     super.key,
     required this.seal,
-    this.icon = LucideIcons.check,
+    this.icon = TinoIcons.check,
   });
   final ({String text, bool over}) seal;
 
@@ -32,11 +31,7 @@ class BudgetSealChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            seal.over ? LucideIcons.triangleAlert : icon,
-            size: 16,
-            color: fg,
-          ),
+          Icon(seal.over ? TinoIcons.triangleAlert : icon, size: 16, color: fg),
           const SizedBox(width: TinoSpace.s4),
           Flexible(
             child: Text(

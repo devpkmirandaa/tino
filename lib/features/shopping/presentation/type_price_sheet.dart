@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
@@ -137,7 +136,7 @@ class _Header extends StatelessWidget {
         offset: const Offset(TinoSpace.s12, 0),
         child: TinoIconButton(
           key: const ValueKey('type-price-close'),
-          icon: LucideIcons.x,
+          icon: TinoIcons.x,
           semanticLabel: 'Fechar',
           onPressed: () => Navigator.pop(context),
         ),
@@ -306,7 +305,7 @@ class _ActionBlock extends ConsumerWidget {
         label: item == null
             ? 'Adicionar'
             : 'Adicionar · ${item.total.format()}',
-        icon: LucideIcons.plus,
+        icon: TinoIcons.plus,
         expand: true,
         onPressed: item == null ? null : () => _add(context, ref, item),
       );

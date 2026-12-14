@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/motion/tino_springs.dart';
 import '../../../core/theme/tino_theme.dart';
@@ -97,7 +96,7 @@ class WelcomeIllustration extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(LucideIcons.check, size: 14, color: c.onAction),
+                      Icon(TinoIcons.check, size: 14, color: c.onAction),
                       const SizedBox(width: TinoSpace.s4),
                       Text(
                         'No carrinho',

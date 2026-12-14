@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/motion/tino_springs.dart';
 import '../../../core/theme/tino_theme.dart';
@@ -251,7 +250,7 @@ class _PurchaseRow extends StatelessWidget {
             Text(total, style: TinoType.corpo.withColor(c.textPrimary).money),
             const SizedBox(width: TinoSpace.s12),
             Icon(
-              LucideIcons.chevronRight,
+              TinoIcons.chevronRight,
               size: TinoSize.iconCompact,
               color: c.textSecondary,
             ),
@@ -282,7 +281,7 @@ class _Empty extends StatelessWidget {
               borderRadius: BorderRadius.circular(TinoRadius.card),
             ),
             child: Icon(
-              LucideIcons.history,
+              TinoIcons.history,
               size: TinoSize.icon,
               color: c.action,
             ),

@@ -7,23 +7,14 @@ import 'tino_pressable.dart';
 
 enum _Variant { primary, outlined, text }
 
-/// Altura do botão primário.
-enum TinoButtonSize {
-  /// 52, raio 12.
-  regular,
-
-  /// 64, raio 16. Só para "Escanear preço". Provisório: foge da escala do
-  /// manual e aguarda aprovação de marca (design/README.md).
-  scan,
-
-  /// 56, raio 16: ação principal no rodapé de uma página ("Escanear preço"
-  /// da Lista, design/telas/Lista.dc.html).
-  large,
-}
+/// Tamanho do botão primário. Na planta v3 todos têm 56 e são pílula; o
+/// [scan] só usa o ícone de 24.
+enum TinoButtonSize { regular, scan, large }
 
 /// Botões base (planta em design/telas) com M1.
 class TinoButton extends StatelessWidget {
-  /// Fundo `action`, texto `on-action` 16/600; pressionado `action-pressed`.
+  /// Pílula de 56, fundo `action`, texto `on-action` 16/700; pressionado
+  /// `action-pressed`.
   const TinoButton.primary({
     super.key,
     required this.label,
@@ -34,7 +25,8 @@ class TinoButton extends StatelessWidget {
   }) : _variant = _Variant.primary,
        accent = false;
 
-  /// Altura 48, borda 1 `border-strong`, texto `text-primary` ou `action`.
+  /// Secundário: pílula de 48, fundo `surface-soft`, texto 15/700
+  /// `text-primary` ou `action`.
   const TinoButton.outlined({
     super.key,
     required this.label,
@@ -75,20 +67,14 @@ class TinoButton extends StatelessWidget {
     final c = context.tino;
     final enabled = onPressed != null;
     final scan = size == TinoButtonSize.scan;
-    final height = switch (_variant) {
-      _Variant.primary => switch (size) {
-        TinoButtonSize.scan => 64.0,
-        TinoButtonSize.large => 56.0,
-        TinoButtonSize.regular => TinoSize.inputHeight,
-      },
-      _ => TinoSize.touchTarget,
+    final height = _variant == _Variant.primary
+        ? TinoSize.buttonHeight
+        : TinoSize.touchTarget;
+    final style = switch (_variant) {
+      _Variant.primary => TinoType.botao,
+      _Variant.outlined => TinoType.botaoSecundario,
+      _Variant.text => TinoType.botaoSecundario,
     };
-    final radius = size == TinoButtonSize.regular
-        ? TinoRadius.control
-        : TinoRadius.cardCompact;
-    final style = _variant == _Variant.primary
-        ? TinoType.corpoForte
-        : TinoType.label;
 
     return TinoPressable(
       onPressed: onPressed,
@@ -103,7 +89,7 @@ class TinoButton extends StatelessWidget {
           ),
           _ when !enabled => (Colors.transparent, c.textSecondary),
           _Variant.outlined => (
-            Colors.transparent,
+            pressed ? c.border : c.surfaceSoft,
             accent ? c.action : c.textPrimary,
           ),
           _Variant.text => (
@@ -141,19 +127,15 @@ class TinoButton extends StatelessWidget {
             minWidth: TinoSize.touchTarget,
           ),
           padding: EdgeInsets.symmetric(
-            horizontal: _variant == _Variant.text
-                ? TinoSpace.s12
-                : TinoSpace.s16,
+            horizontal: switch (_variant) {
+              _Variant.primary => TinoSpace.s24,
+              _Variant.outlined => TinoSpace.s16,
+              _Variant.text => TinoSpace.s12,
+            },
           ),
           decoration: BoxDecoration(
             color: background,
-            borderRadius: BorderRadius.circular(radius),
-            border: _variant == _Variant.outlined
-                ? Border.all(
-                    color: enabled ? c.borderStrong : c.border,
-                    width: TinoSize.borderWidth,
-                  )
-                : null,
+            borderRadius: BorderRadius.circular(TinoRadius.pill),
           ),
           alignment: Alignment.center,
           child: content,

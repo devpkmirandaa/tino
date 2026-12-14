@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/motion/tino_springs.dart';
 import '../../../core/theme/tino_theme.dart';
@@ -139,7 +138,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                 Row(
                   children: [
                     Icon(
-                      LucideIcons.check,
+                      TinoIcons.check,
                       size: TinoSize.iconCompact,
                       color: c.action,
                     ),

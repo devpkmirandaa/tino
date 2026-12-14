@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
@@ -30,7 +29,7 @@ class SheetHeader extends StatelessWidget {
       Transform.translate(
         offset: const Offset(TinoSpace.s12, 0),
         child: TinoIconButton(
-          icon: LucideIcons.x,
+          icon: TinoIcons.x,
           semanticLabel: 'Fechar',
           onPressed: () => Navigator.pop(context),
         ),
@@ -103,7 +102,7 @@ Future<void> showListOptionsSheet(
             TinoButton.text(
               key: const ValueKey('list-rename'),
               label: 'Renomear',
-              icon: LucideIcons.pencil,
+              icon: TinoIcons.pencil,
               expand: true,
               muted: true,
               onPressed: () => Navigator.pop(sheet, _ListOption.rename),
@@ -112,7 +111,7 @@ Future<void> showListOptionsSheet(
               TinoButton.text(
                 key: const ValueKey('list-unlink'),
                 label: 'Tirar da compra',
-                icon: LucideIcons.unlink,
+                icon: TinoIcons.unlink,
                 expand: true,
                 muted: true,
                 onPressed: () => Navigator.pop(sheet, _ListOption.unlink),
@@ -120,7 +119,7 @@ Future<void> showListOptionsSheet(
             TinoButton.text(
               key: const ValueKey('list-delete'),
               label: 'Apagar lista',
-              icon: LucideIcons.trash2,
+              icon: TinoIcons.trash2,
               expand: true,
               muted: true,
               onPressed: () => Navigator.pop(sheet, _ListOption.delete),
@@ -358,7 +357,7 @@ class _ItemActions extends ConsumerWidget {
           TinoButton.text(
             key: const ValueKey('list-item-remove'),
             label: 'Tirar da lista',
-            icon: LucideIcons.trash2,
+            icon: TinoIcons.trash2,
             muted: true,
             onPressed: () async {
               await ref

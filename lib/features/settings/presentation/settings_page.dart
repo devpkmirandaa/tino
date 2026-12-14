@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../core/theme/tino_theme.dart';
@@ -38,7 +37,7 @@ class SettingsScreen extends ConsumerWidget {
                   offset: const Offset(-TinoSpace.s12, 0),
                   child: TinoIconButton(
                     key: const ValueKey('settings-back'),
-                    icon: LucideIcons.chevronLeft,
+                    icon: TinoIcons.chevronLeft,
                     semanticLabel: 'Voltar',
                     onPressed: () =>
                         context.canPop() ? context.pop() : context.go('/'),
@@ -114,8 +113,7 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       applicationName: 'Tino',
       applicationVersion: info.version,
-      applicationLegalese:
-          'Gratuito, de código aberto e sem anúncios. Ícones: Lucide (ISC).',
+      applicationLegalese: 'Gratuito, de código aberto e sem anúncios. Ícones: Material Symbols (Apache 2.0).',
     );
   }
 }
@@ -275,7 +273,7 @@ class _LinkRow extends StatelessWidget {
                 ),
                 const SizedBox(width: TinoSpace.s12),
                 Icon(
-                  LucideIcons.chevronRight,
+                  TinoIcons.chevronRight,
                   size: TinoSize.iconCompact,
                   color: c.textSecondary,
                 ),

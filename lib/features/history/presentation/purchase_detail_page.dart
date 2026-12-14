@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
@@ -46,7 +45,7 @@ class _PurchaseDetailState extends ConsumerState<PurchaseDetailPage> {
               offset: const Offset(-TinoSpace.s12, 0),
               child: TinoIconButton(
                 key: const ValueKey('purchase-back'),
-                icon: LucideIcons.chevronLeft,
+                icon: TinoIcons.chevronLeft,
                 semanticLabel: 'Voltar ao Histórico',
                 onPressed: () => context.go('/historico'),
               ),
@@ -142,7 +141,7 @@ class _PaidCard extends StatelessWidget {
             BudgetSealChip(
               key: ValueKey(seal.over ? 'purchase-seal-over' : 'purchase-seal'),
               seal: seal,
-              icon: LucideIcons.circleCheck,
+              icon: TinoIcons.circleCheck,
             ),
           ],
           if (place != null) ...[
@@ -150,7 +149,7 @@ class _PaidCard extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(LucideIcons.mapPin, size: 14, color: c.textSecondary),
+                Icon(TinoIcons.mapPin, size: 14, color: c.textSecondary),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(

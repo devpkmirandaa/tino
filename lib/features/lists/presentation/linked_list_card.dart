@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
@@ -66,7 +65,7 @@ class ActiveListBand extends ConsumerWidget {
         child: Row(
           children: [
             Icon(
-              LucideIcons.listChecks,
+              TinoIcons.listChecks,
               size: TinoSize.icon,
               color: c.infoSoftText,
             ),
@@ -114,7 +113,7 @@ class _StopButton extends StatelessWidget {
     builder: (context, _) => SizedBox.square(
       dimension: TinoSize.touchTarget,
       child: Icon(
-        LucideIcons.x,
+        TinoIcons.x,
         size: TinoSize.iconCompact,
         color: context.tino.infoSoftText,
       ),
@@ -153,7 +152,7 @@ Future<void> chooseShoppingList(BuildContext context, WidgetRef ref) async {
               TinoButton.primary(
                 key: const ValueKey('choose-list-see'),
                 label: 'Ver listas',
-                icon: LucideIcons.listChecks,
+                icon: TinoIcons.listChecks,
                 expand: true,
                 onPressed: () {
                   Navigator.pop(sheet);

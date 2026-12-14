@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/theme/tino_theme.dart';
 
@@ -11,9 +10,9 @@ class TinoShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   static const _destinations = [
-    (label: 'Comprar', icon: LucideIcons.scanLine),
-    (label: 'Listas', icon: LucideIcons.listChecks),
-    (label: 'Histórico', icon: LucideIcons.history),
+    (label: 'Comprar', icon: TinoIcons.shoppingCart),
+    (label: 'Listas', icon: TinoIcons.listChecks),
+    (label: 'Histórico', icon: TinoIcons.history),
   ];
 
   /// Altura da barra, incluindo a área segura de baixo.
@@ -43,12 +42,7 @@ class TinoShell extends StatelessWidget {
             TinoSpace.s8,
             _max(bottomInset, TinoSpace.s16),
           ),
-          decoration: BoxDecoration(
-            color: c.surface,
-            border: Border(
-              top: BorderSide(color: c.border, width: TinoSize.borderWidth),
-            ),
-          ),
+          color: c.surface,
           child: Semantics(
             container: true,
             label: 'Navegação principal',
@@ -92,9 +86,14 @@ class _NavigationItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    final color = selected ? c.action : c.textSecondary;
-    // Ativo: rótulo 600; inativo: 500. O ícone nunca preenche.
-    final weight = selected ? FontWeight.w600 : FontWeight.w500;
+    // Ativo: pílula action-soft, ícone preenchido e rótulo 700 em
+    // text-primary. Inativo: contorno e rótulo 600 em text-secondary.
+    final labelColor = selected ? c.textPrimary : c.textSecondary;
+    final pill = selected ? c.actionSoft : c.actionSoft.withValues(alpha: 0);
+    final weight = selected ? FontWeight.w700 : FontWeight.w600;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 250);
     return Semantics(
       key: ValueKey('destination-$label'),
       label: label,
@@ -107,37 +106,54 @@ class _NavigationItem extends StatelessWidget {
         onTap: onTap,
         excludeFromSemantics: true,
         child: ExcludeSemantics(
-          // Só a cor muda (e interpola); o ícone nunca preenche.
-          child: TweenAnimationBuilder<Color?>(
-            tween: ColorTween(begin: color, end: color),
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            // Área de toque ocupa a faixa da barra (76 − 8 − 16 = 52) e
-            // cresce com texto ampliado; o conteúdo fica centralizado.
-            builder: (context, animated, _) => ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: TinoShell.barHeight - TinoSpace.s8 - TinoSpace.s16,
-              ),
-              child: Center(
-                heightFactor: 1,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: TinoSize.icon, color: animated),
-                    const SizedBox(height: TinoSpace.s4),
-                    Text(
+          // Área de toque ocupa a faixa da barra (76 − 8 − 16 = 52) e
+          // cresce com texto ampliado; o conteúdo fica centralizado.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: TinoShell.barHeight - TinoSpace.s8 - TinoSpace.s16,
+            ),
+            child: Center(
+              heightFactor: 1,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Cor e preenchimento trocam em tempo-medio (250 ms).
+                  AnimatedContainer(
+                    duration: duration,
+                    width: 56,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: pill,
+                      borderRadius: BorderRadius.circular(TinoRadius.pill),
+                    ),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: selected ? 1 : 0),
+                      duration: duration,
+                      builder: (context, fill, _) => Icon(
+                        icon,
+                        size: TinoSize.icon,
+                        fill: fill,
+                        color: Color.lerp(
+                          c.textSecondary,
+                          c.actionSoftText,
+                          fill,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: TinoSpace.s4),
+                  AnimatedDefaultTextStyle(
+                    duration: duration,
+                    style: TinoType.rotulo.withColor(labelColor).weight(weight),
+                    child: Text(
                       label,
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TinoType.caption
-                          .withColor(animated ?? color)
-                          .weight(weight),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
