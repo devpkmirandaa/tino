@@ -17,10 +17,6 @@ abstract final class TinoType {
   // Texto (Plus Jakarta Sans).
   static const corpo = TinoTypeStyle(15, 22, FontWeight.w500);
   static const botao = TinoTypeStyle(16, 20, FontWeight.w700);
-
-  /// Botão secundário de 48 da planta (15/20/700). Fora da lista do JSON,
-  /// mas é o que as telas usam.
-  static const botaoSecundario = TinoTypeStyle(15, 20, FontWeight.w700);
   static const secundario = TinoTypeStyle(13, 18, FontWeight.w500);
   static const rotulo = TinoTypeStyle(11, 14, FontWeight.w600, 0.02);
 

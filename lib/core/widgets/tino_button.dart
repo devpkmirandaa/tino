@@ -25,8 +25,9 @@ class TinoButton extends StatelessWidget {
   }) : _variant = _Variant.primary,
        accent = false;
 
-  /// Secundário: pílula de 48, fundo `surface-soft`, texto 15/700
-  /// `text-primary` ou `action`.
+  /// Secundário: pílula de 48, fundo `surface-soft`, texto `botao`
+  /// `text-primary` ou `action`. (A planta usa 15/700, fora da escala v3:
+  /// aguarda aprovação.)
   const TinoButton.outlined({
     super.key,
     required this.label,
@@ -70,11 +71,7 @@ class TinoButton extends StatelessWidget {
     final height = _variant == _Variant.primary
         ? TinoSize.buttonHeight
         : TinoSize.touchTarget;
-    final style = switch (_variant) {
-      _Variant.primary => TinoType.botao,
-      _Variant.outlined => TinoType.botaoSecundario,
-      _Variant.text => TinoType.botaoSecundario,
-    };
+    const style = TinoType.botao;
 
     return TinoPressable(
       onPressed: onPressed,

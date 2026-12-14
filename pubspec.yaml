@@ -75,6 +75,7 @@ flutter:
   assets:
     - assets/branding/tino-wordmark.svg
     - assets/fonts/OFL.txt
+    - assets/fonts/OFL-Inter.txt
 
   fonts:
     - family: PlusJakartaSans
