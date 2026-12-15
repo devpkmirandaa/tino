@@ -41,13 +41,25 @@ final forgottenPurchaseReminderProvider = Provider<void>((ref) {
   Timer? settle;
   ref.onDispose(() => settle?.cancel());
 
-  void sync() {
+  /// Com [loading], só cancela o que ficou obsoleto (chave desligada ou
+  /// carrinho vazio); não reagenda um aviso que o sistema já guarda.
+  var changed = false;
+  void sync({bool loading = false}) {
     settle?.cancel();
+    // Uma mudança de verdade ainda pendente não vira só carregamento.
+    changed = changed || !loading;
     settle = Timer(reminderSettle, () async {
-      final on = ref.read(remindersProvider).value ?? false;
-      final cart = ref.read(shoppingProvider).value?.cart;
+      final loading = !changed;
+      changed = false;
+      final reminders = ref.read(remindersProvider);
+      final shopping = ref.read(shoppingProvider);
+      // Ainda carregando um dos dois: o outro carregamento decide.
+      if (loading && (!reminders.hasValue || !shopping.hasValue)) return;
+      final on = reminders.value ?? false;
+      final cart = shopping.value?.cart;
       final text = cart == null ? null : forgottenPurchaseText(cart);
       if (!on || text == null) return scheduler.cancel();
+      if (loading) return;
       await scheduler.schedule(
         at: clock().add(forgottenAfter),
         title: text.title,
@@ -57,12 +69,14 @@ final forgottenPurchaseReminderProvider = Provider<void>((ref) {
   }
 
   // Abrir o app carrega a compra e a chave do disco: isso não é mudança e
-  // não adia o aviso já agendado (o sistema guarda o agendamento).
+  // não adia o aviso já agendado (o sistema guarda o agendamento), mas
+  // limpa um aviso que não vale mais.
   ref.listen(remindersProvider, (previous, next) {
-    if (previous?.value != null) sync();
+    sync(loading: previous?.value == null);
   });
   ref.listen(shoppingProvider, (previous, next) {
     final before = previous?.value?.cart;
-    if (before != null && !identical(before, next.value?.cart)) sync();
+    if (before == null) return sync(loading: true);
+    if (!identical(before, next.value?.cart)) sync();
   });
 });

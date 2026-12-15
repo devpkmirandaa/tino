@@ -140,7 +140,28 @@ void main() {
       final session = await reopened.read(shoppingProvider.future);
       expect(session.cart.items, hasLength(1));
       await settle();
-      expect(scheduler.log, isEmpty);
+      expect(scheduler.log, isNot(contains('schedule')));
+    });
+
+    test('ao abrir, aviso obsoleto é cancelado', () async {
+      // Lembretes desligado e carrinho vazio: um aviso que tenha ficado
+      // no sistema sai assim que o app carrega.
+      final own = _FakeScheduler();
+      final db = TinoDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final reopened = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          reminderSchedulerProvider.overrideWithValue(own),
+          reminderClockProvider.overrideWithValue(() => now),
+        ],
+      );
+      addTearDown(reopened.dispose);
+      reopened.listen(forgottenPurchaseReminderProvider, (_, _) {});
+      await reopened.read(remindersProvider.future);
+      await reopened.read(shoppingProvider.future);
+      await settle();
+      expect(own.log, ['cancel']);
     });
 
     test('desligado de fábrica: nada é agendado', () async {
