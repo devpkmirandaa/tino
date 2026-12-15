@@ -144,12 +144,17 @@ class _FinishBodyState extends ConsumerState<_FinishBody> {
                 ),
               ),
               const SizedBox(width: TinoSpace.s4),
+              // Valor grande encolhe para caber, em vez de cortar.
               Flexible(
-                child: TinoMoneyCounter(
-                  cents: _shownCents,
-                  format: (v) => Money(v).formatAmount(),
-                  style: TinoType.numeroHeroi.withColor(c.textPrimary),
-                  accent: c.action,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: TinoMoneyCounter(
+                    cents: _shownCents,
+                    format: (v) => Money(v).formatAmount(),
+                    style: TinoType.numeroHeroi.withColor(c.textPrimary),
+                    accent: c.action,
+                  ),
                 ),
               ),
             ],
