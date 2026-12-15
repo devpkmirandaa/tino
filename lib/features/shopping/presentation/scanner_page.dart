@@ -328,6 +328,12 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
   void _retry() {
     _autoTimer?.cancel();
     _lockedPrice = null;
+    // A leitura recomeça do zero: mínimo digitado, atacado e quantidade
+    // não passam para o próximo travamento.
+    _manualMin = null;
+    _minFor = null;
+    _mode = PriceMode.retail;
+    _quantity = 1;
     _restartNoRead();
     _reader.retry();
   }
