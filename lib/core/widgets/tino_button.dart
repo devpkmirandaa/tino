@@ -28,6 +28,7 @@ class TinoButton extends StatelessWidget {
   /// Secundário: pílula de 48, fundo `surface-soft`, texto `botao`
   /// `text-primary` ou `action`. (A planta usa 15/700, fora da escala v3:
   /// aguarda aprovação.)
+  /// [tall]: 56, ao lado do contador ("Desfazer", "Ler de novo" no scanner).
   const TinoButton.outlined({
     super.key,
     required this.label,
@@ -35,8 +36,9 @@ class TinoButton extends StatelessWidget {
     this.icon,
     this.accent = false,
     this.expand = false,
+    bool tall = false,
   }) : _variant = _Variant.outlined,
-       size = TinoButtonSize.regular;
+       size = tall ? TinoButtonSize.large : TinoButtonSize.regular;
 
   /// Altura 48, sem fundo, texto `action` 14/600. [muted]: texto
   /// `text-secondary`, para ação secundária ("Tirar do carrinho").
@@ -68,7 +70,8 @@ class TinoButton extends StatelessWidget {
     final c = context.tino;
     final enabled = onPressed != null;
     final scan = size == TinoButtonSize.scan;
-    final height = _variant == _Variant.primary
+    final tall = _variant == _Variant.outlined && size == TinoButtonSize.large;
+    final height = _variant == _Variant.primary || tall
         ? TinoSize.buttonHeight
         : TinoSize.touchTarget;
     const style = TinoType.botao;
@@ -101,7 +104,7 @@ class TinoButton extends StatelessWidget {
             if (icon != null) ...[
               Icon(
                 icon,
-                size: scan ? TinoSize.icon : TinoSize.iconCompact,
+                size: scan || tall ? TinoSize.icon : TinoSize.iconCompact,
                 color: foreground,
               ),
               const SizedBox(width: TinoSpace.s8),
@@ -195,17 +198,23 @@ class TinoIconButton extends StatelessWidget {
 
 /// Botão redondo de 56 da barra de ação: fundo `surface-soft`, ícone 24
 /// `text-primary` (Digitar, Finalizar). Sempre com rótulo de acessibilidade.
+/// [danger]: ícone `danger-text` (Tirar do carrinho). [active]: ícone
+/// `action` preenchido (lanterna ligada).
 class TinoRoundButton extends StatelessWidget {
   const TinoRoundButton({
     super.key,
     required this.icon,
     required this.semanticLabel,
     required this.onPressed,
+    this.danger = false,
+    this.active = false,
   });
 
   final IconData icon;
   final String semanticLabel;
   final VoidCallback? onPressed;
+  final bool danger;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -213,6 +222,7 @@ class TinoRoundButton extends StatelessWidget {
     return TinoPressable(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
+      selected: active ? true : null,
       excludeSemantics: true,
       builder: (context, pressed) => AnimatedContainer(
         duration: TinoButton._colorDuration,
@@ -225,7 +235,14 @@ class TinoRoundButton extends StatelessWidget {
         child: Icon(
           icon,
           size: TinoSize.icon,
-          color: onPressed == null ? c.textSecondary : c.textPrimary,
+          fill: active ? 1 : 0,
+          color: onPressed == null
+              ? c.textSecondary
+              : danger
+              ? c.dangerText
+              : active
+              ? c.action
+              : c.textPrimary,
         ),
       ),
     );

@@ -573,9 +573,11 @@ class ReadingConsensus {
   TagReading? stable;
 
   /// A leitura atual foi usada: recomeça e ignora o mesmo preço até a
-  /// etiqueta sair de vista por alguns quadros ou surgir outro preço.
-  void accept() {
-    _accepted = stable?.price;
+  /// etiqueta sair de vista por alguns quadros ou surgir outro preço. Com
+  /// [retry] ("Ler de novo"), recomeça sem ignorar nada: a mesma etiqueta
+  /// pode travar outra vez.
+  void accept({bool retry = false}) {
+    _accepted = retry ? null : stable?.price;
     stable = null;
     _frames.clear();
     _armed = 0;

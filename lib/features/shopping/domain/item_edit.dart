@@ -29,6 +29,14 @@ ItemEdit editOf(CartItem item) => switch (item) {
   ),
 };
 
+/// Conta do item sobre o total da folha: "2 × R$ 3,00" por unidade,
+/// "1,240 kg × R$ 6,99" por quilo.
+String itemBreakdown(CartItem item) => switch (item) {
+  UnitItem(:final price, :final quantity) => '$quantity × ${price.format()}',
+  WeightItem(:final pricePerKg, :final grams) =>
+    '${formatKg(grams)} × ${pricePerKg.format()}',
+};
+
 /// Item corrigido, mesmo id e texto da etiqueta (ver [buildItem]).
 CartItem? applyEdit(CartItem original, ItemEdit edit) =>
     buildItem(original.id, edit, tagText: original.tagText);

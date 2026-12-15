@@ -632,6 +632,19 @@ void main() {
       expect(s.stable!.price, Money(899));
     });
 
+    test('ler de novo deixa a mesma etiqueta travar outra vez', () {
+      final s = ReadingConsensus()
+        ..add(t(500, s: 2))
+        ..add(t(500, s: 2));
+      expect(s.stable!.price, Money(500));
+      s.accept(retry: true);
+      expect(s.stable, isNull);
+      s
+        ..add(t(500, s: 2))
+        ..add(t(500, s: 2));
+      expect(s.stable!.price, Money(500));
+    });
+
     test('após usar, ignora o mesmo preço até a etiqueta sair', () {
       final s = ReadingConsensus()
         ..add(t(500, s: 2))

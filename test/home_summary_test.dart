@@ -13,6 +13,17 @@ void main() {
     });
   });
 
+  group('orçamento na pílula do scanner', () {
+    const budget = Money(15000);
+
+    test('faltam, no limite, passou e sem orçamento', () {
+      expect(scannerBudgetNote(const Money(2550), budget), 'faltam R\$ 124,50');
+      expect(scannerBudgetNote(budget, budget), 'no limite');
+      expect(scannerBudgetNote(const Money(15840), budget), 'passou R\$ 8,40');
+      expect(scannerBudgetNote(const Money(2550), null), isNull);
+    });
+  });
+
   group('barra do orçamento', () {
     const budget = Money(15000);
 

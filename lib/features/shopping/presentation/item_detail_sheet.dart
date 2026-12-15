@@ -6,27 +6,45 @@ import '../../../core/widgets/tino_widgets.dart';
 import '../application/shopping_controller.dart';
 import '../domain/cart.dart';
 import '../domain/item_edit.dart';
-import 'cart_item_row.dart';
 import 'cart_removal.dart';
 
-/// Detalhe do item (design/telas/Scanner-editar.dc.html): corrige nome, modo,
-/// preço e quantidade ou peso de um item que já está no carrinho. Folha M5
-/// (arrastar pra baixo fecha), segmentado M6, tirar com desfazer (M8).
-Future<void> showItemDetailSheet(BuildContext context, CartItem item) {
+/// Editar item (design/telas/Scanner-editar.dc.html e Scanner-editar-quilo):
+/// corrige nome, cobrança, preço e quantidade ou peso de um item que já está
+/// no carrinho. O total muda na hora; Pronto fecha, e arrastar pra baixo ou
+/// tocar fora também fecha e guarda. A lixeira tira o item: no Comprar, com
+/// desfazer (M8); no scanner, [onRemove] desfaz a leitura.
+Future<void> showItemDetailSheet(
+  BuildContext context,
+  CartItem item, {
+  VoidCallback? onRemove,
+}) async {
   final draft = _Draft(item);
-  return showTinoSheet<void>(
+  final ref = ProviderScope.containerOf(context, listen: false);
+  final removed = await showTinoSheet<bool>(
     context,
-    barrierLabel: 'Fechar detalhe do item',
+    barrierLabel: 'Fechar e guardar',
     onDisposed: draft.dispose,
     blocks: [
-      _Header(draft),
       _NameBlock(draft),
       _ModeBlock(draft),
       _AmountBlock(draft),
-      _SubtotalBlock(draft),
+      _TotalBlock(draft),
       _ActionsBlock(draft),
     ],
   );
+  if (removed == true) {
+    if (onRemove != null) {
+      onRemove();
+    } else {
+      ref.read(cartRemovalProvider.notifier).remove(item.id);
+    }
+    return;
+  }
+  // Fechar de qualquer jeito guarda; com preço ou peso inválido, descarta.
+  final result = draft.result;
+  if (result != null && editOf(result) != editOf(item)) {
+    ref.read(shoppingProvider.notifier).replace(result);
+  }
 }
 
 /// Estado da folha, dividido entre os blocos da cascata.
@@ -48,6 +66,9 @@ class _Draft extends ChangeNotifier {
   late final TextEditingController name;
   late final TextEditingController price;
   late final TextEditingController weight;
+
+  /// Peso: por quilo, é o que falta preencher depois de pesar.
+  final weightFocus = FocusNode();
 
   CartItem? get result => applyEdit(original, (
     name: name.text,
@@ -73,41 +94,8 @@ class _Draft extends ChangeNotifier {
     name.dispose();
     price.dispose();
     weight.dispose();
+    weightFocus.dispose();
     super.dispose();
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header(this.draft);
-  final _Draft draft;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.tino;
-    return Row(
-      children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              cartItemName(draft.original),
-              style: TinoType.secao.withColor(
-                draft.original.unnamed ? c.textSecondary : c.textPrimary,
-              ),
-            ),
-          ),
-        ),
-        Transform.translate(
-          offset: const Offset(TinoSpace.s12, 0),
-          child: TinoIconButton(
-            key: const ValueKey('item-detail-close'),
-            icon: TinoIcons.x,
-            semanticLabel: 'Fechar',
-            onPressed: () => Navigator.pop(context),
-          ),
-        ),
-      ],
-    );
   }
 }
 
@@ -126,13 +114,18 @@ class _NameBlock extends StatelessWidget {
           label: 'Nome',
           hint: 'Sem nome',
           controller: draft.name,
+          textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.next,
         ),
         if (tag != null && tag.isNotEmpty) ...[
-          const SizedBox(height: TinoSpace.s4),
-          Text(
-            'Na etiqueta: $tag',
-            style: TinoType.caption.withColor(context.tino.textSecondary),
+          const SizedBox(height: TinoSpace.s8),
+          Semantics(
+            label: 'Na etiqueta: $tag',
+            excludeSemantics: true,
+            child: Text(
+              tag,
+              style: TinoType.secundario.withColor(context.tino.textSecondary),
+            ),
           ),
         ],
       ],
@@ -154,7 +147,15 @@ class _ModeBlock extends StatelessWidget {
         (value: true, label: 'Por quilo'),
       ],
       selected: draft.byWeight,
-      onChanged: draft.setByWeight,
+      onChanged: (byWeight) {
+        draft.setByWeight(byWeight);
+        // Por quilo, o peso já abre com o teclado numérico.
+        if (byWeight) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => draft.weightFocus.requestFocus(),
+          );
+        }
+      },
     ),
   );
 }
@@ -176,12 +177,12 @@ class _AmountBlock extends StatelessWidget {
           Expanded(
             child: TinoInput(
               key: const ValueKey('item-detail-price'),
-              label: draft.byWeight ? 'Preço por kg' : 'Preço',
+              label: 'Preço',
               controller: draft.price,
               keyboardType: _decimal,
               money: true,
-              valueStyle: TinoType.subtitulo,
-              suffix: draft.byWeight ? 'R\$/kg' : 'R\$',
+              prefix: 'R\$',
+              suffix: draft.byWeight ? '/kg' : null,
             ),
           ),
           const SizedBox(width: TinoSpace.s12),
@@ -191,7 +192,10 @@ class _AmountBlock extends StatelessWidget {
                 key: const ValueKey('item-detail-weight'),
                 label: 'Peso',
                 controller: draft.weight,
+                focusNode: draft.weightFocus,
+                autofocus: draft.original is WeightItem,
                 keyboardType: _decimal,
+                money: true,
                 hint: '0,350',
                 suffix: 'kg',
               ),
@@ -202,12 +206,13 @@ class _AmountBlock extends StatelessWidget {
               children: [
                 Text(
                   'Quantidade',
-                  style: TinoType.label.withColor(c.textPrimary),
+                  style: TinoType.rotulo.withColor(c.textSecondary),
                 ),
                 const SizedBox(height: TinoSpace.s8),
                 TinoQuantityStepper(
                   key: const ValueKey('item-detail-quantity'),
                   value: draft.quantity,
+                  compact: true,
                   onChanged: draft.setQuantity,
                 ),
               ],
@@ -218,8 +223,9 @@ class _AmountBlock extends StatelessWidget {
   }
 }
 
-class _SubtotalBlock extends StatelessWidget {
-  const _SubtotalBlock(this.draft);
+/// Conta à esquerda ("2 × R$ 3,00") e total do item em 30 à direita.
+class _TotalBlock extends StatelessWidget {
+  const _TotalBlock(this.draft);
   final _Draft draft;
 
   @override
@@ -228,73 +234,57 @@ class _SubtotalBlock extends StatelessWidget {
     return ListenableBuilder(
       listenable: draft,
       builder: (context, _) {
-        final total = draft.result?.total.format();
-        return Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: TinoSpace.s16,
-            vertical: TinoSpace.s12,
-          ),
-          decoration: BoxDecoration(
-            color: c.surfaceSoft,
-            borderRadius: BorderRadius.circular(TinoRadius.cardCompact),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Subtotal',
-                  style: TinoType.secundario.withColor(c.textSecondary),
-                ),
+        final result = draft.result;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Text(
+                result == null ? '' : itemBreakdown(result),
+                style: TinoType.numeroApoio.withColor(c.textSecondary),
               ),
-              Text(
-                total ?? '—',
-                key: const ValueKey('item-detail-subtotal'),
-                style: TinoType.secao.withColor(c.textPrimary).money,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: TinoSpace.s12),
+            TinoAmount(
+              result?.total.formatAmount() ?? '—',
+              key: const ValueKey('item-detail-subtotal'),
+              size: TinoAmountSize.sheet,
+            ),
+          ],
         );
       },
     );
   }
 }
 
-class _ActionsBlock extends ConsumerWidget {
+class _ActionsBlock extends StatelessWidget {
   const _ActionsBlock(this.draft);
   final _Draft draft;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ListenableBuilder(
+  Widget build(BuildContext context) => ListenableBuilder(
     listenable: draft,
-    builder: (context, _) {
-      final result = draft.result;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TinoButton.primary(
+    builder: (context, _) => Row(
+      children: [
+        TinoRoundButton(
+          key: const ValueKey('item-detail-remove'),
+          icon: TinoIcons.trash2,
+          semanticLabel: 'Tirar do carrinho',
+          danger: true,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+        const SizedBox(width: TinoSpace.s12),
+        Expanded(
+          child: TinoButton.primary(
             key: const ValueKey('item-detail-save'),
-            label: 'Salvar',
+            label: 'Pronto',
             expand: true,
-            onPressed: result == null
+            onPressed: draft.result == null
                 ? null
-                : () {
-                    ref.read(shoppingProvider.notifier).replace(result);
-                    Navigator.pop(context);
-                  },
+                : () => Navigator.pop(context),
           ),
-          const SizedBox(height: TinoSpace.s4),
-          TinoButton.text(
-            key: const ValueKey('item-detail-remove'),
-            label: 'Tirar do carrinho',
-            icon: TinoIcons.trash2,
-            muted: true,
-            onPressed: () {
-              Navigator.pop(context);
-              ref.read(cartRemovalProvider.notifier).remove(draft.original.id);
-            },
-          ),
-        ],
-      );
-    },
+        ),
+      ],
+    ),
   );
 }

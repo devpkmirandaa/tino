@@ -3,8 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../theme/tino_theme.dart';
 
-/// Input: rótulo 14/600 acima, campo de 52 com raio 12 e borda
-/// `border-strong`; no foco, borda `action` de 2.
+/// Campo da planta v3 (Scanner-editar): rótulo 11/600 `text-secondary`
+/// acima, campo de 52 com raio 16, fundo `surface-soft` e sem borda; no
+/// foco, borda `border-strong` de 2.
 class TinoInput extends StatelessWidget {
   const TinoInput({
     super.key,
@@ -14,6 +15,7 @@ class TinoInput extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.controller,
     this.hint,
+    this.prefix,
     this.suffix,
     this.keyboardType,
     this.textInputAction,
@@ -32,25 +34,29 @@ class TinoInput extends StatelessWidget {
   final double height;
   final FocusNode? focusNode;
 
-  /// Estilo do valor digitado no lugar do corpo 16 (ex.: preço 18/700).
+  /// Estilo do valor digitado no lugar do 17/700 (ex.: valor grande do
+  /// orçamento).
   final TinoTypeStyle? valueStyle;
 
-  /// Rótulo acima (14/600). Sem rótulo, a dica ([hint]) faz o papel dele,
+  /// Rótulo acima (11/600). Sem rótulo, a dica ([hint]) faz o papel dele,
   /// também para o leitor de tela (ex.: "Adicionar item" da Lista).
   final String? label;
 
   /// Botão dentro do campo, à direita (ex.: "Adicionar" da Lista).
   final Widget? trailing;
 
-  /// Borda fixa no lugar da do foco: verdadeiro, `action` de 2; falso,
-  /// `border-strong` de 1 mesmo focado. Nulo: segue o foco ("Adicionar
-  /// item" só destaca quando há texto).
+  /// Borda fixa no lugar da do foco: verdadeiro, `action` de 2; falso, sem
+  /// borda mesmo focado. Nulo: segue o foco ("Adicionar item" só destaca
+  /// quando há texto).
   final bool? highlight;
   final TextCapitalization textCapitalization;
   final TextEditingController? controller;
   final String? hint;
 
-  /// Texto curto à direita, como "kg" ou "R$".
+  /// Texto curto à esquerda, como "R$".
+  final String? prefix;
+
+  /// Texto curto à direita, como "kg" ou "/kg".
   final String? suffix;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -73,14 +79,18 @@ class TinoInput extends StatelessWidget {
       borderRadius: BorderRadius.circular(TinoRadius.control),
       borderSide: BorderSide(color: color, width: width),
     );
-    final type = valueStyle ?? TinoType.corpo;
+    final type = valueStyle ?? TinoType.tituloSecao;
     final text = type.withColor(c.textPrimary);
+    // Sem borda em repouso; a transparente de 2 evita o texto pular no foco.
+    final none = border(c.surfaceSoft.withValues(alpha: 0), 2);
+    final affix = type.withColor(c.textSecondary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label case final label?) ...[
-          Text(label, style: TinoType.label.withColor(c.textPrimary)),
+          // A planta separa rótulo e campo por 6, fora da escala: 8.
+          Text(label, style: TinoType.rotulo.withColor(c.textSecondary)),
           const SizedBox(height: TinoSpace.s8),
         ],
         TextField(
@@ -99,29 +109,32 @@ class TinoInput extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             filled: true,
-            fillColor: c.surface,
+            fillColor: c.surfaceSoft,
             hintText: hint,
-            hintStyle: TinoType.corpo.withColor(c.textSecondary),
+            hintStyle: affix,
+            prefixText: prefix == null ? null : '$prefix ',
+            prefixStyle: money ? affix.money : affix,
             suffixText: suffix,
-            suffixStyle: TinoType.secundario.withColor(c.textSecondary),
+            suffixStyle: TinoType.corpo.withColor(c.textSecondary),
             suffixIcon: trailing,
             // Largura livre: o botão some sem deixar espaço reservado.
             suffixIconConstraints: const BoxConstraints(
               minHeight: TinoSize.touchTarget,
             ),
             constraints: BoxConstraints(minHeight: height),
-            // Centraliza a linha do texto na altura (14 para 24 px em 52).
+            // Centraliza a linha do texto na altura. A planta recua 14 dos
+            // lados, fora da escala: 16.
             contentPadding: EdgeInsets.symmetric(
               horizontal: TinoSpace.s16,
               vertical: (height - type.lineHeight) / 2,
             ),
-            border: border(c.borderStrong, TinoSize.borderWidth),
-            enabledBorder: highlight == true
-                ? border(c.action, 2)
-                : border(c.borderStrong, TinoSize.borderWidth),
-            focusedBorder: highlight == false
-                ? border(c.borderStrong, TinoSize.borderWidth)
-                : border(c.action, 2),
+            border: none,
+            enabledBorder: highlight == true ? border(c.action, 2) : none,
+            focusedBorder: switch (highlight) {
+              true => border(c.action, 2),
+              false => none,
+              null => border(c.borderStrong, 2),
+            },
           ),
         ),
       ],

@@ -598,6 +598,16 @@ class ScanReader extends ChangeNotifier with WidgetsBindingObserver {
     _firstSeen = null;
   }
 
+  /// "Ler de novo": descarta a leitura atual sem ignorar a etiqueta, que
+  /// pode travar outra vez.
+  void retry() {
+    _labFinish();
+    _stabilizer.accept(retry: true);
+    _region = null;
+    _firstSeen = null;
+    _notify();
+  }
+
   @override
   void dispose() {
     _disposed = true;

@@ -28,6 +28,26 @@ void main() {
   );
 
   group('Detalhe do item', () {
+    test('conta do item: quantidade ou peso vezes o preço', () {
+      expect(
+        itemBreakdown(
+          UnitItem(id: 'a', name: 'Molho', price: Money(300), quantity: 2),
+        ),
+        '2 × R\$ 3,00',
+      );
+      expect(
+        itemBreakdown(
+          WeightItem(
+            id: 'b',
+            name: 'Tomate',
+            pricePerKg: Money(699),
+            grams: 1240,
+          ),
+        ),
+        '1,240 kg × R\$ 6,99',
+      );
+    });
+
     test('abre com os valores do item, por unidade e por quilo', () {
       expect(editOf(molho), (
         name: 'Molho de tomate',

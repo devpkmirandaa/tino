@@ -51,6 +51,16 @@ String budgetLine(Money total, Money budget) {
   };
 }
 
+/// Nota curta do orçamento na pílula do scanner (Scanner-mirando):
+/// "faltam R$ X", "no limite" (exato) ou "passou R$ X". Nulo sem orçamento.
+String? scannerBudgetNote(Money total, Money? budget) {
+  if (budget == null) return null;
+  final left = budget - total;
+  if (left.cents < 0) return 'passou ${(total - budget).format()}';
+  if (left.cents == 0) return 'no limite';
+  return 'faltam ${left.format()}';
+}
+
 /// A compra acabou de passar de 90% do orçamento por gasto: o total subiu,
 /// com o mesmo orçamento, de "dentro" para "perto". Mudar o orçamento não
 /// conta, e pular direto para "passou" fica com o aviso de 100%.

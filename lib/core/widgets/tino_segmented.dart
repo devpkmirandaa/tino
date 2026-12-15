@@ -8,9 +8,10 @@ import 'tino_pressable.dart';
 
 typedef TinoSegment<T> = ({T value, String label});
 
-/// Controle segmentado (M6): trilho 48 `surface-soft` raio 12, segmento 40
-/// raio 8. O fundo `surface` desliza com a mola `selecao` e estica até +12%
-/// na direção do movimento no meio do caminho. Texto troca de cor em 150 ms.
+/// Controle segmentado (M6, planta v3 em Scanner-editar): trilho em pílula
+/// `surface-soft` com 4 de respiro, segmento de 40 em pílula. O fundo
+/// `action-soft` desliza com a mola `selecao` e estica até +12% na direção
+/// do movimento no meio do caminho. Texto troca de cor em 150 ms.
 class TinoSegmented<T> extends StatefulWidget {
   const TinoSegmented({
     super.key,
@@ -80,7 +81,7 @@ class _TinoSegmentedState<T> extends State<TinoSegmented<T>>
       padding: const EdgeInsets.all(_inset),
       decoration: BoxDecoration(
         color: c.surfaceSoft,
-        borderRadius: BorderRadius.circular(TinoRadius.control),
+        borderRadius: BorderRadius.circular(TinoRadius.pill),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -112,8 +113,8 @@ class _TinoSegmentedState<T> extends State<TinoSegmented<T>>
                     child: RepaintBoundary(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: c.surface,
-                          borderRadius: BorderRadius.circular(TinoRadius.chip),
+                          color: c.actionSoft,
+                          borderRadius: BorderRadius.circular(TinoRadius.pill),
                         ),
                       ),
                     ),
@@ -150,8 +151,9 @@ class _TinoSegmentedState<T> extends State<TinoSegmented<T>>
         child: AnimatedDefaultTextStyle(
           duration: const Duration(milliseconds: 150),
           curve: TinoCurves.easeOut,
-          style: TinoType.label.withColor(
-            selected ? c.textPrimary : c.textSecondary,
+          // A planta usa 15/700, fora da escala (aguarda aprovação): 16/700.
+          style: TinoType.botao.withColor(
+            selected ? c.actionSoftText : c.textSecondary,
           ),
           child: Text(s.label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
