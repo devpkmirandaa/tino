@@ -149,10 +149,20 @@ String purchaseDay(DateTime at, DateTime now) {
   return dayMonth(at, now);
 }
 
-/// Apoio da linha (Historico): "N itens · lista"; sem lista, o mercado;
-/// sem os dois, só "N itens".
-String purchaseLine(FinishedPurchase p) =>
-    [itemCount(p.cart.items.length), ?(p.listName ?? p.place)].join(' · ');
+/// Apoio da linha (Historico): "N itens · lista"; sem lista, o orçamento
+/// ("dentro do orçamento" ou "passou do orçamento"); sem os dois, o
+/// mercado; sem nada, só "N itens".
+String purchaseLine(FinishedPurchase p) {
+  final budget = switch (p.budget) {
+    null => null,
+    final b when p.cart.total > b => 'passou do orçamento',
+    _ => 'dentro do orçamento',
+  };
+  return [
+    itemCount(p.cart.items.length),
+    ?(p.listName ?? budget ?? p.place),
+  ].join(' · ');
+}
 
 /// Subtítulo do Resumo: "Domingo · Mercado do bairro" (sem mercado, só o
 /// dia da semana).

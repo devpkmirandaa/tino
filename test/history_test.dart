@@ -127,6 +127,20 @@ void main() {
       );
     });
 
+    test('apoio: orçamento quando não há lista, antes do mercado', () {
+      final at = DateTime(2026, 11, 2);
+      expect(
+        purchaseLine(
+          purchase(2, at, budget: const Money(1000), place: 'Mercado'),
+        ),
+        '1 item · dentro do orçamento',
+      );
+      expect(
+        purchaseLine(purchase(3, at, budget: const Money(999))),
+        '1 item · passou do orçamento',
+      );
+    });
+
     test('apoio: lista, senão mercado, senão só os itens', () {
       final at = DateTime(2026, 11, 2);
       expect(
