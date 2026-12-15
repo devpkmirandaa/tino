@@ -895,28 +895,49 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
       return total == null ? '' : 'Total fica ${total.format()}';
     }
 
+    // Preço que a troca aplica (o da quantidade do carrinho) e o que a
+    // adição aplica (o da quantidade lida). Nulo: trocar não muda nada.
+    final replace = _withChoice(scan, ConflictChoice.replacePrice);
+    final replaced = replace.choice == ConflictChoice.replacePrice
+        ? replace.item.price
+        : null;
+    final added = scan.item.price;
+    final quantity = scan.item.quantity;
+    // Os dois iguais (o caso comum): os textos da planta. Diferentes
+    // (atacado só para a quantidade lida): cada opção diz o próprio preço.
+    final same = replaced == null || replaced == added;
     return [
       _Message(
         title: '${conflict.name} já está no carrinho',
         detail:
             'Antes ${conflict.price.format()}, '
-            'agora ${scan.item.price.format()}.',
+            'agora ${(replaced ?? added).format()}.',
       ),
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _ChoiceRow(
-            key: const ValueKey('scan-conflict-new'),
-            icon: TinoIcons.sync,
-            title: 'Trocar pelo novo preço',
-            detail: totalWith(ConflictChoice.replacePrice),
-            onPressed: () => _resolve(ConflictChoice.replacePrice),
-          ),
-          const SizedBox(height: TinoSpace.s8),
+          if (replaced != null) ...[
+            _ChoiceRow(
+              key: const ValueKey('scan-conflict-new'),
+              icon: TinoIcons.sync,
+              title: same
+                  ? 'Trocar pelo novo preço'
+                  : 'Trocar para ${replaced.format()}',
+              detail: totalWith(ConflictChoice.replacePrice),
+              onPressed: () => _resolve(ConflictChoice.replacePrice),
+            ),
+            const SizedBox(height: TinoSpace.s8),
+          ],
           _ChoiceRow(
             key: const ValueKey('scan-conflict-separate'),
             icon: TinoIcons.plus,
-            title: 'Adicionar mais um',
+            title: switch ((same, quantity)) {
+              (true, 1) => 'Adicionar mais um',
+              (true, _) => 'Adicionar mais $quantity',
+              (false, 1) => 'Adicionar mais um por ${added.format()}',
+              (false, _) =>
+                'Adicionar mais $quantity por ${added.format()} cada',
+            },
             detail: totalWith(ConflictChoice.separate),
             onPressed: () => _resolve(ConflictChoice.separate),
           ),
