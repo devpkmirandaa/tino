@@ -1,4 +1,6 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tino/core/database/tino_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 // Mock oficial do shared_preferences para testes (vem junto do pacote).
 // ignore: depend_on_referenced_packages
@@ -102,6 +104,43 @@ void main() {
       await settle();
       expect(scheduler.log.last, 'cancel');
       await shopping.flush();
+    });
+
+    test('reabrir o app não adia o aviso já agendado', () async {
+      // Compra aberta e Lembretes ligado, guardados de uma sessão anterior.
+      final db = TinoDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final before = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          reminderSchedulerProvider.overrideWithValue(scheduler),
+          reminderClockProvider.overrideWithValue(() => now),
+        ],
+      );
+      await before.read(remindersProvider.notifier).set(true);
+      await before.read(shoppingProvider.future);
+      final shopping = before.read(shoppingProvider.notifier)
+        ..add(UnitItem(id: 'a', name: 'Arroz', price: const Money(2990)));
+      await shopping.flush();
+      before.dispose();
+
+      // App reaberto uma hora depois: carregar não reagenda nem cancela.
+      final reopened = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          reminderSchedulerProvider.overrideWithValue(scheduler),
+          reminderClockProvider.overrideWithValue(
+            () => now.add(const Duration(hours: 1)),
+          ),
+        ],
+      );
+      addTearDown(reopened.dispose);
+      reopened.listen(forgottenPurchaseReminderProvider, (_, _) {});
+      expect(await reopened.read(remindersProvider.future), isTrue);
+      final session = await reopened.read(shoppingProvider.future);
+      expect(session.cart.items, hasLength(1));
+      await settle();
+      expect(scheduler.log, isEmpty);
     });
 
     test('desligado de fábrica: nada é agendado', () async {

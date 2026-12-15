@@ -56,8 +56,13 @@ final forgottenPurchaseReminderProvider = Provider<void>((ref) {
     });
   }
 
-  ref.listen(remindersProvider, (_, _) => sync());
+  // Abrir o app carrega a compra e a chave do disco: isso não é mudança e
+  // não adia o aviso já agendado (o sistema guarda o agendamento).
+  ref.listen(remindersProvider, (previous, next) {
+    if (previous?.value != null) sync();
+  });
   ref.listen(shoppingProvider, (previous, next) {
-    if (!identical(previous?.value?.cart, next.value?.cart)) sync();
+    final before = previous?.value?.cart;
+    if (before != null && !identical(before, next.value?.cart)) sync();
   });
 });
