@@ -13,6 +13,9 @@ typedef TinoVibration = ({List<int> timings, List<int> amplitudes});
 abstract final class TinoHaptics {
   static const _channel = MethodChannel('tino/vibration');
 
+  /// Chave Vibração de Ajustes: desligada, nenhum háptico do app vibra.
+  static bool enabled = true;
+
   /// Intervalo entre os dois pulsos do aviso.
   static const warningGap = Duration(milliseconds: 120);
 
@@ -58,6 +61,7 @@ abstract final class TinoHaptics {
     TinoVibration pattern,
     Future<void> Function() fallback,
   ) async {
+    if (!enabled) return;
     if (defaultTargetPlatform == TargetPlatform.android) {
       try {
         final done = await _channel.invokeMethod<bool>('vibrate', {

@@ -64,9 +64,9 @@ class AutoAddNotifier extends _SwitchPreference {
   String get key => 'scan_auto_add';
 }
 
-/// "Avisar quando faltar pouco" (folha Orçamento): o aviso de 90% inteiro,
-/// faixa "Perto do limite" no Comprar e vibração. Vale para todas as
-/// compras. "Passou do orçamento" não depende dela.
+/// "Avisar perto do limite" (Ajustes): o aviso de 90% inteiro, faixa
+/// "Perto do limite" no Comprar e vibração. Vale para todas as compras.
+/// "Passou do orçamento" não depende dela.
 final nearBudgetAlertProvider =
     AsyncNotifierProvider<NearBudgetAlertNotifier, bool>(
       NearBudgetAlertNotifier.new,
@@ -77,13 +77,13 @@ class NearBudgetAlertNotifier extends _SwitchPreference {
   String get key => 'budget_near_alert';
 }
 
-/// "Vibrar ao ler": vibração quando o item lido entra no carrinho.
-final vibrateOnReadProvider =
-    AsyncNotifierProvider<VibrateOnReadNotifier, bool>(
-      VibrateOnReadNotifier.new,
-    );
+/// "Vibração" (Ajustes): todas as vibrações do app. A chave guardada é a
+/// antiga "Vibrar ao ler", para manter a escolha de quem já desligou.
+final vibrationProvider = AsyncNotifierProvider<VibrationNotifier, bool>(
+  VibrationNotifier.new,
+);
 
-class VibrateOnReadNotifier extends _SwitchPreference {
+class VibrationNotifier extends _SwitchPreference {
   @override
   String get key => 'scan_vibrate';
 }

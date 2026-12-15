@@ -8,6 +8,7 @@ import '../features/lists/presentation/list_detail_page.dart';
 import '../features/lists/presentation/lists_page.dart';
 import '../features/onboarding/data/onboarding_preference.dart';
 import '../features/onboarding/presentation/onboarding_page.dart';
+import '../features/settings/presentation/about_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/shopping/presentation/scanner_route.dart';
 import '../features/shopping/presentation/shopping_page.dart';
@@ -51,6 +52,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/ajustes',
         pageBuilder: (context, state) =>
             _fadePage(state, const SettingsScreen()),
+        routes: [
+          GoRoute(
+            path: 'sobre',
+            pageBuilder: (context, state) =>
+                _fadePage(state, const AboutScreen()),
+          ),
+        ],
       ),
       // Endereço antigo da aba Comprar, que agora é a inicial.
       GoRoute(path: '/comprar', redirect: (context, state) => '/'),

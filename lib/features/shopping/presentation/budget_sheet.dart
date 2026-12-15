@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
-import '../../settings/data/settings_preferences.dart';
 import '../application/shopping_controller.dart';
 import '../domain/decimal_input.dart';
 import '../domain/money.dart';
@@ -35,8 +34,6 @@ Future<void> showBudgetSheet(BuildContext context) {
             : '${cart.total.format()} já no carrinho',
       ),
       _ValueBlock(value),
-      // Fora da planta: o aviso de 90% fica aqui até ir para Ajustes.
-      const _AlertBlock(),
       _ActionsBlock(value, canRemove: current != null),
     ],
   );
@@ -70,39 +67,6 @@ class _ValueBlock extends StatelessWidget {
       prefix: 'R\$',
     ),
   );
-}
-
-class _AlertBlock extends ConsumerWidget {
-  const _AlertBlock();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.tino;
-    final on = ref.watch(nearBudgetAlertProvider).value ?? true;
-    void toggle(bool v) => ref.read(nearBudgetAlertProvider.notifier).set(v);
-    return MergeSemantics(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => toggle(!on),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Avisar quando passar de 90%',
-                style: TinoType.corpo.withColor(c.textPrimary),
-              ),
-            ),
-            const SizedBox(width: TinoSpace.s12),
-            TinoSwitch(
-              key: const ValueKey('budget-alert'),
-              value: on,
-              onChanged: toggle,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _ActionsBlock extends ConsumerWidget {

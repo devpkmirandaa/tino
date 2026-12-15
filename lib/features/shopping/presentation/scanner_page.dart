@@ -140,7 +140,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
       if (!_showNoRead && _searching && _noRead.isDue(DateTime.now())) {
         setState(() => _showNoRead = true);
         // Não leu: vibração leve duas vezes (o padrão de aviso).
-        if (ref.read(vibrateOnReadProvider).value ?? true) {
+        if (ref.read(vibrationProvider).value ?? true) {
           TinoHaptics.warning();
         }
       }
@@ -370,7 +370,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     if (old != null && old != result.lineId) entrance.unmark(old);
     // Só linha nova entra no Comprar com M3c; soma em linha existente não.
     if (result.lineId == _scan!.item.id) entrance.mark(result.lineId);
-    final vibrate = ref.read(vibrateOnReadProvider).value ?? true;
+    final vibrate = ref.read(vibrationProvider).value ?? true;
     if (vibrate && (first || _applied == null)) TinoHaptics.success();
     setState(() => _applied = result);
   }
@@ -466,7 +466,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     }
     _guard.clear();
     _restartNoRead();
-    if (ref.read(vibrateOnReadProvider).value ?? true) TinoHaptics.light();
+    if (ref.read(vibrationProvider).value ?? true) TinoHaptics.light();
     setState(() {
       _scan = null;
       _scanReading = null;
@@ -550,7 +550,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     final cart = session?.cart;
     // Chaves de Ajustes: lidas na hora de adicionar; o watch só as carrega.
     ref.watch(autoAddProvider);
-    ref.watch(vibrateOnReadProvider);
+    ref.watch(vibrationProvider);
     final sheetBrightness =
         (ref.watch(appearanceProvider).value ?? Appearance.system).resolve(
           MediaQuery.platformBrightnessOf(context),

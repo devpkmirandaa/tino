@@ -39,12 +39,12 @@ void main() {
     final first = ProviderContainer();
     addTearDown(first.dispose);
     expect(await first.read(autoAddProvider.future), isTrue);
-    expect(await first.read(vibrateOnReadProvider.future), isTrue);
+    expect(await first.read(vibrationProvider.future), isTrue);
     await first.read(autoAddProvider.notifier).set(false);
 
     final second = ProviderContainer();
     addTearDown(second.dispose);
     expect(await second.read(autoAddProvider.future), isFalse);
-    expect(await second.read(vibrateOnReadProvider.future), isTrue);
+    expect(await second.read(vibrationProvider.future), isTrue);
   });
 }
