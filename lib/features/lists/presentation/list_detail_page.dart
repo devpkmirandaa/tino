@@ -702,7 +702,8 @@ class _SwipeToRemove extends StatelessWidget {
   }
 }
 
-/// Linha de 64: caixa numa área de 48 à esquerda; o resto da linha edita o
+/// Linha de 64: caixa numa faixa de toque de 56 à esquerda, na altura toda
+/// da linha; o resto da linha edita o
 /// item (nome 15/500, apoio 13/500). Marcar mostra o check (M12) e só
 /// então o item muda de seção.
 class _ItemRow extends ConsumerStatefulWidget {
@@ -716,7 +717,7 @@ class _ItemRow extends ConsumerStatefulWidget {
   final ListItem item;
   final Widget? handle;
 
-  /// Onde o texto começa (4 + caixa 48 + 4): divisórias entre itens.
+  /// Onde o texto começa (fim da faixa do check): divisórias entre itens.
   static const textInset = 56.0;
 
   static const _minHeight = 64.0;
@@ -750,67 +751,76 @@ class _ItemRowState extends ConsumerState<_ItemRow> {
     final detail = itemDetail(item);
     return ColoredBox(
       color: c.surface,
-      child: Row(
-        children: [
-          const SizedBox(width: TinoSpace.s4),
-          Semantics(
-            checked: done,
-            label: '${item.name} no carrinho',
-            child: GestureDetector(
-              key: ValueKey('list-check-${item.id}'),
-              behavior: HitTestBehavior.opaque,
-              onTap: _toggle,
-              child: SizedBox.square(
-                dimension: TinoSize.touchTarget,
-                child: Center(child: _Check(done: done)),
-              ),
-            ),
-          ),
-          Expanded(
-            child: TinoPressable(
-              key: ValueKey('list-edit-${item.id}'),
-              scale: TinoPressScale.surface,
-              semanticLabel: detail == null
-                  ? 'Editar ${item.name}'
-                  : 'Editar ${item.name}, $detail',
-              excludeSemantics: true,
-              onPressed: () =>
-                  showListItemSheet(context, listId: widget.listId, item: item),
-              builder: (context, pressed) => ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: _ItemRow._minHeight,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    TinoSpace.s4,
-                    TinoSpace.s12,
-                    widget.handle == null ? TinoSpace.s16 : 0,
-                    TinoSpace.s12,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 150),
-                        style: TinoType.corpo.withColor(
-                          done ? c.textSecondary : c.textPrimary,
-                        ),
-                        child: Text(item.name),
-                      ),
-                      if (detail != null)
-                        Text(
-                          detail,
-                          style: TinoType.secundario.withColor(c.textSecondary),
-                        ),
-                    ],
-                  ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Faixa de toque do check: toda a altura da linha e da borda até
+            // onde o texto começa; a caixa fica no mesmo lugar.
+            Semantics(
+              checked: done,
+              label: '${item.name} no carrinho',
+              child: GestureDetector(
+                key: ValueKey('list-check-${item.id}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: _toggle,
+                child: SizedBox(
+                  width: _ItemRow.textInset,
+                  child: Center(child: _Check(done: done)),
                 ),
               ),
             ),
-          ),
-          ?widget.handle,
-        ],
+            Expanded(
+              child: TinoPressable(
+                key: ValueKey('list-edit-${item.id}'),
+                scale: TinoPressScale.surface,
+                semanticLabel: detail == null
+                    ? 'Editar ${item.name}'
+                    : 'Editar ${item.name}, $detail',
+                excludeSemantics: true,
+                onPressed: () => showListItemSheet(
+                  context,
+                  listId: widget.listId,
+                  item: item,
+                ),
+                builder: (context, pressed) => ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: _ItemRow._minHeight,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      0,
+                      TinoSpace.s12,
+                      widget.handle == null ? TinoSpace.s16 : 0,
+                      TinoSpace.s12,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 150),
+                          style: TinoType.corpo.withColor(
+                            done ? c.textSecondary : c.textPrimary,
+                          ),
+                          child: Text(item.name),
+                        ),
+                        if (detail != null)
+                          Text(
+                            detail,
+                            style: TinoType.secundario.withColor(
+                              c.textSecondary,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            ?widget.handle,
+          ],
+        ),
       ),
     );
   }
