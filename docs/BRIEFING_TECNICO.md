@@ -80,6 +80,22 @@ Dart puro em `lib/features/shopping/domain/`, testado em
 - Orçamento opcional e positivo: dentro; perto a partir de 90% (inclusive o
   valor exato); estourado acima dele.
 
+## Decisões de produto (14 dez 2026)
+
+- Florence: modelo de IA do Tino, treinado para ler etiquetas. O app vai
+  enviar fotos de etiquetas para um servidor; enquanto o MVP for offline, o
+  envio fica fora dele e, quando vier, segue a regra de compartilhamento
+  (voluntário, com aviso antes).
+- Notificações entram no MVP.
+- Scanner "sem preço" (etiqueta sem preço com nome lido) fica para depois:
+  pede regra nova de leitura do nome sem preço.
+- Outro preço no scanner: "Trocar pelo novo preço" mantém a quantidade e
+  volta a mirar, sem Desfazer; "Adicionar mais um" entra separado, com
+  Desfazer.
+- Valores da planta fora da escala (texto 15/700, espaços 6 e 14) seguem a
+  escala v3: 16/700, 8 e 16.
+- Câmera antes de pedir e câmera bloqueada (0c/0d) entram na etapa 10.
+
 ## Pendências (não tratar como decisões)
 
 - Texto integral do briefing original.
