@@ -7,7 +7,6 @@ import '../../../core/widgets/tino_widgets.dart';
 import '../../shopping/application/shopping_controller.dart';
 import '../application/lists_providers.dart';
 import '../domain/shopping_list.dart';
-import 'list_card.dart';
 import 'lists_sheets.dart';
 
 /// Lista ligada à compra, como o Comprar mostra: nome, quantos itens já
@@ -55,65 +54,233 @@ String? watchListName(WidgetRef ref, int listId) =>
 void openActiveList(BuildContext context, int listId) =>
     context.go('/listas/$listId');
 
-/// Seletor "Usar uma lista": folha com as listas que ainda têm o que pegar,
-/// nos mesmos cartões da aba Listas (design/telas/Listas.dc.html).
+/// Escolha da folha Lista: uma lista, nenhuma ou criar uma nova.
+sealed class _ListChoice {
+  const _ListChoice();
+}
+
+final class _Pick extends _ListChoice {
+  const _Pick(this.id);
+  final int? id;
+}
+
+final class _Create extends _ListChoice {
+  const _Create();
+}
+
+/// Lista (design/telas/Folha-lista.dc.html e Folha-lista-vazia): escolhe a
+/// lista da compra. Tocar numa lista escolhe e fecha; "Sem lista" fica por
+/// último; "Nova lista" abre a criação e liga a lista nova à compra.
 Future<void> chooseShoppingList(BuildContext context, WidgetRef ref) async {
-  final c = context.tino;
-  final open = [
-    for (final l
-        in await ref
-            .read(listsProvider.future)
-            .catchError((_) => const <ShoppingListInfo>[]))
-      if (l.doneCount < l.itemCount) l,
-  ];
+  final lists = await ref
+      .read(listsProvider.future)
+      .catchError((_) => const <ShoppingListInfo>[]);
   if (!context.mounted) return;
+  final current = ref.read(shoppingProvider).value?.listId;
   final now = DateTime.now();
-  final id = await showTinoSheet<int>(
+  final choice = await showTinoSheet<_ListChoice>(
     context,
-    barrierLabel: 'Fechar usar uma lista',
+    barrierLabel: 'Fechar lista',
     blocks: [
-      const SheetHeader('Usar qual lista?'),
-      if (open.isEmpty)
+      const TinoSheetTitle('Lista', subtitle: 'Pra próxima compra'),
+      if (lists.isEmpty) ...[
+        const _EmptyLists(),
         Builder(
-          builder: (sheet) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Nenhuma lista com itens pra pegar.',
-                style: TinoType.secundario.withColor(c.textSecondary),
-              ),
-              const SizedBox(height: TinoSpace.s16),
-              TinoButton.primary(
-                key: const ValueKey('choose-list-see'),
-                label: 'Ver listas',
-                icon: TinoIcons.listChecks,
-                expand: true,
-                onPressed: () {
-                  Navigator.pop(sheet);
-                  context.go('/listas');
-                },
-              ),
-            ],
+          builder: (sheet) => TinoButton.primary(
+            key: const ValueKey('choose-list-new'),
+            label: 'Nova lista',
+            icon: TinoIcons.plus,
+            expand: true,
+            onPressed: () => Navigator.pop(sheet, const _Create()),
           ),
-        )
-      else ...[
-        for (final l in open)
-          Builder(
-            builder: (sheet) => ListCard(
-              key: ValueKey('choose-list-${l.id}'),
-              list: l,
-              inUse: false,
-              now: now,
-              onPressed: () => Navigator.pop(sheet, l.id),
-            ),
+        ),
+      ] else ...[
+        Builder(
+          builder: (sheet) => _ListRadios(
+            lists: lists,
+            current: current,
+            now: now,
+            onPick: (id) => Navigator.pop(sheet, _Pick(id)),
           ),
-        Text(
-          'Com uma lista ativa, cada item escaneado sai dela sozinho.',
-          textAlign: TextAlign.center,
-          style: TinoType.caption.withColor(c.textSecondary),
+        ),
+        Builder(
+          builder: (sheet) => TinoButton.outlined(
+            key: const ValueKey('choose-list-new'),
+            label: 'Nova lista',
+            icon: TinoIcons.plus,
+            tall: true,
+            expand: true,
+            onPressed: () => Navigator.pop(sheet, const _Create()),
+          ),
         ),
       ],
     ],
   );
-  if (id != null) ref.read(shoppingProvider.notifier).setList(id);
+  if (!context.mounted) return;
+  switch (choice) {
+    case null:
+      return;
+    case _Pick(:final id):
+      ref.read(shoppingProvider.notifier).setList(id);
+    case _Create():
+      final name = await showListNameSheet(
+        context,
+        title: 'Nova lista',
+        action: 'Criar lista',
+      );
+      if (name == null || !context.mounted) return;
+      final shopping = ref.read(shoppingProvider.notifier);
+      final id = await ref.read(listsActionsProvider).createList(name);
+      shopping.setList(id);
+      if (context.mounted) context.go('/listas/$id');
+  }
+}
+
+/// Estado vazio da folha Lista: ícone 40 e "Nenhuma lista ainda".
+class _EmptyLists extends StatelessWidget {
+  const _EmptyLists();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return Padding(
+      padding: const EdgeInsets.only(top: TinoSpace.s24, bottom: TinoSpace.s8),
+      child: Column(
+        children: [
+          Icon(TinoIcons.listChecks, size: 40, color: c.textSecondary),
+          const SizedBox(height: TinoSpace.s8),
+          Text(
+            'Nenhuma lista ainda',
+            style: TinoType.corpo
+                .withColor(c.textPrimary)
+                .weight(FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Listas em botões de rádio num cartão `surface-soft` (raio 24), com
+/// "Sem lista" por último.
+class _ListRadios extends StatelessWidget {
+  const _ListRadios({
+    required this.lists,
+    required this.current,
+    required this.now,
+    required this.onPick,
+  });
+  final List<ShoppingListInfo> lists;
+  final int? current;
+  final DateTime now;
+  final ValueChanged<int?> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    final rows = [
+      for (final l in lists)
+        _ListRadio(
+          key: ValueKey('choose-list-${l.id}'),
+          title: l.name,
+          detail: listSummary(l, inUse: false, now: now),
+          selected: current == l.id,
+          onPressed: () => onPick(l.id),
+        ),
+      _ListRadio(
+        key: const ValueKey('choose-list-none'),
+        title: 'Sem lista',
+        selected: current == null,
+        onPressed: () => onPick(null),
+      ),
+    ];
+    return Semantics(
+      label: 'Lista',
+      container: true,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(TinoRadius.card),
+        child: ColoredBox(
+          color: c.surfaceSoft,
+          child: Column(
+            children: [
+              for (final (i, row) in rows.indexed) ...[
+                if (i > 0)
+                  Divider(height: 1, thickness: 1, indent: 52, color: c.border),
+                row,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ListRadio extends StatelessWidget {
+  const _ListRadio({
+    super.key,
+    required this.title,
+    required this.selected,
+    required this.onPressed,
+    this.detail,
+  });
+  final String title;
+  final String? detail;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  /// Linha de 64 no mínimo (Folha-lista).
+  static const _minHeight = 64.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    final detail = this.detail;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: TinoPressable(
+        onPressed: onPressed,
+        semanticLabel: detail == null ? title : '$title. $detail',
+        excludeSemantics: true,
+        builder: (context, pressed) => Container(
+          constraints: const BoxConstraints(minHeight: _minHeight),
+          color: pressed ? c.border : null,
+          padding: const EdgeInsets.symmetric(
+            horizontal: TinoSpace.s16,
+            vertical: TinoSpace.s12,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                selected ? TinoIcons.radioOn : TinoIcons.radioOff,
+                fill: selected ? 1 : 0,
+                size: TinoSize.icon,
+                color: selected ? c.action : c.textSecondary,
+              ),
+              const SizedBox(width: TinoSpace.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TinoType.corpo
+                          .withColor(c.textPrimary)
+                          .weight(FontWeight.w600),
+                    ),
+                    if (detail != null)
+                      Text(
+                        detail,
+                        style: TinoType.secundario.withColor(c.textSecondary),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

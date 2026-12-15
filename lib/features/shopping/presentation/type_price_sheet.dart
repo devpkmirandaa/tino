@@ -15,11 +15,11 @@ import '../domain/tag_reader.dart';
 import 'cart_entrance.dart';
 import 'price_conflict.dart';
 
-/// Digitar preço (design/telas/Folha-digitar.dc.html): item novo pelo
-/// teclado numérico do celular. Abre pelos botões "Digitar preço", pelo
-/// "Digitar" do scanner ou com o rascunho de uma leitura ([draft]), que
-/// chega preenchido e com o foco no que falta. Mesmo produto com outro
-/// preço: mesmo bloco e regra do scanner.
+/// Digitar (design/telas/Folha-digitar.dc.html e Folha-digitar-quilo):
+/// item novo pelo teclado numérico, no mesmo formulário da edição. Abre
+/// pelo botão do teclado, pelo "Digitar" do scanner ou com o rascunho de
+/// uma leitura ([draft]), que chega preenchido e com o foco no que falta.
+/// Mesmo produto com outro preço: mesmo bloco e regra do scanner.
 Future<void> showTypePriceSheet(BuildContext context, {TagReading? draft}) {
   final container = ProviderScope.containerOf(context, listen: false);
   final entry = _Entry(
@@ -31,10 +31,11 @@ Future<void> showTypePriceSheet(BuildContext context, {TagReading? draft}) {
     barrierLabel: 'Fechar ${entry.title.toLowerCase()}',
     onDisposed: entry.dispose,
     blocks: [
-      _Header(entry),
+      TinoSheetTitle(entry.title),
+      _NameBlock(entry),
       _ModeBlock(entry),
       _AmountBlock(entry),
-      _NameBlock(entry),
+      _TotalBlock(entry),
       _ActionBlock(entry),
     ],
   );
@@ -55,7 +56,7 @@ class _Entry extends ChangeNotifier {
       title = switch (draft) {
         TagReading(perKg: true) => 'Informar peso',
         TagReading(name: null) => 'Dar nome',
-        _ => 'Digitar preço',
+        _ => 'Digitar',
       } {
     final price = draft?.price;
     for (final c in [name, this.price, weight]) {
@@ -74,6 +75,7 @@ class _Entry extends ChangeNotifier {
   final name = TextEditingController();
   final price = TextEditingController();
   final weight = TextEditingController();
+  final weightFocus = FocusNode();
 
   /// Adição esperando a escolha: já tem esse produto com outro preço.
   ScanAdd? pending;
@@ -95,6 +97,12 @@ class _Entry extends ChangeNotifier {
     if (value == byWeight) return;
     byWeight = value;
     _changed();
+    // Por quilo: o peso é o que falta, então ganha o foco (como na edição).
+    if (value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (weightFocus.context != null) weightFocus.requestFocus();
+      });
+    }
   }
 
   void setQuantity(int value) {
@@ -112,37 +120,9 @@ class _Entry extends ChangeNotifier {
     name.dispose();
     price.dispose();
     weight.dispose();
+    weightFocus.dispose();
     super.dispose();
   }
-}
-
-class _Header extends StatelessWidget {
-  const _Header(this.entry);
-  final _Entry entry;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Semantics(
-          header: true,
-          child: Text(
-            entry.title,
-            style: TinoType.secao.withColor(context.tino.textPrimary),
-          ),
-        ),
-      ),
-      Transform.translate(
-        offset: const Offset(TinoSpace.s12, 0),
-        child: TinoIconButton(
-          key: const ValueKey('type-price-close'),
-          icon: TinoIcons.x,
-          semanticLabel: 'Fechar',
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-    ],
-  );
 }
 
 class _ModeBlock extends StatelessWidget {
@@ -170,9 +150,6 @@ class _AmountBlock extends StatelessWidget {
 
   static const _decimal = TextInputType.numberWithOptions(decimal: true);
 
-  /// Preço em 56 de altura, 24/700 tabular (Folha-digitar).
-  static const _priceHeight = 56.0;
-
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
@@ -184,15 +161,15 @@ class _AmountBlock extends StatelessWidget {
           Expanded(
             child: TinoInput(
               key: const ValueKey('type-price-price'),
-              label: entry.byWeight ? 'Preço por kg' : 'Preço',
+              label: 'Preço',
               controller: entry.price,
               keyboardType: _decimal,
               textInputAction: TextInputAction.next,
               autofocus: entry.focus == _Focus.price,
               money: true,
-              valueStyle: TinoType.tela,
-              height: _priceHeight,
-              suffix: entry.byWeight ? 'R\$/kg' : 'R\$',
+              hint: '0,00',
+              prefix: 'R\$',
+              suffix: entry.byWeight ? '/kg' : null,
             ),
           ),
           const SizedBox(width: TinoSpace.s12),
@@ -202,10 +179,11 @@ class _AmountBlock extends StatelessWidget {
                 key: const ValueKey('type-price-weight'),
                 label: 'Peso',
                 controller: entry.weight,
+                focusNode: entry.weightFocus,
                 keyboardType: _decimal,
                 textInputAction: TextInputAction.next,
                 autofocus: entry.focus == _Focus.weight,
-                height: _priceHeight,
+                money: true,
                 hint: '0,350',
                 suffix: 'kg',
               ),
@@ -216,12 +194,13 @@ class _AmountBlock extends StatelessWidget {
               children: [
                 Text(
                   'Quantidade',
-                  style: TinoType.label.withColor(c.textPrimary),
+                  style: TinoType.rotulo.withColor(c.textSecondary),
                 ),
                 const SizedBox(height: TinoSpace.s8),
                 TinoQuantityStepper(
                   key: const ValueKey('type-price-quantity'),
                   value: entry.quantity,
+                  compact: true,
                   onChanged: entry.setQuantity,
                 ),
               ],
@@ -232,6 +211,39 @@ class _AmountBlock extends StatelessWidget {
   }
 }
 
+/// Por quilo (Folha-digitar-quilo): conta à esquerda e total em 30 à
+/// direita. Por unidade a planta não mostra a conta.
+class _TotalBlock extends StatelessWidget {
+  const _TotalBlock(this.entry);
+  final _Entry entry;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: entry,
+    builder: (context, _) {
+      if (!entry.byWeight) return const SizedBox.shrink();
+      final result = entry.result;
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Text(
+              result == null ? '' : itemBreakdown(result),
+              style: TinoType.numeroApoio.withColor(context.tino.textSecondary),
+            ),
+          ),
+          const SizedBox(width: TinoSpace.s12),
+          TinoAmount(
+            result?.total.formatAmount() ?? '—',
+            key: const ValueKey('type-price-total'),
+            size: TinoAmountSize.sheet,
+          ),
+        ],
+      );
+    },
+  );
+}
+
 class _NameBlock extends StatelessWidget {
   const _NameBlock(this.entry);
   final _Entry entry;
@@ -239,11 +251,12 @@ class _NameBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TinoInput(
     key: const ValueKey('type-price-name'),
-    label: 'Nome (opcional)',
-    hint: 'Ex.: Arroz',
+    label: 'Nome',
+    hint: 'Opcional',
     controller: entry.name,
     autofocus: entry.focus == _Focus.name,
-    textInputAction: TextInputAction.done,
+    textCapitalization: TextCapitalization.sentences,
+    textInputAction: TextInputAction.next,
   );
 }
 
@@ -302,10 +315,7 @@ class _ActionBlock extends ConsumerWidget {
       final item = entry.result;
       return TinoButton.primary(
         key: const ValueKey('type-price-add'),
-        label: item == null
-            ? 'Adicionar'
-            : 'Adicionar · ${item.total.format()}',
-        icon: TinoIcons.plus,
+        label: 'Adicionar',
         expand: true,
         onPressed: item == null ? null : () => _add(context, ref, item),
       );

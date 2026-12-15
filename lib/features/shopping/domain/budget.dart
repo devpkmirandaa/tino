@@ -51,6 +51,19 @@ String budgetLine(Money total, Money budget) {
   };
 }
 
+/// Linha do orçamento no Finalizar (Folha-finalizar): "R$ X abaixo do
+/// orçamento", "Bem no orçamento" (exato) ou "R$ X acima do orçamento".
+/// Nulo sem orçamento.
+({String text, bool over})? finishBudgetLine(Money total, Money? budget) {
+  if (budget == null) return null;
+  final left = budget - total;
+  if (left.cents > 0) {
+    return (text: '${left.format()} abaixo do orçamento', over: false);
+  }
+  if (left.cents == 0) return (text: 'Bem no orçamento', over: false);
+  return (text: '${(total - budget).format()} acima do orçamento', over: true);
+}
+
 /// Nota curta do orçamento na pílula do scanner (Scanner-mirando):
 /// "faltam R$ X", "no limite" (exato) ou "passou R$ X". Nulo sem orçamento.
 String? scannerBudgetNote(Money total, Money? budget) {

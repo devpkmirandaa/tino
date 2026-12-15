@@ -113,7 +113,8 @@ class TinoInput extends StatelessWidget {
             hintText: hint,
             hintStyle: affix,
             prefixText: prefix == null ? null : '$prefix ',
-            prefixStyle: money ? affix.money : affix,
+            // O "R$" fica em 17/600 mesmo com valor grande (Folha-orcamento).
+            prefixStyle: TinoType.tituloSecao.withColor(c.textSecondary).money,
             suffixText: suffix,
             suffixStyle: TinoType.corpo.withColor(c.textSecondary),
             suffixIcon: trailing,

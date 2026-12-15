@@ -5,8 +5,7 @@ import '../../../core/widgets/tino_widgets.dart';
 import '../domain/shopping_list.dart';
 
 /// Cartão de lista (design/telas/Listas.dc.html): nome 18/600, "N itens · contexto" e,
-/// na lista em uso, barra de 6 + "2 de 6 no carrinho" (M9). Usado em Listas
-/// e no seletor "Usar uma lista" do Comprar.
+/// na lista em uso, barra de 6 + "2 de 6 no carrinho" (M9). Usado em Listas.
 class ListCard extends StatelessWidget {
   const ListCard({
     super.key,

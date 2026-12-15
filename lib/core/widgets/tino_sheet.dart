@@ -257,59 +257,55 @@ class _TinoSheetFrameState extends State<_TinoSheetFrame> {
           top: Radius.circular(TinoRadius.panel),
         ),
       ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                top: TinoSpace.s12,
-                bottom: TinoSpace.s8,
-              ),
-              child: Center(
-                child: Container(
-                  key: const ValueKey('tino-sheet-handle'),
-                  width: 40,
-                  height: TinoSpace.s4,
-                  decoration: BoxDecoration(
-                    color: c.border,
-                    borderRadius: BorderRadius.circular(TinoRadius.pill),
-                  ),
+      // Planta v3 (Folha-*.dc.html): alça 36 × 5 a 8 do topo, respiro 20
+      // dos lados e 32 embaixo (ou a barra do sistema + 16), blocos a 20.
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: TinoSpace.s8),
+            child: Center(
+              child: Container(
+                key: const ValueKey('tino-sheet-handle'),
+                width: 36,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: c.border,
+                  borderRadius: BorderRadius.circular(TinoRadius.pill),
                 ),
               ),
             ),
-            Flexible(
-              child: SingleChildScrollView(
-                key: const ValueKey('tino-sheet-scroll'),
-                controller: _scroll,
-                physics: const _SheetContentPhysics(),
-                padding: const EdgeInsets.fromLTRB(
-                  TinoSpace.s16,
-                  TinoSpace.s8,
-                  TinoSpace.s16,
-                  TinoSpace.s16,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < route.blocks.length; i++) ...[
-                      if (i > 0) const SizedBox(height: TinoSpace.s16),
-                      TinoCascadeBlock(
-                        index: i,
-                        reduced: reduced,
-                        offset: TinoSheetMotion.blockOffset,
-                        child: route.blocks[i],
-                      ),
-                    ],
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              key: const ValueKey('tino-sheet-scroll'),
+              controller: _scroll,
+              physics: const _SheetContentPhysics(),
+              padding: EdgeInsets.fromLTRB(
+                TinoSpace.s20,
+                TinoSpace.s20,
+                TinoSpace.s20,
+                math.max(TinoSpace.s32, media.padding.bottom + TinoSpace.s16),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < route.blocks.length; i++) ...[
+                    if (i > 0) const SizedBox(height: TinoSpace.s20),
+                    TinoCascadeBlock(
+                      index: i,
+                      reduced: reduced,
+                      offset: TinoSheetMotion.blockOffset,
+                      child: route.blocks[i],
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
 
@@ -358,6 +354,36 @@ class _TinoSheetFrameState extends State<_TinoSheetFrame> {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Título da folha (Folha-*.dc.html): 17/700 e, se houver, uma linha de
+/// apoio 13 em `text-secondary`. Sem X: a folha fecha arrastando ou tocando
+/// fora.
+class TinoSheetTitle extends StatelessWidget {
+  const TinoSheetTitle(this.title, {super.key, this.subtitle});
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: TinoType.tituloSecao.withColor(c.textPrimary),
+          ),
+        ),
+        if (subtitle case final subtitle?) ...[
+          const SizedBox(height: TinoSpace.s4),
+          Text(subtitle, style: TinoType.secundario.withColor(c.textSecondary)),
+        ],
       ],
     );
   }

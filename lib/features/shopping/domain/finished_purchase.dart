@@ -48,3 +48,18 @@ String? cleanPlace(String? text) {
     over: false,
   );
 }
+
+/// Itens da lista que ficaram fora, no Finalizar (Folha-finalizar):
+/// "4 itens da lista ficaram fora" e "Arroz, café, leite e detergente.
+/// Continuam na lista." Nulo se a lista foi toda pega.
+({String title, String detail})? leftOutSummary(List<String> names) {
+  if (names.isEmpty) return null;
+  final title = names.length == 1
+      ? '1 item da lista ficou fora'
+      : '${names.length} itens da lista ficaram fora';
+  final joined = names.length == 1
+      ? names.single
+      : '${names.sublist(0, names.length - 1).join(', ')} e ${names.last}';
+  final rest = names.length == 1 ? 'Continua na lista.' : 'Continuam na lista.';
+  return (title: title, detail: '$joined. $rest');
+}

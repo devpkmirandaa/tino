@@ -20,6 +20,7 @@ import 'camera_sheets.dart';
 import 'cart_entrance.dart';
 import 'cart_item_row.dart';
 import 'cart_removal.dart';
+import 'finish_sheet.dart';
 import 'item_detail_sheet.dart';
 import 'purchase_saved.dart';
 import 'scanner_page.dart';
@@ -252,7 +253,7 @@ class ShoppingPage extends ConsumerWidget {
                     key: const ValueKey('finish'),
                     icon: TinoIcons.check,
                     semanticLabel: 'Finalizar compra',
-                    onPressed: () => context.push('/finalizar'),
+                    onPressed: () => showFinishSheet(context),
                   ),
                 ],
               ],
@@ -959,9 +960,7 @@ class _NextPurchase extends ConsumerWidget {
                     : list?.name ??
                           watchListName(ref, listId) ??
                           'Lista em uso',
-                onPressed: listId == null
-                    ? () => chooseShoppingList(context, ref)
-                    : () => openActiveList(context, listId),
+                onPressed: () => chooseShoppingList(context, ref),
               ),
             ],
           ),
