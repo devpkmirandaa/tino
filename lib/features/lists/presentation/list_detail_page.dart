@@ -1098,14 +1098,19 @@ class _AddPillState extends State<_AddPill> with TickerProviderStateMixin {
         child: Container(
           height: 40,
           padding: const EdgeInsets.symmetric(horizontal: TinoSpace.s16),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: pressed ? c.actionPressed : c.action,
             borderRadius: BorderRadius.circular(TinoRadius.pill),
           ),
-          child: Text(
-            'Adicionar',
-            style: TinoType.corpo.withColor(c.onAction).weight(FontWeight.w700),
+          // Largura do texto: sem isto a pílula ocupava o campo inteiro.
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              'Adicionar',
+              style: TinoType.corpo
+                  .withColor(c.onAction)
+                  .weight(FontWeight.w700),
+            ),
           ),
         ),
       ),
