@@ -26,7 +26,6 @@ Fonte da verdade: `design/tokens/tokens.json` (v3) e a planta em
 `docs/marca/README.md` antes de mexer em tela, componente ou asset visual;
 o manual provisório v0.2 foi substituído e só vale para essência, voz,
 símbolo e wordmark. Abra só o `.dc.html` da tela em questão.
-Vitrine: https://claude.ai/artifact/BFnLRLhQYhhA9nrvtNNbx1.
 
 - No código, só tokens semânticos (`canvas`, `surface`, `text-primary`,
   `action`…) via `lib/core/theme/`; nunca hex solto em widgets.
@@ -40,8 +39,7 @@ Vitrine: https://claude.ai/artifact/BFnLRLhQYhhA9nrvtNNbx1.
 - Não invente símbolo da saúva, lockup, ícone do app ou componente fora da
   planta.
 - Antes de trocar token ou decisão definida, explique o motivo e peça
-  aprovação. Se um token mudar, atualize `design/tokens/tokens.json` e avise
-  que a vitrine no Claude precisa ser atualizada.
+  aprovação. Se um token mudar, atualize `design/tokens/tokens.json`.
 
 ## Stack
 
