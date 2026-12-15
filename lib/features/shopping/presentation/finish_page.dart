@@ -67,6 +67,10 @@ class _FinishPageState extends ConsumerState<FinishPage> {
     // deixa de valer.
     final removal = ref.read(cartRemovalProvider.notifier);
     final saved = ref.read(purchaseSavedProvider.notifier);
+    // Concluir fecha a janela do desfazer antes de gravar: se algo falhar
+    // depois que o carrinho esvazia (ex.: desmarcar a lista), o item não
+    // volta para a compra nova.
+    removal.dismiss();
     try {
       id = await ref.read(shoppingProvider.notifier).finish(place: _place.text);
     } catch (_) {
@@ -78,9 +82,7 @@ class _FinishPageState extends ConsumerState<FinishPage> {
       }
       return;
     }
-    // Gravou: o desfazer pendente era da compra guardada e sai já, mesmo que
-    // a tela feche antes dos 400 ms.
-    removal.dismiss();
+    // Gravou: o aviso fica pronto mesmo que a tela feche antes dos 400 ms.
     if (id != null) saved.show(id);
     if (!mounted) return;
     // Concluir vibra sempre (não depende das chaves de leitura).
