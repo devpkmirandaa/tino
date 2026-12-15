@@ -11,6 +11,7 @@ import '../../lists/presentation/linked_list_card.dart';
 import '../application/shopping_controller.dart';
 import '../domain/budget.dart';
 import '../domain/finished_purchase.dart';
+import '../domain/money.dart';
 import 'cart_removal.dart';
 import 'purchase_saved.dart';
 
@@ -43,6 +44,17 @@ class _FinishBodyState extends ConsumerState<_FinishBody> {
 
   /// M11: 400 ms depois do check, a folha fecha.
   static const _leaveDelay = Duration(milliseconds: 400);
+
+  /// M4 ao abrir: o total conta de zero até o valor da compra.
+  var _shownCents = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _shownCents = _session.cart.total.cents);
+    });
+  }
 
   @override
   void dispose() {
@@ -109,12 +121,38 @@ class _FinishBodyState extends ConsumerState<_FinishBody> {
           style: TinoType.secundario.withColor(c.textSecondary),
         ),
         const SizedBox(height: TinoSpace.s4),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TinoAmount(
-            cart.total.formatAmount(),
+        // Mesmo desenho do TinoAmount hero ("R$" 20/600 no topo, número
+        // 44/700), com o número contando (M4).
+        Semantics(
+          label: cart.total.format(),
+          excludeSemantics: true,
+          child: Row(
             key: const ValueKey('finish-total'),
-            size: TinoAmountSize.hero,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: TinoSpace.s4),
+                child: Text(
+                  'R\$',
+                  style: const TinoTypeStyle(
+                    20,
+                    20,
+                    FontWeight.w600,
+                    0,
+                    tinoNumberFamily,
+                  ).withColor(c.textPrimary),
+                ),
+              ),
+              const SizedBox(width: TinoSpace.s4),
+              Flexible(
+                child: TinoMoneyCounter(
+                  cents: _shownCents,
+                  format: (v) => Money(v).formatAmount(),
+                  style: TinoType.numeroHeroi.withColor(c.textPrimary),
+                  accent: c.action,
+                ),
+              ),
+            ],
           ),
         ),
         if (line != null) ...[
