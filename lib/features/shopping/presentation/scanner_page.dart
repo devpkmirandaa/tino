@@ -381,7 +381,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
   void _resolve(ConflictChoice choice) {
     final scan = _scan!;
     if (choice != ConflictChoice.keepCurrent) {
-      _scan = scan.copyWith(choice: choice);
+      _scan = _withChoice(scan, choice);
       _apply();
     }
     if (choice != ConflictChoice.separate) {
@@ -392,6 +392,29 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
       });
     }
     _scheduleAuto();
+  }
+
+  /// Escolha do conflito aplicada à adição. Trocar o preço mantém a
+  /// quantidade do carrinho, então o preço vale para ela: atacado só se ela
+  /// atingir o mínimo (o toque na mão era para a quantidade lida).
+  ScanAdd _withChoice(ScanAdd scan, ConflictChoice choice) {
+    final reading = _scanReading;
+    final existing = scan.conflict;
+    if (choice != ConflictChoice.replacePrice ||
+        reading == null ||
+        existing == null) {
+      return scan.copyWith(choice: choice);
+    }
+    final price = _priceFor(reading, existing.quantity, null);
+    // Para a quantidade do carrinho, o preço não muda: nada a trocar (e
+    // aplicar com o mesmo preço somaria a quantidade lida).
+    if (price == existing.price) {
+      return scan.copyWith(choice: ConflictChoice.keepCurrent);
+    }
+    return scan.copyWith(
+      item: scan.item.copyWith(price: price),
+      choice: choice,
+    );
   }
 
   /// Varejo ou atacado tocado depois de adicionar: refaz com o novo preço.
@@ -868,7 +891,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
   List<Widget> _conflictBlocks(BuildContext context, ScanAdd scan) {
     final conflict = scan.conflict!;
     String totalWith(ConflictChoice choice) {
-      final total = scan.copyWith(choice: choice).apply()?.cart.total;
+      final total = _withChoice(scan, choice).apply()?.cart.total;
       return total == null ? '' : 'Total fica ${total.format()}';
     }
 
