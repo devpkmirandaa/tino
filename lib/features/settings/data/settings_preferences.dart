@@ -77,6 +77,20 @@ class NearBudgetAlertNotifier extends _SwitchPreference {
   String get key => 'budget_near_alert';
 }
 
+/// "Lembretes" (Ajustes): aviso de compra esquecida. Desligado de fábrica;
+/// ligar passa pela permissão de notificação.
+final remindersProvider = AsyncNotifierProvider<RemindersNotifier, bool>(
+  RemindersNotifier.new,
+);
+
+class RemindersNotifier extends _SwitchPreference {
+  @override
+  String get key => 'reminders';
+
+  @override
+  bool get fallback => false;
+}
+
 /// "Vibração" (Ajustes): todas as vibrações do app. A chave guardada é a
 /// antiga "Vibrar ao ler", para manter a escolha de quem já desligou.
 final vibrationProvider = AsyncNotifierProvider<VibrationNotifier, bool>(

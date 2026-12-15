@@ -8,6 +8,8 @@ import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
 import '../../history/domain/history_summary.dart';
 import '../../lists/presentation/linked_list_card.dart';
+import '../../reminders/application/reminders.dart';
+import '../../reminders/data/tino_notifications.dart';
 import '../application/camera_access.dart';
 import '../application/shopping_controller.dart';
 import '../domain/budget.dart';
@@ -216,6 +218,7 @@ class ShoppingPage extends ConsumerWidget {
           child: Stack(
             children: [
               Positioned.fill(child: scroll),
+              const _NotificationActions(),
               // Avisos (item tirado, compra guardada) logo acima do rodapé.
               const Positioned(
                 left: TinoSpace.s16,
@@ -262,6 +265,42 @@ class ShoppingPage extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// Trata o toque na notificação de compra esquecida quando a compra já
+/// carregou: "Finalizar" abre a folha de finalizar (se ainda houver
+/// itens); "Abrir" só traz o Comprar, o que o app já fez.
+class _NotificationActions extends ConsumerStatefulWidget {
+  const _NotificationActions();
+
+  @override
+  ConsumerState<_NotificationActions> createState() =>
+      _NotificationActionsState();
+}
+
+class _NotificationActionsState extends ConsumerState<_NotificationActions> {
+  var _handling = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final action = ref.watch(notificationActionProvider);
+    final session = ref.watch(shoppingProvider);
+    if (action != null && session.hasValue && !_handling) {
+      _handling = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _handling = false;
+        if (!mounted) return;
+        ref.read(notificationActionProvider.notifier).set(null);
+        final hasItems =
+            ref.read(shoppingProvider).value?.cart.items.isNotEmpty ?? false;
+        final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+        if (action == NotificationAction.finish && hasItems && onTop) {
+          showFinishSheet(context);
+        }
+      });
+    }
+    return const SizedBox.shrink();
   }
 }
 

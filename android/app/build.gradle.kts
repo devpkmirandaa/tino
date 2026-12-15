@@ -6,10 +6,14 @@ plugins {
 
 android {
     namespace = "br.com.tino.tino"
-    compileSdk = flutter.compileSdkVersion
+    // 37: exigido pelo flutter_local_notifications 23 (lembretes). Só
+    // compila contra o SDK novo; o targetSdk segue o do Flutter.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Exigido pelo flutter_local_notifications (lembretes).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -46,4 +50,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

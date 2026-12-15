@@ -6,6 +6,7 @@ import '../core/theme/tino_theme.dart';
 import '../features/lists/application/list_shopping_link.dart';
 import '../features/lists/presentation/list_feedback_listener.dart';
 import '../features/onboarding/data/onboarding_preference.dart';
+import '../features/reminders/application/reminders.dart';
 import '../features/settings/data/settings_preferences.dart';
 import '../features/shopping/application/budget_alert.dart';
 import 'router.dart';
@@ -22,6 +23,12 @@ class TinoApp extends ConsumerWidget {
     ref.watch(listShoppingLinkProvider);
     // Vibra ao passar de 90% do orçamento (chave em Ajustes).
     ref.watch(budgetAlertProvider);
+    // Lembrete de compra esquecida (chave Lembretes em Ajustes).
+    ref.watch(forgottenPurchaseReminderProvider);
+    // Toque numa notificação leva ao Comprar, que trata o resto.
+    ref.listen(notificationActionProvider, (_, action) {
+      if (action != null && access.hasValue) ref.read(routerProvider).go('/');
+    });
     // Chave Vibração de Ajustes vale para todos os hápticos.
     TinoHaptics.enabled = ref.watch(vibrationProvider).value ?? true;
     // Espera a aparência para não piscar o tema do celular antes da escolha.
