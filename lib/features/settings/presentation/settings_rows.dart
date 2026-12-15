@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/motion/tino_springs.dart';
@@ -126,19 +125,29 @@ class _Row extends StatelessWidget {
     this.detail,
     required this.trailing,
     required this.onPressed,
-    required this.semantics,
+    this.toggled,
+    this.link = false,
   });
   final String title;
   final String? detail;
   final Widget trailing;
   final VoidCallback onPressed;
-  final SemanticsProperties semantics;
+
+  /// Estado da chave; nulo numa linha de link.
+  final bool? toggled;
+  final bool link;
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    return Semantics.fromProperties(
-      properties: semantics,
+    // A linha fala por todos: os filhos saem da semântica, então o toque do
+    // leitor de tela (TalkBack) fica aqui.
+    return Semantics(
+      label: [title, ?detail].join(', '),
+      toggled: toggled,
+      button: toggled == null,
+      link: link,
+      onTap: onPressed,
       excludeSemantics: true,
       child: TinoPressable(
         scale: TinoPressScale.surface,
@@ -196,10 +205,7 @@ class SettingsSwitchRow extends StatelessWidget {
     title: title,
     detail: detail,
     onPressed: () => onChanged(!value),
-    semantics: SemanticsProperties(
-      label: [title, ?detail].join(', '),
-      toggled: value,
-    ),
+    toggled: value,
     trailing: ExcludeSemantics(
       child: TinoSwitch(value: value, onChanged: onChanged),
     ),
@@ -226,11 +232,7 @@ class SettingsLinkRow extends StatelessWidget {
     title: title,
     detail: detail,
     onPressed: onPressed,
-    semantics: SemanticsProperties(
-      label: [title, ?detail].join(', '),
-      button: true,
-      link: external,
-    ),
+    link: external,
     trailing: Icon(
       external ? TinoIcons.openInNew : TinoIcons.chevronRight,
       size: TinoSize.iconCompact,
