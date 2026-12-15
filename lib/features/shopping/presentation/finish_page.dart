@@ -13,6 +13,7 @@ import '../application/shopping_controller.dart';
 import '../domain/finished_purchase.dart';
 import '../domain/money.dart';
 import 'budget_seal_chip.dart';
+import 'cart_removal.dart';
 import 'purchase_saved.dart';
 
 /// Finalizar (design/telas/Folha-finalizar.dc.html): fora das abas. Mostra quanto
@@ -79,6 +80,8 @@ class _FinishPageState extends ConsumerState<FinishPage> {
     setState(() => _phase = _Phase.done);
     await Future<void>.delayed(_leaveDelay);
     if (!mounted) return;
+    // O desfazer pendente era da compra que acabou de ser guardada.
+    ref.read(cartRemovalProvider.notifier).dismiss();
     if (id != null) ref.read(purchaseSavedProvider.notifier).show(id);
     context.go('/');
   }

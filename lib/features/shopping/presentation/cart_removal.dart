@@ -9,6 +9,7 @@ import '../../../core/widgets/tino_widgets.dart';
 import '../application/shopping_controller.dart';
 import '../domain/cart.dart';
 import 'cart_item_row.dart';
+import 'purchase_saved.dart';
 
 /// Item tirado do carrinho e a posição que ele ocupava, para desfazer.
 typedef RemovedItem = ({CartItem item, int index});
@@ -42,6 +43,8 @@ class CartRemoval extends Notifier<CartRemovalState> {
     if (index < 0) return;
     final removed = (item: items[index], index: index);
     ref.read(shoppingProvider.notifier).remove(id);
+    // Um aviso por vez: o de compra guardada sai.
+    ref.read(purchaseSavedProvider.notifier).dismiss();
     state = (
       leaving: animate ? [...state.leaving, removed] : state.leaving,
       undo: removed,
@@ -171,6 +174,10 @@ class CartRowSwipe extends ConsumerWidget {
     return Dismissible(
       key: ValueKey('swipe-${item.id}'),
       direction: DismissDirection.endToStart,
+      // Sem a animação de fechar a altura: o item sai do carrinho assim que
+      // o deslize termina, para o total e o Finalizar não verem um item
+      // que já sumiu da tela.
+      resizeDuration: null,
       background: const SizedBox.shrink(),
       secondaryBackground: ColoredBox(
         color: c.dangerSoft,

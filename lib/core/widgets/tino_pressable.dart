@@ -100,6 +100,9 @@ class _TinoPressableState extends State<TinoPressable>
       enabled: _enabled,
       selected: widget.selected,
       label: widget.semanticLabel,
+      // Com excludeSemantics o toque do GestureDetector some da árvore
+      // semântica; declarado aqui, o leitor de tela continua acionando.
+      onTap: _enabled ? widget.onPressed : null,
       excludeSemantics: widget.excludeSemantics,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
