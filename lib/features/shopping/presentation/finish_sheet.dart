@@ -81,7 +81,12 @@ class _FinishBodyState extends ConsumerState<_FinishBody> {
     TinoHaptics.success();
     setState(() => _phase = _Phase.done);
     await Future<void>.delayed(_leaveDelay);
-    if (mounted) Navigator.pop(context);
+    // Se a pessoa já fechou a folha nesse meio-tempo, ela ainda pode estar
+    // saindo (montada): só fecha se for a rota atual, senão fecharia a de
+    // baixo.
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.pop(context);
+    }
   }
 
   @override
