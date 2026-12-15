@@ -64,8 +64,8 @@ Future<String?> showListNameSheet(
   );
 }
 
-/// "Mais opções" (⋮) da Lista: renomear, apagar e, se a lista estiver na
-/// compra, "Tirar da compra" (design/telas/Lista.dc.html).
+/// "Mais opções" (⋯) da Lista: renomear, apagar e "Usar nesta compra" ou,
+/// se já estiver na compra, "Tirar da compra" (design/telas/Lista.dc.html).
 Future<void> showListOptionsSheet(
   BuildContext context,
   WidgetRef ref, {
@@ -89,6 +89,15 @@ Future<void> showListOptionsSheet(
               muted: true,
               onPressed: () => Navigator.pop(sheet, _ListOption.rename),
             ),
+            if (!linked)
+              TinoButton.text(
+                key: const ValueKey('list-link'),
+                label: 'Usar nesta compra',
+                icon: TinoIcons.link,
+                expand: true,
+                muted: true,
+                onPressed: () => Navigator.pop(sheet, _ListOption.link),
+              ),
             if (linked)
               TinoButton.text(
                 key: const ValueKey('list-unlink'),
@@ -122,6 +131,8 @@ Future<void> showListOptionsSheet(
       if (name != null) {
         await ref.read(listsActionsProvider).renameList(list.id, name);
       }
+    case _ListOption.link:
+      ref.read(shoppingProvider.notifier).setList(list.id);
     case _ListOption.unlink:
       ref.read(shoppingProvider.notifier).setList(null);
     case _ListOption.delete:
@@ -131,7 +142,7 @@ Future<void> showListOptionsSheet(
   }
 }
 
-enum _ListOption { rename, unlink, delete }
+enum _ListOption { rename, link, unlink, delete }
 
 Future<void> _deleteList(
   BuildContext context,
