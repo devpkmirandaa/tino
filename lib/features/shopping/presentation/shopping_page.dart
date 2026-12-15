@@ -218,7 +218,9 @@ class ShoppingPage extends ConsumerWidget {
           child: Stack(
             children: [
               Positioned.fill(child: scroll),
-              const _NotificationActions(),
+              // Posicionado: sem tamanho próprio, não pode encolher o Stack
+              // (fora dele, a área do carrinho ficava com largura zero).
+              const Positioned(left: 0, top: 0, child: _NotificationActions()),
               // Avisos (item tirado, compra guardada) logo acima do rodapé.
               const Positioned(
                 left: TinoSpace.s16,
