@@ -25,7 +25,8 @@ Ajustes abre pela engrenagem no topo do Comprar. O antigo Início virou o Compra
 3. Scanner → apontar a câmera para a etiqueta.
 4. Produto identificado → confirmar ou corrigir, se preciso.
 5. Carrinho → total atualizado em tempo real.
-6. Finalizar → salvar no histórico.
+6. Finalizar → salvar no histórico e voltar ao Comprar com o aviso
+   "Compra guardada no Histórico · Ver" (Ver abre a compra).
 
 ## Telas e estados complementares
 
