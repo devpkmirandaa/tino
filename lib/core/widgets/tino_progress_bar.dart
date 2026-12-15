@@ -114,7 +114,8 @@ class _TinoProgressBarState extends State<TinoProgressBar>
     final height = widget.compact ? 6.0 : TinoSize.barHeight;
     final label = widget.overLabel;
     final fill = widget.color ?? (widget.over ? c.textPrimary : c.action);
-    final track = ClipRRect(
+    // Montado a cada quadro: a largura lê o valor atual da mola.
+    Widget track() => ClipRRect(
       borderRadius: BorderRadius.circular(TinoRadius.pill),
       child: Container(
         height: height,
@@ -141,7 +142,7 @@ class _TinoProgressBarState extends State<TinoProgressBar>
       builder: (context, _) => Transform.translate(
         offset: Offset(_shake.value, 0),
         child: widget.marks.isEmpty
-            ? track
+            ? track()
             : SizedBox(
                 height: markHeight,
                 child: LayoutBuilder(
@@ -152,7 +153,7 @@ class _TinoProgressBarState extends State<TinoProgressBar>
                         left: 0,
                         right: 0,
                         top: (markHeight - height) / 2,
-                        child: track,
+                        child: track(),
                       ),
                       for (final (i, m) in widget.marks.indexed)
                         Positioned(
