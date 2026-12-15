@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Marca compartilhada, com proporção e cores do SVG original.
+import '../theme/tino_colors.dart';
+
+/// Logotipo "tino" da planta (design/telas: Abertura, Boas-vindas, Sobre;
+/// o mesmo do ícone do app), em `assets/branding/tino-logo.svg`.
 class TinoWordmark extends StatelessWidget {
-  const TinoWordmark({super.key, this.width = 88, this.color});
+  const TinoWordmark({super.key, required this.height, this.color});
 
-  /// Largura do desenho por unidade de altura (viewBox 36,03 × 13,92).
-  static const aspectRatio = 36.03 / 13.92;
+  /// Largura do desenho por unidade de altura (viewBox 338,02 × 94,27).
+  static const aspectRatio = 338.02 / 94.27;
 
-  final double width;
+  final double height;
 
-  /// Tinta do desenho; o `text-primary` do tema dá o positivo no claro e o
-  /// negativo no escuro. Nulo, fica a tinta do arquivo (positivo).
+  /// Tinta; nulo, o `text-primary` do tema (positivo no claro, negativo no
+  /// escuro).
   final Color? color;
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
-    'assets/branding/tino-wordmark.svg',
-    width: width,
-    height: width / aspectRatio,
+    'assets/branding/tino-logo.svg',
+    width: height * aspectRatio,
+    height: height,
     fit: BoxFit.contain,
-    colorFilter: color == null
-        ? null
-        : ColorFilter.mode(color!, BlendMode.srcIn),
+    colorFilter: ColorFilter.mode(
+      color ?? context.tino.textPrimary,
+      BlendMode.srcIn,
+    ),
     semanticsLabel: 'Tino',
   );
 }

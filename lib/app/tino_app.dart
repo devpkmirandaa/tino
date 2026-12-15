@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/motion/tino_haptics.dart';
 import '../core/theme/tino_theme.dart';
+import '../core/widgets/tino_wordmark.dart';
 import '../features/lists/application/list_shopping_link.dart';
 import '../features/lists/presentation/list_feedback_listener.dart';
 import '../features/onboarding/data/onboarding_preference.dart';
@@ -59,8 +60,13 @@ class TinoApp extends ConsumerWidget {
                           ),
                         ],
                       )
-                    : const CircularProgressIndicator(
-                        semanticsLabel: 'Abrindo o Tino',
+                    // Abertura (design/telas/Abertura.dc.html): só o
+                    // logotipo, 32 de altura, sem frase nem barra.
+                    : Semantics(
+                        label: 'Abrindo o Tino',
+                        child: const ExcludeSemantics(
+                          child: TinoWordmark(height: 32),
+                        ),
                       ),
               ),
             ),

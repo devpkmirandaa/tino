@@ -76,7 +76,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/branding/tino-wordmark.svg
+    - assets/branding/tino-logo.svg
     - assets/fonts/OFL.txt
     - assets/fonts/OFL-Inter.txt
 

@@ -34,6 +34,8 @@ class TinoColorScheme extends ThemeExtension<TinoColorScheme> {
     required this.actionPressed,
     required this.actionSoft,
     required this.actionSoftText,
+    required this.heroBg,
+    required this.heroInk,
     required this.info,
     required this.infoSoft,
     required this.infoSoftText,
@@ -71,6 +73,10 @@ class TinoColorScheme extends ThemeExtension<TinoColorScheme> {
   /// Fundo verde suave: pílula da aba ativa, confirmação, sucesso.
   final Color actionSoft;
   final Color actionSoftText;
+
+  /// Bloco verde da Boas-vindas e o que vai sobre ele.
+  final Color heroBg;
+  final Color heroInk;
 
   /// Informação (ícone, texto curto). Nunca botão.
   final Color info;
@@ -111,6 +117,8 @@ class TinoColorScheme extends ThemeExtension<TinoColorScheme> {
     actionPressed: Color(0xFF0B523B),
     actionSoft: Color(0xFFD3F0E2),
     actionSoftText: Color(0xFF0B4F38),
+    heroBg: TinoColors.verdeTino,
+    heroInk: TinoColors.neutroClaro,
     info: TinoColors.indigo,
     infoSoft: Color(0xFFE2EBFF),
     infoSoftText: Color(0xFF2C4188),
@@ -139,6 +147,8 @@ class TinoColorScheme extends ThemeExtension<TinoColorScheme> {
     actionPressed: Color(0xFF84C0A6),
     actionSoft: Color(0xFF133529),
     actionSoftText: Color(0xFFA6E0C6),
+    heroBg: Color(0xFF133529),
+    heroInk: Color(0xFFA6E0C6),
     info: TinoColors.indigoClaro,
     infoSoft: Color(0xFF222A44),
     infoSoftText: Color(0xFFBBCBFF),

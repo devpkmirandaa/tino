@@ -30,10 +30,7 @@ class AboutScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(0, 36, 0, TinoSpace.s32),
           child: Column(
             children: [
-              TinoWordmark(
-                width: _wordmarkHeight * TinoWordmark.aspectRatio,
-                color: c.textPrimary,
-              ),
+              const TinoWordmark(height: _wordmarkHeight),
               const SizedBox(height: TinoSpace.s20),
               Text(
                 'Compra com tino',
