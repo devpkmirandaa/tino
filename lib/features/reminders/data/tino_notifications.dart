@@ -47,7 +47,8 @@ class TinoNotifications implements ReminderScheduler {
     try {
       await _plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          // "T" do logotipo em silhueta branca (res/drawable/ic_stat_tino).
+          android: AndroidInitializationSettings('@drawable/ic_stat_tino'),
         ),
         onDidReceiveNotificationResponse: handle,
       );
