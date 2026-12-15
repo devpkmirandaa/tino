@@ -125,7 +125,10 @@ class TinoDatabase extends _$TinoDatabase {
       }
       if (from < 7) await m.addColumn(purchases, purchases.place);
       if (from < 8) await m.addColumn(purchases, purchases.listName);
-      if (from < 9) await m.addColumn(listItems, listItems.detail);
+      // Vindo da v1, a tabela de itens acabou de nascer já com `detail`.
+      if (from >= 2 && from < 9) {
+        await m.addColumn(listItems, listItems.detail);
+      }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
