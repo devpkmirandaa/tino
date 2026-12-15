@@ -5,11 +5,10 @@ import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
 import '../application/lists_providers.dart';
 import '../domain/shopping_list.dart';
-import 'lists_sheets.dart';
 
-/// Organizar lista (design/telas/Lista-organizar.dc.html): "Por categoria" ou "Ordem manual",
-/// ordem das categorias pela alça e "Pronto", que grava tudo. Fechar
-/// arrastando descarta. Renomear e apagar ficam no ⋮ da Lista.
+/// Organizar lista (design/telas/Lista-organizar.dc.html): "Por categoria"
+/// ou "Manual", ordem das categorias pela alça e "Pronto", que grava tudo.
+/// Fechar arrastando descarta. Renomear e apagar ficam no ⋯ da Lista.
 Future<void> showOrganizeSheet(
   BuildContext context, {
   required ShoppingListInfo list,
@@ -21,7 +20,7 @@ Future<void> showOrganizeSheet(
     barrierLabel: 'Fechar organizar lista',
     onDisposed: draft.dispose,
     blocks: [
-      const SheetHeader('Organizar lista'),
+      const TinoSheetTitle('Organizar'),
       _OrderBlock(draft),
       _CategoriesBlock(draft),
       _DoneButton(draft),
@@ -53,7 +52,7 @@ class _OrganizeDraft extends ChangeNotifier {
   }
 }
 
-/// Opções em cartões de 64: escolhida com borda 2 `action` e radio cheio.
+/// Por categoria · Manual, no segmentado da planta.
 class _OrderBlock extends StatelessWidget {
   const _OrderBlock(this.draft);
   final _OrganizeDraft draft;
@@ -63,116 +62,26 @@ class _OrderBlock extends StatelessWidget {
     listenable: draft,
     builder: (context, _) => Semantics(
       label: 'Ordem dos itens',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, o) in ListOrder.values.indexed) ...[
-            if (i > 0) const SizedBox(height: TinoSpace.s8),
-            _OrderOption(
-              order: o,
-              selected: draft.order == o,
-              onPressed: () => draft.setOrder(o),
-            ),
-          ],
+      child: TinoSegmented<ListOrder>(
+        key: const ValueKey('organize-order'),
+        segments: [
+          for (final o in ListOrder.values) (value: o, label: o.label),
         ],
+        selected: draft.order,
+        onChanged: draft.setOrder,
       ),
     ),
   );
 }
 
-class _OrderOption extends StatelessWidget {
-  const _OrderOption({
-    required this.order,
-    required this.selected,
-    required this.onPressed,
-  });
-  final ListOrder order;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  static const _radio = 22.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.tino;
-    final edge = selected ? 2.0 : TinoSize.borderWidth;
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: selected,
-      child: TinoPressable(
-        key: ValueKey('organize-${order.name}'),
-        onPressed: onPressed,
-        scale: TinoPressScale.surface,
-        semanticLabel: '${order.label}. ${order.detail}',
-        excludeSemantics: true,
-        builder: (context, _) => Container(
-          constraints: const BoxConstraints(minHeight: 64),
-          // A borda de 2 tira 1 px do respiro: o cartão não muda de tamanho.
-          padding: EdgeInsets.symmetric(
-            horizontal: TinoSpace.s16 - edge + 1,
-            vertical: TinoSpace.s12 - edge + 1,
-          ),
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: BorderRadius.circular(TinoRadius.cardCompact),
-            border: Border.all(
-              color: selected ? c.action : c.border,
-              width: edge,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: _radio,
-                height: _radio,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: selected ? c.action : c.borderStrong,
-                    width: 2,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: selected
-                    ? Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: c.action,
-                        ),
-                      )
-                    : null,
-              ),
-              const SizedBox(width: TinoSpace.s12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      order.label,
-                      style: TinoType.corpoForte.withColor(c.textPrimary),
-                    ),
-                    Text(
-                      order.detail,
-                      style: TinoType.caption.withColor(c.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// "Ordem das categorias": só em "Por categoria" e com itens na lista.
+/// "Ordem das categorias" num bloco `surface-soft` de raio 24, linhas de
+/// 56 com a alça (toque 48). Só em "Por categoria" e com itens na lista.
 /// Arrasta só pela alça, pra não brigar com o arrastar da folha.
 class _CategoriesBlock extends StatelessWidget {
   const _CategoriesBlock(this.draft);
   final _OrganizeDraft draft;
+
+  static const _rowHeight = 56.0;
 
   @override
   Widget build(BuildContext context) {
@@ -184,84 +93,86 @@ class _CategoriesBlock extends StatelessWidget {
           return const SizedBox.shrink();
         }
         final cats = draft.categories;
-        const r = Radius.circular(TinoRadius.cardCompact);
-        final side = BorderSide(color: c.border, width: TinoSize.borderWidth);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Ordem das categorias',
-              style: TinoType.caption
-                  .withColor(c.textSecondary)
-                  .weight(FontWeight.w600),
+            Padding(
+              padding: const EdgeInsets.only(left: TinoSpace.s4),
+              child: Text(
+                'Ordem das categorias',
+                style: TinoType.rotulo.withColor(c.textSecondary),
+              ),
             ),
             const SizedBox(height: TinoSpace.s8),
-            ReorderableListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              buildDefaultDragHandles: false,
-              itemCount: cats.length,
-              onReorderItem: draft.move,
-              itemBuilder: (context, i) {
-                final cat = cats[i];
-                return DecoratedBox(
-                  key: ValueKey('organize-category-${cat.name}'),
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    borderRadius: BorderRadius.vertical(
-                      top: i == 0 ? r : Radius.zero,
-                      bottom: i == cats.length - 1 ? r : Radius.zero,
-                    ),
-                    border: Border(
-                      left: side,
-                      right: side,
-                      top: i == 0 ? side : BorderSide.none,
-                      bottom: side,
-                    ),
-                  ),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 52),
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        left: TinoSpace.s16,
-                        right: TinoSpace.s4,
-                      ),
-                      child: Row(
+            ClipRRect(
+              borderRadius: BorderRadius.circular(TinoRadius.card),
+              child: ColoredBox(
+                color: c.surfaceSoft,
+                child: ReorderableListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
+                  itemCount: cats.length,
+                  onReorderItem: draft.move,
+                  // Sem sombra no item arrastado: o app é plano.
+                  proxyDecorator: (child, _, _) =>
+                      ColoredBox(color: c.border, child: child),
+                  itemBuilder: (context, i) {
+                    final cat = cats[i];
+                    return ColoredBox(
+                      key: ValueKey('organize-category-${cat.name}'),
+                      color: c.surfaceSoft,
+                      child: Column(
                         children: [
-                          Expanded(
-                            child: Text(
-                              cat.label,
-                              style: TinoType.corpo
-                                  .withColor(c.textPrimary)
-                                  .weight(FontWeight.w500),
+                          if (i > 0)
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              indent: TinoSpace.s16,
+                              color: c.border,
                             ),
-                          ),
-                          ReorderableDragStartListener(
-                            index: i,
-                            child: Semantics(
-                              label: 'Mover ${cat.label}',
-                              button: true,
-                              child: SizedBox.square(
-                                dimension: TinoSize.touchTarget,
-                                child: Icon(
-                                  TinoIcons.gripVertical,
-                                  size: TinoSize.iconCompact,
-                                  color: c.textSecondary,
+                          Container(
+                            constraints: const BoxConstraints(
+                              minHeight: _rowHeight,
+                            ),
+                            padding: const EdgeInsets.only(
+                              left: TinoSpace.s16,
+                              right: TinoSpace.s4,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    cat.label,
+                                    style: TinoType.corpo.withColor(
+                                      c.textPrimary,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                ReorderableDragStartListener(
+                                  index: i,
+                                  child: Semantics(
+                                    label: 'Mover ${cat.label}',
+                                    button: true,
+                                    child: SizedBox.square(
+                                      dimension: TinoSize.touchTarget,
+                                      child: Icon(
+                                        TinoIcons.gripVertical,
+                                        size: TinoSize.icon,
+                                        color: c.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: TinoSpace.s8),
-            Text(
-              'Arraste pela alça pra seguir o caminho que você faz no mercado.',
-              style: TinoType.caption.withColor(c.textSecondary),
+                    );
+                  },
+                ),
+              ),
             ),
           ],
         );

@@ -100,6 +100,7 @@ class ListsActions {
     required String name,
     required ItemCategory category,
     required int quantity,
+    String? detail,
   }) => _then(
     _repo.updateItem(
       listId,
@@ -107,9 +108,13 @@ class ListsActions {
       name: name,
       category: category,
       quantity: quantity,
+      detail: detail,
     ),
     listId,
   );
+
+  Future<int> restoreItem(int listId, ListItem item) =>
+      _then(_repo.restoreItem(listId, item), listId);
 
   Future<void> learnCategory(String name, ItemCategory category) async {
     await _repo.learnCategory(name, category);

@@ -9,8 +9,9 @@ import '../application/lists_providers.dart';
 import 'list_card.dart';
 import 'lists_sheets.dart';
 
-/// Listas (design/telas/Listas.dc.html): um cartão por lista; a em uso mostra o
-/// progresso. "Nova lista" no topo.
+/// Listas (design/telas/Listas.dc.html e Listas-vazia): a lista em uso no
+/// topo, em `info-soft` com o progresso; as outras num bloco só; "Nova
+/// lista" no rodapé, no alcance do polegar.
 class ListsPage extends ConsumerWidget {
   const ListsPage({super.key});
 
@@ -31,143 +32,122 @@ class ListsPage extends ConsumerWidget {
     final lists = ref.watch(listsProvider);
     final active = ref.watch(shoppingProvider).value?.listId;
     final now = DateTime.now();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        TinoSpace.s16,
-        TinoSpace.s16,
-        TinoSpace.s16,
-        TinoSpace.s24,
-      ),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  'Listas',
-                  style: TinoType.tela.withColor(c.textPrimary),
-                ),
-              ),
-            ),
-            _NewListButton(onPressed: () => _create(context, ref)),
-          ],
+    void open(int id) => context.go('/listas/$id');
+
+    final header = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: TinoSize.touchTarget),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Semantics(
+          header: true,
+          child: Text(
+            'Listas',
+            style: TinoType.tituloTela.withColor(c.textPrimary),
+          ),
         ),
-        const SizedBox(height: TinoSpace.s16),
-        switch (lists) {
-          AsyncData(:final value) when value.isEmpty => const _Empty(),
-          AsyncData(:final value) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, list) in value.indexed) ...[
-                if (i > 0) const SizedBox(height: TinoSpace.s12),
-                ListCard(
-                  key: ValueKey('list-card-${list.id}'),
-                  list: list,
-                  inUse: list.id == active,
-                  now: now,
-                  onPressed: () => context.go('/listas/${list.id}'),
-                ),
-              ],
-              const SizedBox(height: TinoSpace.s16),
-              Text(
-                'Com uma lista ativa, cada item escaneado sai dela sozinho.',
-                textAlign: TextAlign.center,
-                style: TinoType.secundario.withColor(c.textSecondary),
+      ),
+    );
+
+    final Widget body = switch (lists) {
+      AsyncData(:final value) when value.isEmpty => const _Empty(),
+      AsyncData(:final value) => ListView(
+        padding: const EdgeInsets.fromLTRB(
+          TinoSpace.s16,
+          TinoSpace.s24,
+          TinoSpace.s16,
+          TinoSpace.s12,
+        ),
+        children: [
+          for (final list in value)
+            if (list.id == active) ...[
+              ActiveListCard(
+                key: ValueKey('list-card-${list.id}'),
+                list: list,
+                onPressed: () => open(list.id),
               ),
+              const SizedBox(height: TinoSpace.s24),
             ],
+          if (value.any((l) => l.id != active))
+            ListsBlock(
+              lists: [
+                for (final l in value)
+                  if (l.id != active) l,
+              ],
+              now: now,
+              onOpen: open,
+            ),
+        ],
+      ),
+      AsyncError() => Padding(
+        padding: const EdgeInsets.all(TinoSpace.s16),
+        child: Text(
+          'Não deu pra abrir as listas.',
+          style: TinoType.corpo.withColor(c.textPrimary),
+        ),
+      ),
+      _ => const SizedBox.shrink(),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            TinoSpace.s16,
+            TinoSpace.s8,
+            TinoSpace.s16,
+            0,
           ),
-          AsyncError() => Text(
-            'Não deu pra abrir as listas.',
-            style: TinoType.corpo.withColor(c.textPrimary),
+          child: header,
+        ),
+        Expanded(child: body),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: TinoSpace.s16,
+            vertical: TinoSpace.s12,
           ),
-          _ => const SizedBox.shrink(),
-        },
+          child: TinoButton.primary(
+            key: const ValueKey('new-list'),
+            label: 'Nova lista',
+            icon: TinoIcons.plus,
+            size: TinoButtonSize.scan,
+            expand: true,
+            onPressed: () => _create(context, ref),
+          ),
+        ),
       ],
     );
   }
 }
 
-/// "Nova lista": pílula `action` de 40 com +, área de toque 48.
-class _NewListButton extends StatelessWidget {
-  const _NewListButton({required this.onPressed});
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.tino;
-    return TinoPressable(
-      key: const ValueKey('new-list'),
-      onPressed: onPressed,
-      semanticLabel: 'Nova lista',
-      excludeSemantics: true,
-      builder: (context, pressed) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: TinoSpace.s4),
-        child: Container(
-          height: 40,
-          padding: const EdgeInsets.only(
-            left: TinoSpace.s8,
-            right: TinoSpace.s12,
-          ),
-          decoration: BoxDecoration(
-            color: pressed ? c.actionPressed : c.action,
-            borderRadius: BorderRadius.circular(TinoRadius.pill),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                TinoIcons.plus,
-                size: TinoSize.iconCompact,
-                color: c.onAction,
-              ),
-              const SizedBox(width: TinoSpace.s4),
-              Text('Nova lista', style: TinoType.label.withColor(c.onAction)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
+/// Estado vazio (Listas-vazia): ensina uma coisa; o botão é o do rodapé.
 class _Empty extends StatelessWidget {
   const _Empty();
 
-  static const _iconBox = 64.0;
-
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: TinoSpace.s32),
-      child: Column(
-        children: [
-          Container(
-            width: _iconBox,
-            height: _iconBox,
-            decoration: BoxDecoration(
-              color: c.surfaceSoft,
-              borderRadius: BorderRadius.circular(TinoRadius.card),
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: TinoSpace.s40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(TinoIcons.listChecks, size: 40, color: c.textSecondary),
+            const SizedBox(height: TinoSpace.s8),
+            Text(
+              'Nenhuma lista ainda',
+              textAlign: TextAlign.center,
+              style: TinoType.tituloSecao.withColor(c.textPrimary),
             ),
-            child: Icon(
-              TinoIcons.listChecks,
-              size: TinoSize.icon,
-              color: c.action,
+            const SizedBox(height: TinoSpace.s8),
+            Text(
+              'Cada item escaneado sai da lista.',
+              textAlign: TextAlign.center,
+              style: TinoType.corpo.withColor(c.textSecondary),
             ),
-          ),
-          const SizedBox(height: TinoSpace.s16),
-          Text(
-            'Nenhuma lista ainda',
-            style: TinoType.subtitulo.withColor(c.textPrimary),
-          ),
-          const SizedBox(height: TinoSpace.s8),
-          Text(
-            'Crie uma lista para a compra do mês, do churrasco…',
-            textAlign: TextAlign.center,
-            style: TinoType.secundario.withColor(c.textSecondary),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

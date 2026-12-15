@@ -8,34 +8,16 @@ import '../../shopping/application/shopping_controller.dart';
 import '../application/lists_providers.dart';
 import '../domain/category_suggester.dart';
 import '../domain/shopping_list.dart';
+import 'list_removal.dart';
 
-/// Título 20/700 da folha + fechar, como Digitar preço e Orçamento.
+/// Título das folhas da Lista (nome, opções): o mesmo das folhas da planta,
+/// 17/700 e sem X (fecha arrastando ou tocando fora).
 class SheetHeader extends StatelessWidget {
   const SheetHeader(this.title, {super.key});
   final String title;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: TinoType.secao.withColor(context.tino.textPrimary),
-          ),
-        ),
-      ),
-      Transform.translate(
-        offset: const Offset(TinoSpace.s12, 0),
-        child: TinoIconButton(
-          icon: TinoIcons.x,
-          semanticLabel: 'Fechar',
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) => TinoSheetTitle(title);
 }
 
 /// Nome de uma lista (nova ou renomear); devolve nulo se cancelado.
@@ -196,8 +178,8 @@ Future<void> _deleteList(
   await ref.read(listsActionsProvider).deleteList(list.id);
 }
 
-/// Edita um item da lista (toque na linha da Lista): nome, quantidade e
-/// categoria; "Tirar da lista" apaga.
+/// Editar item (design/telas/Lista-editar-item.dc.html): nome, detalhe
+/// (peso, marca), quantidade e categoria. A lixeira exclui com Desfazer.
 Future<void> showListItemSheet(
   BuildContext context, {
   required int listId,
@@ -209,16 +191,16 @@ Future<void> showListItemSheet(
     barrierLabel: 'Fechar editar item',
     onDisposed: draft.dispose,
     blocks: [
-      const SheetHeader('Editar item'),
+      const TinoSheetTitle('Editar item'),
       TinoInput(
         key: const ValueKey('list-item-name'),
-        label: 'Produto',
+        label: 'Nome',
         controller: draft.name,
         textCapitalization: TextCapitalization.sentences,
-        textInputAction: TextInputAction.done,
+        textInputAction: TextInputAction.next,
       ),
-      _QuantityBlock(draft),
-      _CategoryBlock(draft),
+      _DetailBlock(draft),
+      _CategoryRow(draft),
       _ItemActions(listId: listId, draft: draft),
     ],
   );
@@ -231,6 +213,7 @@ class _ItemDraft extends ChangeNotifier {
 
   final ListItem item;
   late final name = TextEditingController(text: item.name);
+  late final detail = TextEditingController(text: item.detail ?? '');
   int quantity;
   ItemCategory category;
 
@@ -247,66 +230,197 @@ class _ItemDraft extends ChangeNotifier {
   @override
   void dispose() {
     name.dispose();
+    detail.dispose();
     super.dispose();
   }
 }
 
-class _QuantityBlock extends StatelessWidget {
-  const _QuantityBlock(this.draft);
+/// Detalhe à esquerda e quantidade à direita, como Digitar.
+class _DetailBlock extends StatelessWidget {
+  const _DetailBlock(this.draft);
   final _ItemDraft draft;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: draft,
     builder: (context, _) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(
-          child: Text(
-            'Quantidade',
-            style: TinoType.label.withColor(context.tino.textPrimary),
+          child: TinoInput(
+            key: const ValueKey('list-item-detail'),
+            label: 'Detalhe',
+            hint: 'Opcional',
+            controller: draft.detail,
+            textInputAction: TextInputAction.done,
           ),
         ),
-        TinoQuantityStepper(
-          key: const ValueKey('list-item-quantity'),
-          value: draft.quantity,
-          onChanged: draft.setQuantity,
+        const SizedBox(width: TinoSpace.s12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Quantidade',
+              style: TinoType.rotulo.withColor(context.tino.textSecondary),
+            ),
+            const SizedBox(height: TinoSpace.s8),
+            TinoQuantityStepper(
+              key: const ValueKey('list-item-quantity'),
+              value: draft.quantity,
+              compact: true,
+              onChanged: draft.setQuantity,
+            ),
+          ],
         ),
       ],
     ),
   );
 }
 
-/// Categoria em chips; a escolhida com borda 2 `action`.
-class _CategoryBlock extends StatelessWidget {
-  const _CategoryBlock(this.draft);
+/// Linha "Categoria · Mercearia" (min. 56, raio 16) que abre a escolha.
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow(this.draft);
   final _ItemDraft draft;
 
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: draft,
-    builder: (context, _) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Categoria',
-          style: TinoType.label.withColor(context.tino.textPrimary),
-        ),
-        const SizedBox(height: TinoSpace.s4),
-        Wrap(
-          spacing: TinoSpace.s8,
-          children: [
-            for (final c in ItemCategory.values)
-              TinoChip(
-                key: ValueKey('list-item-category-${c.name}'),
-                label: c.label,
-                selected: draft.category == c,
-                onPressed: () => draft.setCategory(c),
-              ),
-          ],
+  Future<void> _pick(BuildContext context) async {
+    final chosen = await showTinoSheet<ItemCategory>(
+      context,
+      barrierLabel: 'Fechar categoria',
+      blocks: [
+        const TinoSheetTitle('Categoria'),
+        Builder(
+          builder: (sheet) => _CategoryChoices(
+            selected: draft.category,
+            onPick: (c) => Navigator.pop(sheet, c),
+          ),
         ),
       ],
-    ),
-  );
+    );
+    if (chosen != null) draft.setCategory(chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return ListenableBuilder(
+      listenable: draft,
+      builder: (context, _) => TinoPressable(
+        key: const ValueKey('list-item-category'),
+        scale: TinoPressScale.surface,
+        onPressed: () => _pick(context),
+        semanticLabel: 'Categoria: ${draft.category.label}. Mudar',
+        excludeSemantics: true,
+        builder: (context, pressed) => Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.only(
+            left: TinoSpace.s16,
+            right: TinoSpace.s12,
+            top: TinoSpace.s8,
+            bottom: TinoSpace.s8,
+          ),
+          decoration: BoxDecoration(
+            color: pressed ? c.border : c.surfaceSoft,
+            borderRadius: BorderRadius.circular(TinoRadius.control),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Categoria',
+                      style: TinoType.rotulo.withColor(c.textSecondary),
+                    ),
+                    Text(
+                      draft.category.label,
+                      style: TinoType.corpo
+                          .withColor(c.textPrimary)
+                          .weight(FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: TinoSpace.s12),
+              Icon(
+                TinoIcons.chevronRight,
+                size: TinoSize.iconCompact,
+                color: c.textSecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Categorias em botões de rádio num bloco `surface-soft` (raio 24).
+class _CategoryChoices extends StatelessWidget {
+  const _CategoryChoices({required this.selected, required this.onPick});
+  final ItemCategory selected;
+  final ValueChanged<ItemCategory> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(TinoRadius.card),
+      child: ColoredBox(
+        color: c.surfaceSoft,
+        child: Column(
+          children: [
+            for (final (i, category) in ItemCategory.values.indexed) ...[
+              if (i > 0)
+                Divider(height: 1, thickness: 1, indent: 52, color: c.border),
+              Semantics(
+                inMutuallyExclusiveGroup: true,
+                checked: category == selected,
+                child: TinoPressable(
+                  key: ValueKey('list-item-category-${category.name}'),
+                  onPressed: () => onPick(category),
+                  semanticLabel: category.label,
+                  excludeSemantics: true,
+                  builder: (context, pressed) => Container(
+                    constraints: const BoxConstraints(
+                      minHeight: TinoSize.buttonHeight,
+                    ),
+                    color: pressed ? c.border : null,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: TinoSpace.s16,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          category == selected
+                              ? TinoIcons.radioOn
+                              : TinoIcons.radioOff,
+                          fill: category == selected ? 1 : 0,
+                          size: TinoSize.icon,
+                          color: category == selected
+                              ? c.action
+                              : c.textSecondary,
+                        ),
+                        const SizedBox(width: TinoSpace.s12),
+                        Expanded(
+                          child: Text(
+                            category.label,
+                            style: TinoType.corpo
+                                .withColor(c.textPrimary)
+                                .weight(FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ItemActions extends ConsumerWidget {
@@ -332,6 +446,7 @@ class _ItemActions extends ConsumerWidget {
       name: name,
       category: draft.category,
       quantity: draft.quantity,
+      detail: draft.detail.text,
     );
     if (context.mounted) Navigator.pop(context);
   }
@@ -342,29 +457,30 @@ class _ItemActions extends ConsumerWidget {
     ref.watch(learnedCategoriesProvider);
     return ListenableBuilder(
       listenable: draft,
-      builder: (context, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      builder: (context, _) => Row(
         children: [
-          TinoButton.primary(
-            key: const ValueKey('list-item-save'),
-            label: 'Salvar',
-            expand: true,
-            onPressed: draft.name.text.trim().isEmpty
-                ? null
-                : () => _save(context, ref),
-          ),
-          const SizedBox(height: TinoSpace.s4),
-          TinoButton.text(
+          TinoRoundButton(
             key: const ValueKey('list-item-remove'),
-            label: 'Tirar da lista',
             icon: TinoIcons.trash2,
-            muted: true,
-            onPressed: () async {
-              await ref
-                  .read(listsActionsProvider)
-                  .deleteItem(listId, draft.item.id);
-              if (context.mounted) Navigator.pop(context);
+            semanticLabel: 'Excluir da lista',
+            danger: true,
+            onPressed: () {
+              // Lido antes de fechar: a folha sai e o ref deixa de valer.
+              final removal = ref.read(listRemovalProvider.notifier);
+              Navigator.pop(context);
+              removal.remove(listId, draft.item);
             },
+          ),
+          const SizedBox(width: TinoSpace.s12),
+          Expanded(
+            child: TinoButton.primary(
+              key: const ValueKey('list-item-save'),
+              label: 'Pronto',
+              expand: true,
+              onPressed: draft.name.text.trim().isEmpty
+                  ? null
+                  : () => _save(context, ref),
+            ),
           ),
         ],
       ),

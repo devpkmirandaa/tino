@@ -4,32 +4,34 @@ import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
 import '../domain/shopping_list.dart';
 
-/// Cartão de lista (design/telas/Listas.dc.html): nome 18/600, "N itens · contexto" e,
-/// na lista em uso, barra de 6 + "2 de 6 no carrinho" (M9). Usado em Listas.
-class ListCard extends StatelessWidget {
-  const ListCard({
+/// Lista em uso no topo de Listas (design/telas/Listas.dc.html): cartão
+/// `info-soft` de raio 24 com "Em uso", o nome 17/700, a barra de 12 e
+/// "2 de 6 no carrinho" (M9).
+class ActiveListCard extends StatelessWidget {
+  const ActiveListCard({
     super.key,
     required this.list,
-    required this.inUse,
-    required this.now,
     required this.onPressed,
   });
 
   final ShoppingListInfo list;
-  final bool inUse;
-  final DateTime now;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    final summary = listSummary(list, inUse: inUse, now: now);
-    final progress = inUse && list.itemCount > 0;
+    final ink = c.infoSoftText;
     final count = '${list.doneCount} de ${list.itemCount} no carrinho';
-    return TinoCard(
+    return TinoPressable(
       onPressed: onPressed,
-      semanticLabel: '${list.name}. $summary${progress ? '. $count' : ''}',
-      child: ExcludeSemantics(
+      semanticLabel: 'Em uso: ${list.name}. $count',
+      excludeSemantics: true,
+      builder: (context, pressed) => Container(
+        padding: const EdgeInsets.all(TinoSpace.s16),
+        decoration: BoxDecoration(
+          color: c.infoSoft,
+          borderRadius: BorderRadius.circular(TinoRadius.card),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -39,13 +41,11 @@ class ListCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text('Em uso', style: TinoType.rotulo.withColor(ink)),
+                      const SizedBox(height: TinoSpace.s2),
                       Text(
                         list.name,
-                        style: TinoType.subtitulo.withColor(c.textPrimary),
-                      ),
-                      Text(
-                        summary,
-                        style: TinoType.secundario.withColor(c.textSecondary),
+                        style: TinoType.tituloSecao.withColor(ink),
                       ),
                     ],
                   ),
@@ -54,20 +54,127 @@ class ListCard extends StatelessWidget {
                 Icon(
                   TinoIcons.chevronRight,
                   size: TinoSize.iconCompact,
-                  color: c.textSecondary,
+                  color: ink,
                 ),
               ],
             ),
-            if (progress) ...[
+            if (list.itemCount > 0) ...[
               const SizedBox(height: TinoSpace.s12),
               TinoProgressBar(
                 value: list.doneCount / list.itemCount,
-                compact: true,
                 haptics: false,
+                color: c.info,
+                trackColor: c.surface,
               ),
-              const SizedBox(height: TinoSpace.s4),
-              Text(count, style: TinoType.caption.withColor(c.textSecondary)),
+              const SizedBox(height: TinoSpace.s8),
+              Text(count, style: TinoType.secundario.withColor(ink)),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// As outras listas num bloco `surface` só (raio 24): linhas de 64 com nome
+/// 15/600, "24 itens · usada há 12 dias" e seta; divisória a 16.
+class ListsBlock extends StatelessWidget {
+  const ListsBlock({
+    super.key,
+    required this.lists,
+    required this.now,
+    required this.onOpen,
+  });
+
+  final List<ShoppingListInfo> lists;
+  final DateTime now;
+  final ValueChanged<int> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(TinoRadius.card),
+      child: ColoredBox(
+        color: c.surface,
+        child: Column(
+          children: [
+            for (final (i, list) in lists.indexed) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: TinoSpace.s16,
+                  color: c.border,
+                ),
+              _ListRow(
+                key: ValueKey('list-card-${list.id}'),
+                list: list,
+                now: now,
+                onPressed: () => onOpen(list.id),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ListRow extends StatelessWidget {
+  const _ListRow({
+    super.key,
+    required this.list,
+    required this.now,
+    required this.onPressed,
+  });
+
+  final ShoppingListInfo list;
+  final DateTime now;
+  final VoidCallback onPressed;
+
+  static const _minHeight = 64.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    final summary = listSummary(list, inUse: false, now: now);
+    return TinoPressable(
+      onPressed: onPressed,
+      semanticLabel: '${list.name}. $summary',
+      excludeSemantics: true,
+      builder: (context, pressed) => Container(
+        constraints: const BoxConstraints(minHeight: _minHeight),
+        color: pressed ? c.surfaceSoft : null,
+        padding: const EdgeInsets.symmetric(
+          horizontal: TinoSpace.s16,
+          vertical: TinoSpace.s12,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    list.name,
+                    style: TinoType.corpo
+                        .withColor(c.textPrimary)
+                        .weight(FontWeight.w600),
+                  ),
+                  Text(
+                    summary,
+                    style: TinoType.secundario.withColor(c.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: TinoSpace.s12),
+            Icon(
+              TinoIcons.chevronRight,
+              size: TinoSize.iconCompact,
+              color: c.textSecondary,
+            ),
           ],
         ),
       ),

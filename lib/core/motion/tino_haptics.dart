@@ -24,6 +24,9 @@ abstract final class TinoHaptics {
   /// Sucesso: um pulso só, mais longo e forte.
   static const successPattern = (timings: [0, 40], amplitudes: [0, 200]);
 
+  /// Médio: entre o leve e o sucesso.
+  static const mediumPattern = (timings: [0, 35], amplitudes: [0, 170]);
+
   /// Aviso: dois pulsos médios separados por [warningGap].
   static const warningPattern = (
     timings: [0, 30, 120, 30],
@@ -33,6 +36,10 @@ abstract final class TinoHaptics {
   /// Leve: desfazer no scanner.
   static Future<void> light() =>
       _vibrate(lightPattern, HapticFeedback.lightImpact);
+
+  /// Médio: item excluído da lista (Lista-momento-excluido).
+  static Future<void> medium() =>
+      _vibrate(mediumPattern, HapticFeedback.mediumImpact);
 
   /// Sucesso: item no carrinho, concluir compra. Um pulso só, pra não se
   /// confundir com os dois do aviso.

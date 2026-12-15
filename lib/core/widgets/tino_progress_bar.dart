@@ -23,6 +23,7 @@ class TinoProgressBar extends StatefulWidget {
     this.semanticLabel,
     this.semanticValue,
     this.color,
+    this.trackColor,
     this.marks = const [],
   });
 
@@ -37,6 +38,9 @@ class TinoProgressBar extends StatefulWidget {
   /// Valor lido pelo leitor de tela; sem ele, o percentual de [value].
   final String? semanticValue;
   final Color? color;
+
+  /// Trilho; padrão `track` (no cartão da lista em uso, `surface`).
+  final Color? trackColor;
   final List<double> marks;
 
   /// Deslocamentos do tremor, em px.
@@ -114,7 +118,7 @@ class _TinoProgressBarState extends State<TinoProgressBar>
       borderRadius: BorderRadius.circular(TinoRadius.pill),
       child: Container(
         height: height,
-        color: c.track,
+        color: widget.trackColor ?? c.track,
         alignment: Alignment.centerLeft,
         child: FractionallySizedBox(
           key: const ValueKey('tino-progress-fill'),

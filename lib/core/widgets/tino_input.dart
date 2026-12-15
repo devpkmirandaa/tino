@@ -28,7 +28,11 @@ class TinoInput extends StatelessWidget {
     this.valueStyle,
     this.height = TinoSize.inputHeight,
     this.focusNode,
+    this.leading,
   });
+
+  /// Ícone 24 `text-secondary` à esquerda (o + de "Adicionar item").
+  final IconData? leading;
 
   /// Altura do campo: 52 no padrão, 56 no preço da folha Digitar preço.
   final double height;
@@ -117,6 +121,20 @@ class TinoInput extends StatelessWidget {
             prefixStyle: TinoType.tituloSecao.withColor(c.textSecondary).money,
             suffixText: suffix,
             suffixStyle: TinoType.corpo.withColor(c.textSecondary),
+            prefixIcon: leading == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(
+                      left: TinoSpace.s16,
+                      right: TinoSpace.s8,
+                    ),
+                    child: Icon(
+                      leading,
+                      size: TinoSize.icon,
+                      color: c.textSecondary,
+                    ),
+                  ),
+            prefixIconConstraints: const BoxConstraints(),
             suffixIcon: trailing,
             // Largura livre: o botão some sem deixar espaço reservado.
             suffixIconConstraints: const BoxConstraints(
@@ -125,9 +143,11 @@ class TinoInput extends StatelessWidget {
             constraints: BoxConstraints(minHeight: height),
             // Centraliza a linha do texto na altura. A planta recua 14 dos
             // lados, fora da escala: 16.
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: TinoSpace.s16,
-              vertical: (height - type.lineHeight) / 2,
+            contentPadding: EdgeInsets.fromLTRB(
+              leading == null ? TinoSpace.s16 : 0,
+              (height - type.lineHeight) / 2,
+              TinoSpace.s16,
+              (height - type.lineHeight) / 2,
             ),
             border: none,
             enabledBorder: highlight == true ? border(c.action, 2) : none,

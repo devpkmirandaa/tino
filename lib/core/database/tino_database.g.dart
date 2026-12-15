@@ -1454,6 +1454,15 @@ class $ListItemsTable extends ListItems
     requiredDuringInsert: false,
     defaultValue: const Constant('un'),
   );
+  static const VerificationMeta _detailMeta = const VerificationMeta('detail');
+  @override
+  late final GeneratedColumn<String> detail = GeneratedColumn<String>(
+    'detail',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _categoryMeta = const VerificationMeta(
     'category',
   );
@@ -1507,6 +1516,7 @@ class $ListItemsTable extends ListItems
     name,
     quantity,
     unit,
+    detail,
     category,
     position,
     done,
@@ -1553,6 +1563,12 @@ class $ListItemsTable extends ListItems
       context.handle(
         _unitMeta,
         unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    }
+    if (data.containsKey('detail')) {
+      context.handle(
+        _detailMeta,
+        detail.isAcceptableOrUnknown(data['detail']!, _detailMeta),
       );
     }
     if (data.containsKey('category')) {
@@ -1614,6 +1630,10 @@ class $ListItemsTable extends ListItems
         DriftSqlType.string,
         data['${effectivePrefix}unit'],
       )!,
+      detail: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}detail'],
+      ),
       category: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category'],
@@ -1645,6 +1665,9 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
   final String name;
   final int quantity;
   final String unit;
+
+  /// Detalhe livre do item ("5 kg", "integral", marca), opcional.
+  final String? detail;
   final String category;
   final int position;
   final bool done;
@@ -1655,6 +1678,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
     required this.name,
     required this.quantity,
     required this.unit,
+    this.detail,
     required this.category,
     required this.position,
     required this.done,
@@ -1668,6 +1692,9 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
     map['name'] = Variable<String>(name);
     map['quantity'] = Variable<int>(quantity);
     map['unit'] = Variable<String>(unit);
+    if (!nullToAbsent || detail != null) {
+      map['detail'] = Variable<String>(detail);
+    }
     map['category'] = Variable<String>(category);
     map['position'] = Variable<int>(position);
     map['done'] = Variable<bool>(done);
@@ -1682,6 +1709,9 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
       name: Value(name),
       quantity: Value(quantity),
       unit: Value(unit),
+      detail: detail == null && nullToAbsent
+          ? const Value.absent()
+          : Value(detail),
       category: Value(category),
       position: Value(position),
       done: Value(done),
@@ -1700,6 +1730,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
       name: serializer.fromJson<String>(json['name']),
       quantity: serializer.fromJson<int>(json['quantity']),
       unit: serializer.fromJson<String>(json['unit']),
+      detail: serializer.fromJson<String?>(json['detail']),
       category: serializer.fromJson<String>(json['category']),
       position: serializer.fromJson<int>(json['position']),
       done: serializer.fromJson<bool>(json['done']),
@@ -1715,6 +1746,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
       'name': serializer.toJson<String>(name),
       'quantity': serializer.toJson<int>(quantity),
       'unit': serializer.toJson<String>(unit),
+      'detail': serializer.toJson<String?>(detail),
       'category': serializer.toJson<String>(category),
       'position': serializer.toJson<int>(position),
       'done': serializer.toJson<bool>(done),
@@ -1728,6 +1760,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
     String? name,
     int? quantity,
     String? unit,
+    Value<String?> detail = const Value.absent(),
     String? category,
     int? position,
     bool? done,
@@ -1738,6 +1771,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
     name: name ?? this.name,
     quantity: quantity ?? this.quantity,
     unit: unit ?? this.unit,
+    detail: detail.present ? detail.value : this.detail,
     category: category ?? this.category,
     position: position ?? this.position,
     done: done ?? this.done,
@@ -1750,6 +1784,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
       name: data.name.present ? data.name.value : this.name,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       unit: data.unit.present ? data.unit.value : this.unit,
+      detail: data.detail.present ? data.detail.value : this.detail,
       category: data.category.present ? data.category.value : this.category,
       position: data.position.present ? data.position.value : this.position,
       done: data.done.present ? data.done.value : this.done,
@@ -1765,6 +1800,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
           ..write('name: $name, ')
           ..write('quantity: $quantity, ')
           ..write('unit: $unit, ')
+          ..write('detail: $detail, ')
           ..write('category: $category, ')
           ..write('position: $position, ')
           ..write('done: $done, ')
@@ -1780,6 +1816,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
     name,
     quantity,
     unit,
+    detail,
     category,
     position,
     done,
@@ -1794,6 +1831,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
           other.name == this.name &&
           other.quantity == this.quantity &&
           other.unit == this.unit &&
+          other.detail == this.detail &&
           other.category == this.category &&
           other.position == this.position &&
           other.done == this.done &&
@@ -1806,6 +1844,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
   final Value<String> name;
   final Value<int> quantity;
   final Value<String> unit;
+  final Value<String?> detail;
   final Value<String> category;
   final Value<int> position;
   final Value<bool> done;
@@ -1816,6 +1855,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
     this.name = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unit = const Value.absent(),
+    this.detail = const Value.absent(),
     this.category = const Value.absent(),
     this.position = const Value.absent(),
     this.done = const Value.absent(),
@@ -1827,6 +1867,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
     required String name,
     this.quantity = const Value.absent(),
     this.unit = const Value.absent(),
+    this.detail = const Value.absent(),
     required String category,
     required int position,
     this.done = const Value.absent(),
@@ -1842,6 +1883,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
     Expression<String>? name,
     Expression<int>? quantity,
     Expression<String>? unit,
+    Expression<String>? detail,
     Expression<String>? category,
     Expression<int>? position,
     Expression<bool>? done,
@@ -1853,6 +1895,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
       if (name != null) 'name': name,
       if (quantity != null) 'quantity': quantity,
       if (unit != null) 'unit': unit,
+      if (detail != null) 'detail': detail,
       if (category != null) 'category': category,
       if (position != null) 'position': position,
       if (done != null) 'done': done,
@@ -1866,6 +1909,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
     Value<String>? name,
     Value<int>? quantity,
     Value<String>? unit,
+    Value<String?>? detail,
     Value<String>? category,
     Value<int>? position,
     Value<bool>? done,
@@ -1877,6 +1921,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
       name: name ?? this.name,
       quantity: quantity ?? this.quantity,
       unit: unit ?? this.unit,
+      detail: detail ?? this.detail,
       category: category ?? this.category,
       position: position ?? this.position,
       done: done ?? this.done,
@@ -1902,6 +1947,9 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
     if (unit.present) {
       map['unit'] = Variable<String>(unit.value);
     }
+    if (detail.present) {
+      map['detail'] = Variable<String>(detail.value);
+    }
     if (category.present) {
       map['category'] = Variable<String>(category.value);
     }
@@ -1925,6 +1973,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
           ..write('name: $name, ')
           ..write('quantity: $quantity, ')
           ..write('unit: $unit, ')
+          ..write('detail: $detail, ')
           ..write('category: $category, ')
           ..write('position: $position, ')
           ..write('done: $done, ')
@@ -3443,6 +3492,7 @@ typedef $$ListItemsTableCreateCompanionBuilder = ListItemsCompanion Function({
   required String name,
   Value<int> quantity,
   Value<String> unit,
+  Value<String?> detail,
   required String category,
   required int position,
   Value<bool> done,
@@ -3454,6 +3504,7 @@ typedef $$ListItemsTableUpdateCompanionBuilder = ListItemsCompanion Function({
   Value<String> name,
   Value<int> quantity,
   Value<String> unit,
+  Value<String?> detail,
   Value<String> category,
   Value<int> position,
   Value<bool> done,
@@ -3508,6 +3559,11 @@ class $$ListItemsTableFilterComposer
 
   ColumnFilters<String> get unit => $composableBuilder(
     column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get detail => $composableBuilder(
+    column: $table.detail,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3584,6 +3640,11 @@ class $$ListItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get detail => $composableBuilder(
+    column: $table.detail,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get category => $composableBuilder(
     column: $table.category,
     builder: (column) => ColumnOrderings(column),
@@ -3648,6 +3709,9 @@ class $$ListItemsTableAnnotationComposer
 
   GeneratedColumn<String> get unit =>
       $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get detail =>
+      $composableBuilder(column: $table.detail, builder: (column) => column);
 
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
@@ -3718,6 +3782,7 @@ class $$ListItemsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
                 Value<String> unit = const Value.absent(),
+                Value<String?> detail = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<bool> done = const Value.absent(),
@@ -3728,6 +3793,7 @@ class $$ListItemsTableTableManager
                 name: name,
                 quantity: quantity,
                 unit: unit,
+                detail: detail,
                 category: category,
                 position: position,
                 done: done,
@@ -3740,6 +3806,7 @@ class $$ListItemsTableTableManager
                 required String name,
                 Value<int> quantity = const Value.absent(),
                 Value<String> unit = const Value.absent(),
+                Value<String?> detail = const Value.absent(),
                 required String category,
                 required int position,
                 Value<bool> done = const Value.absent(),
@@ -3750,6 +3817,7 @@ class $$ListItemsTableTableManager
                 name: name,
                 quantity: quantity,
                 unit: unit,
+                detail: detail,
                 category: category,
                 position: position,
                 done: done,

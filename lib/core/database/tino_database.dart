@@ -62,6 +62,9 @@ class ListItems extends Table {
   TextColumn get name => text()();
   IntColumn get quantity => integer().withDefault(const Constant(1))();
   TextColumn get unit => text().withDefault(const Constant('un'))();
+
+  /// Detalhe livre do item ("5 kg", "integral", marca), opcional.
+  TextColumn get detail => text().nullable()();
   TextColumn get category => text()();
   IntColumn get position => integer()();
   BoolColumn get done => boolean().withDefault(const Constant(false))();
@@ -105,7 +108,7 @@ class TinoDatabase extends _$TinoDatabase {
     : super(executor ?? driftDatabase(name: 'tino'));
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -122,6 +125,7 @@ class TinoDatabase extends _$TinoDatabase {
       }
       if (from < 7) await m.addColumn(purchases, purchases.place);
       if (from < 8) await m.addColumn(purchases, purchases.listName);
+      if (from < 9) await m.addColumn(listItems, listItems.detail);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

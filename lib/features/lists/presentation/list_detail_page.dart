@@ -7,18 +7,19 @@ import '../../../core/motion/tino_springs.dart';
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
 import '../../shopping/application/shopping_controller.dart';
-import '../../shopping/presentation/shopping_page.dart';
 import '../application/lists_providers.dart';
 import '../domain/category_suggester.dart';
 import '../domain/frequent_items.dart';
 import '../domain/shopping_list.dart';
+import 'list_removal.dart';
 import 'lists_sheets.dart';
 import 'organize_sheet.dart';
 
-/// Lista v2 (design/telas/Lista.dc.html): progresso e itens que
-/// faltam em cima; o que se faz durante a compra fica no painel de baixo
-/// ("Adicionar item", "Você costuma levar" e "Escanear preço"). Marcar tira
-/// o item da lista e manda para "No carrinho"; tocar na linha edita.
+/// Lista aberta (design/telas/Lista.dc.html, Lista-adicionando, Lista-vazia
+/// e Lista-momento-excluido): progresso, "Faltam N" e as categorias num
+/// bloco só; os já pegos recolhidos no fim. A caixa marca; tocar no resto
+/// da linha edita; deslizar pro lado exclui, com Desfazer. Campo e
+/// sugestões fixos embaixo.
 class ListDetailPage extends ConsumerStatefulWidget {
   const ListDetailPage({super.key, required this.id});
   final int id;
@@ -34,7 +35,7 @@ class _ListDetailPageState extends ConsumerState<ListDetailPage> {
   /// Ordem manual arrastada, até o banco devolver a mesma ordem.
   List<ListItem>? _dragged;
 
-  /// Seção "No carrinho" aberta (recolhida por padrão).
+  /// "No carrinho" aberto (recolhido por padrão).
   bool _cartOpen = false;
 
   int get _id => widget.id;
@@ -78,7 +79,7 @@ class _ListDetailPageState extends ConsumerState<ListDetailPage> {
     SystemChannels.textInput.invokeMethod<void>('TextInput.show');
   }
 
-  /// Chip "Você costuma levar": adiciona e limpa o que estava digitado.
+  /// Sugestão: adiciona e limpa o que estava digitado.
   Future<void> _addFrequent(String name) async {
     _add.clear();
     await _addNamed(name);
@@ -96,21 +97,20 @@ class _ListDetailPageState extends ConsumerState<ListDetailPage> {
     if (mounted) setState(() => _dragged = null);
   }
 
-  /// Liga a lista à compra (se ainda não estiver) e abre o scanner a partir
-  /// do botão ([button]).
-  Future<void> _scan(BuildContext button) async {
-    final session = await ref.read(shoppingProvider.future);
-    if (session.listId != _id) {
-      ref.read(shoppingProvider.notifier).setList(_id);
-    }
-    if (button.mounted) await scanPrice(button);
-  }
+  void _remove(ListItem item) =>
+      ref.read(listRemovalProvider.notifier).remove(_id, item);
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
     final list = ref.watch(listProvider(_id));
-    final items = ref.watch(listItemsProvider(_id)).value ?? const [];
+    // O item que acabou de sair some na hora, antes de o banco responder:
+    // o deslize não pode deixar a linha na tela.
+    final removed = ref.watch(listRemovalProvider);
+    final items = <ListItem>[
+      for (final i in ref.watch(listItemsProvider(_id)).value ?? const [])
+        if (removed == null || removed.item.id != i.id) i,
+    ];
     // Carrega as categorias aprendidas antes de adicionar pelo campo.
     ref.watch(learnedCategoriesProvider);
     final linked = ref.watch(shoppingProvider).value?.listId == _id;
@@ -143,6 +143,16 @@ class _ListDetailPageState extends ConsumerState<ListDetailPage> {
     ];
     final manualItems = _dragged ?? sections.firstOrNull?.items ?? const [];
     const gutter = EdgeInsets.symmetric(horizontal: TinoSpace.s16);
+    final cart = inCart.isEmpty
+        ? null
+        : _CartFold(
+            listId: _id,
+            items: inCart,
+            open: _cartOpen,
+            onToggle: () => setState(() => _cartOpen = !_cartOpen),
+            onRemove: _remove,
+          );
+
     return Column(
       children: [
         Expanded(
@@ -153,117 +163,146 @@ class _ListDetailPageState extends ConsumerState<ListDetailPage> {
                   TinoSpace.s16,
                   TinoSpace.s8,
                   TinoSpace.s16,
-                  TinoSpace.s12,
+                  0,
                 ),
                 sliver: SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _Header(
-                        info: info,
-                        onMore: () =>
-                            showListOptionsSheet(context, ref, list: info),
-                      ),
-                      const SizedBox(height: TinoSpace.s12),
-                      _Progress(
-                        done: done.length,
-                        total: items.length,
-                        linked: linked,
-                      ),
-                      const SizedBox(height: TinoSpace.s12),
-                      _Toolbar(
-                        missing: pending.length,
-                        order: info.order,
-                        onOrganize: () => showOrganizeSheet(
-                          context,
-                          list: info,
-                          items: items,
-                        ),
-                      ),
-                    ],
+                  child: _Header(
+                    info: info,
+                    onMore: () =>
+                        showListOptionsSheet(context, ref, list: info),
                   ),
                 ),
               ),
-              if (items.isEmpty || pending.isEmpty)
-                SliverPadding(
-                  padding: gutter,
-                  sliver: SliverToBoxAdapter(
-                    child: Text(
-                      items.isEmpty
-                          ? 'Escreva o primeiro item no campo de baixo. A '
-                                'categoria é sugerida pelo nome.'
-                          : 'Tudo no carrinho.',
-                      style: TinoType.secundario.withColor(c.textSecondary),
-                    ),
-                  ),
+              if (items.isEmpty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _EmptyList(),
                 )
-              else if (manual)
-                SliverPadding(
-                  padding: gutter,
-                  sliver: SliverReorderableList(
-                    itemCount: manualItems.length,
-                    onReorderItem: (from, to) =>
-                        _reorder(manualItems, from, to),
-                    itemBuilder: (context, i) {
-                      final item = manualItems[i];
-                      return _ManualRow(
-                        key: ValueKey('list-item-${item.id}'),
-                        index: i,
-                        first: i == 0,
-                        last: i == manualItems.length - 1,
-                        child: _ItemRow(
-                          listId: _id,
-                          item: item,
-                          handle: ReorderableDragStartListener(
-                            index: i,
-                            child: _Grip(name: item.name),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: gutter,
-                  sliver: SliverList.list(
-                    children: [
-                      for (final (i, section) in sections.indexed) ...[
-                        if (i > 0) const SizedBox(height: TinoSpace.s16),
-                        _Group(listId: _id, section: section),
-                      ],
-                    ],
-                  ),
-                ),
-              if (inCart.isNotEmpty)
+              else ...[
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(
                     TinoSpace.s16,
                     TinoSpace.s16,
                     TinoSpace.s16,
-                    0,
+                    TinoSpace.s12,
                   ),
-                  sliver: SliverList.list(
-                    children: [
-                      _CartToggle(
-                        count: inCart.length,
-                        open: _cartOpen,
-                        onPressed: () => setState(() => _cartOpen = !_cartOpen),
-                      ),
-                      if (_cartOpen) ...[
-                        const SizedBox(height: TinoSpace.s8),
-                        _Group(
-                          listId: _id,
-                          section: (category: null, items: inCart),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Progress(
+                          done: done.length,
+                          total: items.length,
+                          linked: linked,
+                        ),
+                        const SizedBox(height: TinoSpace.s12),
+                        _Toolbar(
+                          missing: pending.length,
+                          order: info.order,
+                          onOrganize: () => showOrganizeSheet(
+                            context,
+                            list: info,
+                            items: items,
+                          ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              const SliverToBoxAdapter(child: SizedBox(height: TinoSpace.s16)),
+                if (pending.isEmpty)
+                  SliverPadding(
+                    padding: gutter,
+                    sliver: SliverToBoxAdapter(
+                      child: _Block(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(TinoSpace.s16),
+                            child: Text(
+                              'Tudo no carrinho.',
+                              style: TinoType.corpo.withColor(c.textSecondary),
+                            ),
+                          ),
+                          if (cart != null) ...[_divider(c, 0), cart],
+                        ],
+                      ),
+                    ),
+                  )
+                else if (manual) ...[
+                  SliverPadding(
+                    padding: gutter,
+                    sliver: SliverReorderableList(
+                      itemCount: manualItems.length,
+                      onReorderItem: (from, to) =>
+                          _reorder(manualItems, from, to),
+                      itemBuilder: (context, i) {
+                        final item = manualItems[i];
+                        return _ManualRow(
+                          key: ValueKey('list-item-${item.id}'),
+                          index: i,
+                          first: i == 0,
+                          last: i == manualItems.length - 1 && cart == null,
+                          divider: i > 0,
+                          child: _SwipeToRemove(
+                            item: item,
+                            onRemove: _remove,
+                            child: _ItemRow(
+                              listId: _id,
+                              item: item,
+                              handle: ReorderableDragStartListener(
+                                index: i,
+                                child: _Grip(name: item.name),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  if (cart != null)
+                    SliverPadding(
+                      padding: gutter,
+                      sliver: SliverToBoxAdapter(
+                        child: _Block(
+                          top: false,
+                          children: [_divider(c, 0), cart],
+                        ),
+                      ),
+                    ),
+                ] else
+                  SliverPadding(
+                    padding: gutter,
+                    sliver: SliverToBoxAdapter(
+                      child: _Block(
+                        children: [
+                          for (final (s, section) in sections.indexed) ...[
+                            if (section.category case final category?)
+                              _SectionLabel(category.label, first: s == 0),
+                            for (final (i, item) in section.items.indexed) ...[
+                              if (i > 0) _divider(c, _ItemRow.textInset),
+                              _SwipeToRemove(
+                                item: item,
+                                onRemove: _remove,
+                                child: _ItemRow(
+                                  key: ValueKey('list-item-${item.id}'),
+                                  listId: _id,
+                                  item: item,
+                                ),
+                              ),
+                            ],
+                          ],
+                          if (cart != null) ...[_divider(c, 0), cart],
+                        ],
+                      ),
+                    ),
+                  ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: TinoSpace.s16),
+                ),
+              ],
             ],
           ),
         ),
+        ListUndoToast(listId: _id),
         // Só o painel acompanha o que é digitado.
         ValueListenableBuilder(
           valueListenable: _add,
@@ -275,9 +314,9 @@ class _ListDetailPageState extends ConsumerState<ListDetailPage> {
                 key: const ValueKey('add-list-item'),
                 hint: 'Adicionar item',
                 height: 56,
+                leading: typing ? null : TinoIcons.plus,
                 controller: _add,
                 focusNode: _addFocus,
-                highlight: typing,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.done,
                 onEditingComplete: _addFromField,
@@ -292,7 +331,6 @@ class _ListDetailPageState extends ConsumerState<ListDetailPage> {
                   : null,
               frequent: frequentItems(past, items, query: typed),
               onFrequent: _addFrequent,
-              onScan: _scan,
             );
           },
         ),
@@ -301,6 +339,10 @@ class _ListDetailPageState extends ConsumerState<ListDetailPage> {
   }
 }
 
+Widget _divider(TinoColorScheme c, double indent) =>
+    Divider(height: 1, thickness: 1, indent: indent, color: c.border);
+
+/// Cabeçalho: voltar, nome 28/800 e mais opções.
 class _Header extends StatelessWidget {
   const _Header({required this.info, required this.onMore});
   final ShoppingListInfo info;
@@ -327,7 +369,9 @@ class _Header extends StatelessWidget {
               header: true,
               child: Text(
                 info.name,
-                style: TinoType.tela.withColor(c.textPrimary),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TinoType.tituloTela.withColor(c.textPrimary),
               ),
             ),
           ),
@@ -338,6 +382,7 @@ class _Header extends StatelessWidget {
             key: const ValueKey('list-more'),
             icon: TinoIcons.ellipsisVertical,
             semanticLabel: 'Mais opções da lista',
+            muted: true,
             onPressed: onMore,
           ),
         ),
@@ -346,7 +391,41 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Cartão "N de M no carrinho" com a barra M9 de 6 e o selo "Na compra".
+/// Lista nova (Lista-vazia): uma frase só; o campo já está à mão embaixo.
+class _EmptyList extends StatelessWidget {
+  const _EmptyList();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: TinoSpace.s40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(TinoIcons.listChecks, size: 40, color: c.textSecondary),
+            const SizedBox(height: TinoSpace.s8),
+            Text(
+              'Lista vazia',
+              textAlign: TextAlign.center,
+              style: TinoType.tituloSecao.withColor(c.textPrimary),
+            ),
+            const SizedBox(height: TinoSpace.s8),
+            Text(
+              'Os itens se organizam por categoria sozinhos.',
+              textAlign: TextAlign.center,
+              style: TinoType.corpo.withColor(c.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "2 de 6 no carrinho" com a barra de 12. Em uso na compra: cartão
+/// `info-soft` com "Em uso"; fora dela, cartão `surface`.
 class _Progress extends StatelessWidget {
   const _Progress({
     required this.done,
@@ -360,36 +439,45 @@ class _Progress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
+    final ink = linked ? c.infoSoftText : c.textPrimary;
     return Container(
       padding: const EdgeInsets.all(TinoSpace.s16),
       decoration: BoxDecoration(
-        color: c.surface,
+        color: linked ? c.infoSoft : c.surface,
         borderRadius: BorderRadius.circular(TinoRadius.card),
-        border: Border.all(color: c.border, width: TinoSize.borderWidth),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
               Expanded(
                 child: Text(
                   '$done de $total no carrinho',
-                  style: TinoType.subtitulo
-                      .withColor(c.textPrimary)
+                  style: TinoType.corpo
+                      .withColor(ink)
+                      .weight(FontWeight.w700)
                       .copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                 ),
               ),
-              if (linked) const _LinkedSeal(),
+              if (linked)
+                Text(
+                  'Em uso',
+                  key: const ValueKey('list-linked'),
+                  style: TinoType.rotulo.withColor(ink),
+                ),
             ],
           ),
-          const SizedBox(height: TinoSpace.s12),
+          const SizedBox(height: TinoSpace.s8),
           TinoProgressBar(
             value: total == 0 ? 0 : done / total,
-            compact: true,
             haptics: false,
+            color: linked ? c.info : null,
+            trackColor: linked ? c.surface : null,
             semanticLabel: 'Itens no carrinho',
           ),
         ],
@@ -398,38 +486,8 @@ class _Progress extends StatelessWidget {
   }
 }
 
-/// "Na compra": corrente + rótulo 12/600 `action`, fundo `surface-soft`
-/// (no escuro, `jade-tint`).
-class _LinkedSeal extends StatelessWidget {
-  const _LinkedSeal();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.tino;
-    return Container(
-      key: const ValueKey('list-linked'),
-      height: 28,
-      padding: const EdgeInsets.only(left: TinoSpace.s8, right: 10),
-      decoration: BoxDecoration(
-        color: c.actionSoft,
-        borderRadius: BorderRadius.circular(TinoRadius.pill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(TinoIcons.link, size: 14, color: c.action),
-          const SizedBox(width: TinoSpace.s4),
-          Text(
-            'Na compra',
-            style: TinoType.caption.withColor(c.action).weight(FontWeight.w600),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// "Faltam N" à esquerda; chip da ordem à direita, que abre o Organizar.
+/// "Faltam N" 17/700 à esquerda; a ordem ("Por categoria") à direita, que
+/// abre Organizar lista.
 class _Toolbar extends StatelessWidget {
   const _Toolbar({
     required this.missing,
@@ -446,34 +504,42 @@ class _Toolbar extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            'Faltam $missing',
-            style: TinoType.label.withColor(c.textSecondary),
+          child: Padding(
+            padding: const EdgeInsets.only(left: TinoSpace.s4),
+            child: Text(
+              'Faltam $missing',
+              style: TinoType.tituloSecao.withColor(c.textPrimary),
+            ),
           ),
         ),
-        TinoPressable(
-          key: const ValueKey('list-organize'),
-          onPressed: onOrganize,
-          semanticLabel: 'Ordem: ${order.label.toLowerCase()}. Mudar',
-          excludeSemantics: true,
-          builder: (context, pressed) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: TinoSpace.s4),
-            child: Container(
-              height: 40,
-              padding: const EdgeInsets.only(left: 14, right: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(TinoRadius.pill),
-                border: Border.all(
-                  color: c.borderStrong,
-                  width: TinoSize.borderWidth,
-                ),
+        Transform.translate(
+          offset: const Offset(TinoSpace.s4, 0),
+          child: TinoPressable(
+            key: const ValueKey('list-organize'),
+            onPressed: onOrganize,
+            semanticLabel: 'Ordem: ${order.label.toLowerCase()}. Mudar',
+            excludeSemantics: true,
+            builder: (context, pressed) => Container(
+              height: TinoSize.touchTarget,
+              padding: const EdgeInsets.only(
+                left: TinoSpace.s12,
+                right: TinoSpace.s4,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(order.label, style: TinoType.label.withColor(c.action)),
-                  const SizedBox(width: 6),
-                  Icon(TinoIcons.chevronDown, size: 18, color: c.action),
+                  Text(
+                    order.label,
+                    style: TinoType.secundario
+                        .withColor(c.textSecondary)
+                        .weight(FontWeight.w600),
+                  ),
+                  const SizedBox(width: TinoSpace.s4),
+                  Icon(
+                    TinoIcons.chevronDown,
+                    size: TinoSize.iconCompact,
+                    color: c.textSecondary,
+                  ),
                 ],
               ),
             ),
@@ -484,64 +550,55 @@ class _Toolbar extends StatelessWidget {
   }
 }
 
-/// Seção: rótulo 12/600 `text-secondary` (se houver categoria) + cartão
-/// raio 16 com as linhas.
-class _Group extends StatelessWidget {
-  const _Group({required this.listId, required this.section});
-  final int listId;
-  final ListSection section;
+/// Bloco `surface` de raio 24. [top] falso: só os cantos de baixo (segue
+/// as linhas da ordem manual).
+class _Block extends StatelessWidget {
+  const _Block({required this.children, this.top = true});
+  final List<Widget> children;
+  final bool top;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.tino;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (section.category case final category?) ...[
-          Semantics(
-            header: true,
-            child: Text(
-              category.label,
-              style: TinoType.caption
-                  .withColor(c.textSecondary)
-                  .weight(FontWeight.w600),
-            ),
-          ),
-          const SizedBox(height: TinoSpace.s8),
-        ],
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: BorderRadius.circular(TinoRadius.cardCompact),
-            border: Border.all(color: c.border, width: TinoSize.borderWidth),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(TinoRadius.cardCompact),
-            child: Column(
-              children: [
-                for (final (i, item) in section.items.indexed) ...[
-                  if (i > 0)
-                    Divider(
-                      height: TinoSize.borderWidth,
-                      thickness: TinoSize.borderWidth,
-                      color: c.border,
-                    ),
-                  _ItemRow(
-                    key: ValueKey('list-item-${item.id}'),
-                    listId: listId,
-                    item: item,
-                  ),
-                ],
-              ],
-            ),
-          ),
+    const r = Radius.circular(TinoRadius.card);
+    final radius = BorderRadius.vertical(top: top ? r : Radius.zero, bottom: r);
+    return ClipRRect(
+      borderRadius: radius,
+      child: ColoredBox(
+        color: context.tino.surface,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
         ),
-      ],
+      ),
     );
   }
 }
 
-/// Linha na ordem manual: o cartão é montado linha a linha (a primeira e a
+/// Rótulo da categoria 11/600, 16 acima na primeira e 20 nas outras.
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text, {required this.first});
+  final String text;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(
+      TinoSpace.s16,
+      first ? TinoSpace.s16 : TinoSpace.s20,
+      TinoSpace.s16,
+      TinoSpace.s4,
+    ),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: TinoType.rotulo.withColor(context.tino.textSecondary),
+      ),
+    ),
+  );
+}
+
+/// Linha na ordem manual: o bloco é montado linha a linha (a primeira e a
 /// última arredondadas) para cada uma poder ser arrastada.
 class _ManualRow extends StatelessWidget {
   const _ManualRow({
@@ -549,38 +606,35 @@ class _ManualRow extends StatelessWidget {
     required this.index,
     required this.first,
     required this.last,
+    required this.divider,
     required this.child,
   });
   final int index;
   final bool first;
   final bool last;
+  final bool divider;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    const r = Radius.circular(TinoRadius.cardCompact);
-    final side = BorderSide(color: c.border, width: TinoSize.borderWidth);
-    return DecoratedBox(
-      decoration: BoxDecoration(
+    const r = Radius.circular(TinoRadius.card);
+    return ClipRRect(
+      borderRadius: BorderRadius.vertical(
+        top: first ? r : Radius.zero,
+        bottom: last ? r : Radius.zero,
+      ),
+      child: ColoredBox(
         color: c.surface,
-        borderRadius: BorderRadius.vertical(
-          top: first ? r : Radius.zero,
-          bottom: last ? r : Radius.zero,
-        ),
-        border: Border(
-          left: side,
-          right: side,
-          top: first ? side : BorderSide.none,
-          bottom: side,
+        child: Column(
+          children: [if (divider) _divider(c, _ItemRow.textInset), child],
         ),
       ),
-      child: child,
     );
   }
 }
 
-/// Alça de arrastar (drag_indicator), botão 48.
+/// Alça de arrastar (drag_indicator), toque 48.
 class _Grip extends StatelessWidget {
   const _Grip({required this.name});
   final String name;
@@ -593,16 +647,64 @@ class _Grip extends StatelessWidget {
       dimension: TinoSize.touchTarget,
       child: Icon(
         TinoIcons.gripVertical,
-        size: TinoSize.iconCompact,
+        size: TinoSize.icon,
         color: context.tino.textSecondary,
       ),
     ),
   );
 }
 
-/// Linha de 56: caixa de marcar numa área de 48 à esquerda; o resto da
-/// linha edita o item (nome 16/500, apoio 12/500, lápis 20). Marcar mostra
-/// o check (M12) e só então o item muda de seção.
+/// Deslizar pra esquerda exclui (Lista-momento-excluido): por trás aparece
+/// `danger-soft` com a lixeira; o aviso oferece desfazer.
+class _SwipeToRemove extends StatelessWidget {
+  const _SwipeToRemove({
+    required this.item,
+    required this.onRemove,
+    required this.child,
+  });
+  final ListItem item;
+  final ValueChanged<ListItem> onRemove;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return Dismissible(
+      key: ValueKey('list-swipe-${item.id}'),
+      direction: DismissDirection.endToStart,
+      // A linha some da lista assim que o deslize termina.
+      resizeDuration: null,
+      background: const SizedBox.shrink(),
+      secondaryBackground: ColoredBox(
+        color: c.dangerSoft,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: SizedBox(
+            width: 96,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  TinoIcons.trash2,
+                  size: TinoSize.icon,
+                  color: c.dangerText,
+                ),
+                const SizedBox(height: TinoSpace.s2),
+                Text('Excluir', style: TinoType.rotulo.withColor(c.dangerText)),
+              ],
+            ),
+          ),
+        ),
+      ),
+      onDismissed: (_) => onRemove(item),
+      child: child,
+    );
+  }
+}
+
+/// Linha de 64: caixa numa área de 48 à esquerda; o resto da linha edita o
+/// item (nome 15/500, apoio 13/500). Marcar mostra o check (M12) e só
+/// então o item muda de seção.
 class _ItemRow extends ConsumerStatefulWidget {
   const _ItemRow({
     super.key,
@@ -613,6 +715,11 @@ class _ItemRow extends ConsumerStatefulWidget {
   final int listId;
   final ListItem item;
   final Widget? handle;
+
+  /// Onde o texto começa (4 + caixa 48 + 4): divisórias entre itens.
+  static const textInset = 56.0;
+
+  static const _minHeight = 64.0;
 
   @override
   ConsumerState<_ItemRow> createState() => _ItemRowState();
@@ -641,13 +748,11 @@ class _ItemRowState extends ConsumerState<_ItemRow> {
     final item = widget.item;
     final done = _shown ?? item.done;
     final detail = itemDetail(item);
-    return Padding(
-      padding: EdgeInsets.only(
-        left: TinoSpace.s4,
-        right: widget.handle == null ? 0 : TinoSpace.s4,
-      ),
+    return ColoredBox(
+      color: c.surface,
       child: Row(
         children: [
+          const SizedBox(width: TinoSpace.s4),
           Semantics(
             checked: done,
             label: '${item.name} no carrinho',
@@ -665,49 +770,39 @@ class _ItemRowState extends ConsumerState<_ItemRow> {
             child: TinoPressable(
               key: ValueKey('list-edit-${item.id}'),
               scale: TinoPressScale.surface,
-              semanticLabel: 'Editar ${item.name}',
+              semanticLabel: detail == null
+                  ? 'Editar ${item.name}'
+                  : 'Editar ${item.name}, $detail',
               excludeSemantics: true,
               onPressed: () =>
                   showListItemSheet(context, listId: widget.listId, item: item),
               builder: (context, pressed) => ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 56),
+                constraints: const BoxConstraints(
+                  minHeight: _ItemRow._minHeight,
+                ),
                 child: Padding(
-                  padding: EdgeInsets.only(
-                    left: TinoSpace.s4,
-                    right: widget.handle == null ? TinoSpace.s16 : 0,
+                  padding: EdgeInsets.fromLTRB(
+                    TinoSpace.s4,
+                    TinoSpace.s12,
+                    widget.handle == null ? TinoSpace.s16 : 0,
+                    TinoSpace.s12,
                   ),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AnimatedDefaultTextStyle(
-                              duration: const Duration(milliseconds: 150),
-                              style: TinoType.corpo
-                                  .withColor(
-                                    done ? c.textSecondary : c.textPrimary,
-                                  )
-                                  .weight(FontWeight.w500),
-                              child: Text(item.name),
-                            ),
-                            if (detail != null)
-                              Text(
-                                detail,
-                                style: TinoType.caption.withColor(
-                                  c.textSecondary,
-                                ),
-                              ),
-                          ],
+                      AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 150),
+                        style: TinoType.corpo.withColor(
+                          done ? c.textSecondary : c.textPrimary,
                         ),
+                        child: Text(item.name),
                       ),
-                      const SizedBox(width: TinoSpace.s12),
-                      Icon(
-                        TinoIcons.pencil,
-                        size: TinoSize.iconCompact,
-                        color: c.textSecondary,
-                      ),
+                      if (detail != null)
+                        Text(
+                          detail,
+                          style: TinoType.secundario.withColor(c.textSecondary),
+                        ),
                     ],
                   ),
                 ),
@@ -721,8 +816,8 @@ class _ItemRowState extends ConsumerState<_ItemRow> {
   }
 }
 
-/// Checkbox 22: marcado em `action` com check `on-action`; o check entra
-/// com escala 0,5 → 1 (`confirmacao`).
+/// Caixa 24: vazia em `text-secondary`; marcada preenchida em `action`,
+/// entrando com escala 0,5 → 1 (`confirmacao`).
 class _Check extends StatefulWidget {
   const _Check({required this.done});
   final bool done;
@@ -732,20 +827,13 @@ class _Check extends StatefulWidget {
 }
 
 class _CheckState extends State<_Check> with SingleTickerProviderStateMixin {
-  late final _scale = AnimationController.unbounded(
-    vsync: this,
-    value: widget.done ? 1 : 0,
-  );
-
-  static const _size = 22.0;
+  late final _scale = AnimationController.unbounded(vsync: this, value: 1);
 
   @override
   void didUpdateWidget(_Check old) {
     super.didUpdateWidget(old);
     if (widget.done == old.done) return;
-    if (!widget.done) {
-      _scale.value = 0;
-    } else if (TinoMotion.reduced(context)) {
+    if (!widget.done || TinoMotion.reduced(context)) {
       _scale.value = 1;
     } else {
       _scale.animateWith(TinoMotion.spring(TinoSprings.confirmacao, 0.5, 1));
@@ -762,99 +850,110 @@ class _CheckState extends State<_Check> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final c = context.tino;
     final done = widget.done;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      width: _size,
-      height: _size,
-      decoration: BoxDecoration(
-        color: done ? c.action : c.surface,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: done ? c.action : c.borderStrong, width: 2),
+    return AnimatedBuilder(
+      animation: _scale,
+      builder: (context, child) =>
+          Transform.scale(scale: _scale.value, child: child),
+      child: Icon(
+        done ? TinoIcons.boxOn : TinoIcons.boxOff,
+        fill: done ? 1 : 0,
+        size: TinoSize.icon,
+        color: done ? c.action : c.textSecondary,
       ),
-      child: done
-          ? AnimatedBuilder(
-              animation: _scale,
-              builder: (context, child) =>
-                  Transform.scale(scale: _scale.value, child: child),
-              child: Icon(TinoIcons.check, size: 16, color: c.onAction),
-            )
-          : null,
     );
   }
 }
 
-/// "No carrinho · N": botão 48 em `surface-soft`, "Ver"/"Esconder" + seta.
-class _CartToggle extends StatelessWidget {
-  const _CartToggle({
-    required this.count,
+/// "No carrinho · N" no fim do bloco (min. 56), recolhido por padrão; aberto,
+/// mostra os já pegos.
+class _CartFold extends StatelessWidget {
+  const _CartFold({
+    required this.listId,
+    required this.items,
     required this.open,
-    required this.onPressed,
+    required this.onToggle,
+    required this.onRemove,
   });
-  final int count;
+  final int listId;
+  final List<ListItem> items;
   final bool open;
-  final VoidCallback onPressed;
+  final VoidCallback onToggle;
+  final ValueChanged<ListItem> onRemove;
+
+  static const _minHeight = 56.0;
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    return Semantics(
-      expanded: open,
-      child: TinoPressable(
-        key: const ValueKey('list-cart-toggle'),
-        scale: TinoPressScale.surface,
-        semanticLabel: 'No carrinho, $count',
-        excludeSemantics: true,
-        onPressed: onPressed,
-        builder: (context, pressed) => Container(
-          constraints: const BoxConstraints(minHeight: TinoSize.touchTarget),
-          padding: const EdgeInsets.only(
-            left: TinoSpace.s16,
-            right: TinoSpace.s12,
-          ),
-          decoration: BoxDecoration(
-            color: c.surfaceSoft,
-            borderRadius: BorderRadius.circular(TinoRadius.control),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'No carrinho · $count',
-                  style: TinoType.label.withColor(c.textPrimary),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          expanded: open,
+          child: TinoPressable(
+            key: const ValueKey('list-cart-toggle'),
+            scale: TinoPressScale.surface,
+            semanticLabel: 'No carrinho, ${items.length}',
+            excludeSemantics: true,
+            onPressed: onToggle,
+            builder: (context, pressed) => Container(
+              constraints: const BoxConstraints(minHeight: _minHeight),
+              padding: const EdgeInsets.only(
+                left: TinoSpace.s16,
+                right: TinoSpace.s12,
               ),
-              Text(
-                open ? 'Esconder' : 'Ver',
-                style: TinoType.caption.withColor(c.textSecondary),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'No carrinho · ${items.length}',
+                      style: TinoType.corpo
+                          .withColor(c.textSecondary)
+                          .weight(FontWeight.w600),
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: open ? 0.5 : 0,
+                    duration: TinoMotion.reduced(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                    child: Icon(
+                      TinoIcons.chevronDown,
+                      size: TinoSize.iconCompact,
+                      color: c.textSecondary,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              AnimatedRotation(
-                turns: open ? 0.5 : 0,
-                duration: TinoMotion.reduced(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 200),
-                child: Icon(
-                  TinoIcons.chevronDown,
-                  size: TinoSize.iconCompact,
-                  color: c.textPrimary,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+        if (open)
+          for (final item in items) ...[
+            _divider(c, _ItemRow.textInset),
+            _SwipeToRemove(
+              item: item,
+              onRemove: onRemove,
+              child: _ItemRow(
+                key: ValueKey('list-item-${item.id}'),
+                listId: listId,
+                item: item,
+              ),
+            ),
+          ],
+      ],
     );
   }
 }
 
-/// Painel fixo: fundo `surface`, raio superior 24, borda superior `border`.
+/// Painel fixo (Lista): fundo `surface`, raio superior 28; campo de 56 e
+/// sugestões. Enquanto digita: "Vai pra Mercearia" e nomes parecidos.
 class _BottomPanel extends StatelessWidget {
   const _BottomPanel({
     required this.field,
     required this.category,
     required this.frequent,
     required this.onFrequent,
-    required this.onScan,
   });
   final Widget field;
 
@@ -862,25 +961,22 @@ class _BottomPanel extends StatelessWidget {
   final ItemCategory? category;
   final List<String> frequent;
   final ValueChanged<String> onFrequent;
-  final ValueChanged<BuildContext> onScan;
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
+    final inset = MediaQuery.paddingOf(context).bottom;
     return Container(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         TinoSpace.s16,
         TinoSpace.s16,
         TinoSpace.s16,
-        TinoSpace.s24,
+        inset > 0 ? inset + TinoSpace.s16 : TinoSpace.s32,
       ),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(TinoRadius.panel),
-        ),
-        border: Border(
-          top: BorderSide(color: c.border, width: TinoSize.borderWidth),
         ),
       ),
       child: Column(
@@ -895,14 +991,14 @@ class _BottomPanel extends StatelessWidget {
               child: Text(
                 'Vai pra ${category.label}',
                 key: const ValueKey('list-add-category'),
-                style: TinoType.caption.withColor(c.textSecondary),
+                style: TinoType.secundario.withColor(c.textSecondary),
               ),
             ),
           ],
           if (frequent.isNotEmpty) ...[
-            const SizedBox(height: TinoSpace.s8),
+            const SizedBox(height: TinoSpace.s12),
             Semantics(
-              label: 'Você costuma levar',
+              label: 'Sugestões',
               container: true,
               child: SingleChildScrollView(
                 key: const ValueKey('list-frequent'),
@@ -921,28 +1017,16 @@ class _BottomPanel extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: TinoSpace.s4),
-          ] else
-            const SizedBox(height: TinoSpace.s12),
-          Builder(
-            builder: (button) => TinoButton.primary(
-              key: const ValueKey('list-scan'),
-              label: 'Escanear preço',
-              icon: TinoIcons.scanLine,
-              size: TinoButtonSize.large,
-              expand: true,
-              onPressed: () => onScan(button),
-            ),
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// "Adicionar" dentro do campo (Lista-adicionando): pílula de 40 (toque 48) em
-/// `action`, check 18 + rótulo 14/600 `on-action`. Entra e sai com
-/// opacidade (150 ms) e escala 0,8 → 1 na mola `selecao`; sem texto, some.
+/// "Adicionar" dentro do campo (Lista-adicionando): pílula de 40 (toque 48)
+/// em `action`, 15/700 `on-action`. Entra e sai com opacidade (150 ms) e
+/// escala 0,8 → 1 na mola `selecao`; sem texto, some.
 class _AddPill extends StatefulWidget {
   const _AddPill({required this.visible, required this.onPressed});
   final bool visible;
@@ -1005,26 +1089,23 @@ class _AddPillState extends State<_AddPill> with TickerProviderStateMixin {
       semanticLabel: 'Adicionar',
       excludeSemantics: true,
       builder: (context, pressed) => Padding(
-        padding: const EdgeInsets.only(
-          left: TinoSpace.s8,
-          right: 6,
-          top: TinoSpace.s4,
-          bottom: TinoSpace.s4,
+        padding: const EdgeInsets.fromLTRB(
+          TinoSpace.s8,
+          TinoSpace.s4,
+          TinoSpace.s8,
+          TinoSpace.s4,
         ),
         child: Container(
           height: 40,
-          padding: const EdgeInsets.only(left: 10, right: 14),
+          padding: const EdgeInsets.symmetric(horizontal: TinoSpace.s16),
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: pressed ? c.actionPressed : c.action,
             borderRadius: BorderRadius.circular(TinoRadius.pill),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(TinoIcons.check, size: 18, color: c.onAction),
-              const SizedBox(width: 6),
-              Text('Adicionar', style: TinoType.label.withColor(c.onAction)),
-            ],
+          child: Text(
+            'Adicionar',
+            style: TinoType.corpo.withColor(c.onAction).weight(FontWeight.w700),
           ),
         ),
       ),
@@ -1043,7 +1124,7 @@ class _AddPillState extends State<_AddPill> with TickerProviderStateMixin {
   }
 }
 
-/// Chip de 40 (toque 48) em pílula `surface-soft`, + em `action`.
+/// Sugestão: pílula de 40 (toque 48) `surface-soft`, + 18 e nome 13/600.
 class _FrequentChip extends StatelessWidget {
   const _FrequentChip({required this.name, required this.onPressed});
   final String name;
@@ -1061,17 +1142,25 @@ class _FrequentChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: TinoSpace.s4),
         child: Container(
           height: 40,
-          padding: const EdgeInsets.only(left: 10, right: 14),
+          padding: const EdgeInsets.only(
+            left: TinoSpace.s12,
+            right: TinoSpace.s16,
+          ),
           decoration: BoxDecoration(
-            color: c.surfaceSoft,
+            color: pressed ? c.border : c.surfaceSoft,
             borderRadius: BorderRadius.circular(TinoRadius.pill),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(TinoIcons.plus, size: 16, color: c.action),
+              Icon(TinoIcons.plus, size: 18, color: c.textPrimary),
               const SizedBox(width: TinoSpace.s4),
-              Text(name, style: TinoType.label.withColor(c.textPrimary)),
+              Text(
+                name,
+                style: TinoType.secundario
+                    .withColor(c.textPrimary)
+                    .weight(FontWeight.w600),
+              ),
             ],
           ),
         ),

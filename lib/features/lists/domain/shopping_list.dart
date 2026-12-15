@@ -23,7 +23,7 @@ enum ItemCategory {
 /// adição" (`added` no banco) passa a ser lida como [category].
 enum ListOrder {
   category('Por categoria', 'Agrupa como os corredores do mercado.'),
-  manual('Ordem manual', 'Você arrasta cada item pra onde quiser.');
+  manual('Manual','Você arrasta cada item pra onde quiser.');
 
   const ListOrder(this.label, this.detail);
   final String label;
@@ -42,6 +42,7 @@ final class ListItem {
     required this.createdAt,
     this.quantity = 1,
     this.unit = 'un',
+    this.detail,
     this.done = false,
   });
 
@@ -49,6 +50,9 @@ final class ListItem {
   final String name;
   final int quantity;
   final String unit;
+
+  /// Detalhe livre ("5 kg", marca); nulo se não houver.
+  final String? detail;
   final ItemCategory category;
   final int position;
   final bool done;
@@ -135,13 +139,25 @@ List<ListSection> arrangeList(
   ],
 );
 
-/// Linha de apoio do item (design/telas/Lista.dc.html): só quando diz algo
-/// além de "1 unidade".
-String? itemDetail(ListItem item) => switch ((item.quantity, item.unit)) {
-  (1, 'un') => null,
-  (final q, 'un') => '$q unidades',
-  _ => item.amount,
-};
+/// Linha de apoio do item (design/telas/Lista.dc.html): quantidade quando
+/// diz algo além de "1 unidade" e o detalhe ("2 unidades · 5 kg"). Nula se
+/// não houver nenhum dos dois.
+String? itemDetail(ListItem item) {
+  final amount = switch ((item.quantity, item.unit)) {
+    (1, 'un') => null,
+    (final q, 'un') => '$q unidades',
+    _ => item.amount,
+  };
+  final detail = cleanDetail(item.detail);
+  final parts = [?amount, ?detail];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
+/// Detalhe digitado: sem espaços nas pontas; vazio vira nulo.
+String? cleanDetail(String? text) {
+  final t = text?.trim();
+  return t == null || t.isEmpty ? null : t;
+}
 
 /// Categorias presentes na lista, na ordem em que aparecem (Organizar).
 List<ItemCategory> presentCategories(

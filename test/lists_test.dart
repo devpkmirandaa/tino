@@ -177,6 +177,23 @@ void main() {
       expect(itemDetail(withAmount(2, 'kg')), '2 kg');
     });
 
+    test('apoio da linha junta quantidade e detalhe', () {
+      ListItem withDetail(int q, String? detail) => ListItem(
+        id: 1,
+        name: 'Arroz',
+        category: ItemCategory.mercearia,
+        position: 0,
+        createdAt: t0,
+        quantity: q,
+        detail: detail,
+      );
+      expect(itemDetail(withDetail(2, '5 kg')), '2 unidades · 5 kg');
+      expect(itemDetail(withDetail(1, ' integral ')), 'integral');
+      expect(itemDetail(withDetail(1, '  ')), isNull);
+      expect(cleanDetail('  '), isNull);
+      expect(cleanDetail(' 5 kg '), '5 kg');
+    });
+
     test('"ordem de adição" antiga é lida como por categoria', () {
       expect(ListOrder.parse('added'), ListOrder.category);
       expect(ListOrder.parse('manual'), ListOrder.manual);
@@ -280,6 +297,46 @@ void main() {
       await repo.deleteList(id);
       expect(await repo.lists(), isEmpty);
       expect(await repo.items(id), isEmpty);
+    });
+
+    test('detalhe grava limpo; desfazer a exclusão volta no lugar', () async {
+      final id = await repo.createList('Mês');
+      final a = await repo.addItem(
+        id,
+        name: 'Arroz',
+        category: ItemCategory.mercearia,
+      );
+      await repo.addItem(id, name: 'Café', category: ItemCategory.mercearia);
+      await repo.updateItem(
+        id,
+        a,
+        name: 'Arroz',
+        category: ItemCategory.mercearia,
+        quantity: 2,
+        detail: ' 5 kg ',
+      );
+      await repo.setDone(id, a, true);
+      final arroz = (await repo.items(id)).first;
+      expect(arroz.detail, '5 kg');
+
+      await repo.deleteItem(id, a);
+      await repo.restoreItem(id, arroz);
+      final back = [...await repo.items(id)]
+        ..sort((x, y) => x.position.compareTo(y.position));
+      expect(back.map((i) => i.name), ['Arroz', 'Café']);
+      expect(back.first.quantity, 2);
+      expect(back.first.detail, '5 kg');
+      expect(back.first.done, isTrue);
+
+      await repo.updateItem(
+        id,
+        back.first.id,
+        name: 'Arroz',
+        category: ItemCategory.mercearia,
+        quantity: 2,
+        detail: '  ',
+      );
+      expect((await repo.items(id)).first.detail, isNull);
     });
 
     test('grava a ordem das categorias e a ordem manual dos itens', () async {

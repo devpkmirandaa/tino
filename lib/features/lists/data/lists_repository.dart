@@ -224,6 +224,7 @@ class ListsRepository {
     required String name,
     required ItemCategory category,
     required int quantity,
+    String? detail,
   }) => _changeItem(
     listId,
     id,
@@ -231,8 +232,32 @@ class ListsRepository {
       name: Value(name.trim()),
       category: Value(category.name),
       quantity: Value(quantity),
+      detail: Value(cleanDetail(detail)),
     ),
   );
+
+  /// Põe de volta um item excluído (Desfazer), com os mesmos dados e na
+  /// mesma posição. Devolve o id novo.
+  Future<int> restoreItem(int listId, ListItem item) =>
+      _db.transaction(() async {
+        final id = await _db
+            .into(_db.listItems)
+            .insert(
+              ListItemsCompanion.insert(
+                listId: listId,
+                name: item.name,
+                quantity: Value(item.quantity),
+                unit: Value(item.unit),
+                detail: Value(item.detail),
+                category: item.category.name,
+                position: item.position,
+                done: Value(item.done),
+                createdAt: item.createdAt,
+              ),
+            );
+        await _touch(listId, const ShoppingListsCompanion());
+        return id;
+      });
 
   Future<void> setDone(int listId, int id, bool done) =>
       _changeItem(listId, id, ListItemsCompanion(done: Value(done)));
@@ -288,6 +313,7 @@ class ListsRepository {
     name: r.name,
     quantity: r.quantity,
     unit: r.unit,
+    detail: r.detail,
     category: ItemCategory.parse(r.category),
     position: r.position,
     done: r.done,
