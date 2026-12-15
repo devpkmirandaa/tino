@@ -63,6 +63,10 @@ class _FinishPageState extends ConsumerState<FinishPage> {
       _failed = false;
     });
     final int? id;
+    // Lidos antes da espera: a tela pode sair (voltar do Android) e o ref
+    // deixa de valer.
+    final removal = ref.read(cartRemovalProvider.notifier);
+    final saved = ref.read(purchaseSavedProvider.notifier);
     try {
       id = await ref.read(shoppingProvider.notifier).finish(place: _place.text);
     } catch (_) {
@@ -74,16 +78,16 @@ class _FinishPageState extends ConsumerState<FinishPage> {
       }
       return;
     }
+    // Gravou: o desfazer pendente era da compra guardada e sai já, mesmo que
+    // a tela feche antes dos 400 ms.
+    removal.dismiss();
+    if (id != null) saved.show(id);
     if (!mounted) return;
     // Concluir vibra sempre (não depende das chaves de leitura).
     TinoHaptics.success();
     setState(() => _phase = _Phase.done);
     await Future<void>.delayed(_leaveDelay);
-    if (!mounted) return;
-    // O desfazer pendente era da compra que acabou de ser guardada.
-    ref.read(cartRemovalProvider.notifier).dismiss();
-    if (id != null) ref.read(purchaseSavedProvider.notifier).show(id);
-    context.go('/');
+    if (mounted) context.go('/');
   }
 
   void _back() => context.canPop() ? context.pop() : context.go('/');
