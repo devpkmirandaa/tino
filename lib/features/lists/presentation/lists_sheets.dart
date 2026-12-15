@@ -71,7 +71,10 @@ Future<void> showListOptionsSheet(
   WidgetRef ref, {
   required ShoppingListInfo list,
 }) async {
-  final linked = ref.read(shoppingProvider).value?.listId == list.id;
+  final session = ref.read(shoppingProvider).value;
+  final linked = session?.listId == list.id;
+  // Sem a compra carregada não dá pra ligar a lista a ela.
+  final canLink = session != null && !linked;
   final choice = await showTinoSheet<_ListOption>(
     context,
     barrierLabel: 'Fechar opções da lista',
@@ -89,7 +92,7 @@ Future<void> showListOptionsSheet(
               muted: true,
               onPressed: () => Navigator.pop(sheet, _ListOption.rename),
             ),
-            if (!linked)
+            if (canLink)
               TinoButton.text(
                 key: const ValueKey('list-link'),
                 label: 'Usar nesta compra',
@@ -132,7 +135,10 @@ Future<void> showListOptionsSheet(
         await ref.read(listsActionsProvider).renameList(list.id, name);
       }
     case _ListOption.link:
-      ref.read(shoppingProvider.notifier).setList(list.id);
+      // A compra pode ter falhado enquanto a folha estava aberta.
+      if (ref.read(shoppingProvider).hasValue) {
+        ref.read(shoppingProvider.notifier).setList(list.id);
+      }
     case _ListOption.unlink:
       ref.read(shoppingProvider.notifier).setList(null);
     case _ListOption.delete:
