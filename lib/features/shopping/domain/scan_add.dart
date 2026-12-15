@@ -9,8 +9,13 @@ enum ConflictChoice {
   /// "Manter R$ Y": o carrinho fica como está e a leitura nova é descartada.
   keepCurrent,
 
-  /// "Somar como outro": entra como linha separada, no preço novo.
+  /// "Somar como outro" / "Adicionar mais um": entra como linha separada,
+  /// no preço novo.
   separate,
+
+  /// "Trocar pelo novo preço" (Scanner-momento-outro-preco): a linha
+  /// existente passa ao preço novo e a quantidade não muda.
+  replacePrice,
 }
 
 /// Carrinho depois de uma adição do scanner e a linha que ela tocou.
@@ -67,6 +72,11 @@ final class ScanAdd {
           ConflictChoice.separate => (
             cart: before.add(item, force: true).cart,
             lineId: item.id,
+            unitPrice: item.price,
+          ),
+          ConflictChoice.replacePrice => (
+            cart: before.replace(existing.copyWith(price: item.price)),
+            lineId: existing.id,
             unitPrice: item.price,
           ),
         };

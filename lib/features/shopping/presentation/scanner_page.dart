@@ -16,6 +16,7 @@ import '../../settings/data/settings_preferences.dart';
 import '../application/scan_reader.dart';
 import '../application/shopping_controller.dart';
 import '../domain/budget.dart';
+import '../domain/bulk_price.dart';
 import '../domain/cart.dart';
 import '../domain/money.dart';
 import '../domain/no_read_clock.dart';
@@ -25,7 +26,6 @@ import '../../lists/application/list_shopping_link.dart';
 import '../../lists/application/lists_providers.dart';
 import 'cart_entrance.dart';
 import 'item_detail_sheet.dart';
-import 'price_conflict.dart';
 
 /// Resultado do scanner: leitura para completar, pedido para digitar ou
 /// item do carrinho para corrigir.
@@ -54,10 +54,6 @@ final class ScanCameraDenied extends ScanResult {
   const ScanCameraDenied();
 }
 
-/// Preço escolhido em etiquetas com varejo e atacado. Cada etiqueta nova
-/// começa no varejo (docs/design-scanner/estados-do-scanner.md · 3b).
-enum PriceMode { retail, bulk }
-
 /// O que a folha mostra; [none] é o scanner mirando, sem folha (2a).
 enum _Sheet { none, reading, found, added, conflict, noRead, error }
 
@@ -75,8 +71,8 @@ const _settle = Duration(milliseconds: 300);
 const _sizeDuration = Duration(milliseconds: 600);
 final _sizeCurve = TinoSpringCurve(TinoSprings.cartao, _sizeDuration);
 
-/// Tela do scanner (design/telas/Scanner-mirando, -lendo, -lido e
-/// -confirmar): câmera, pílula do carrinho e botões sempre escuros; folha na
+/// Tela do scanner (design/telas/Scanner-mirando, -lendo, -lido, -confirmar
+/// e os momentos lanterna, outro preço, atacado e não leu): câmera, pílula do carrinho e botões sempre escuros; folha na
 /// aparência escolhida em Ajustes. A leitura (câmera, OCR, votação) fica em
 /// [ScanReader]; aqui a interface e a adição: item por unidade com nome lido
 /// entra sozinho ao travar, se a chave de Ajustes estiver ligada.
@@ -102,9 +98,10 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
   TagReading? _scanReading;
   ScanAddResult? _applied;
 
-  /// Varejo ou atacado da etiqueta em leitura e do item que acabou de entrar.
-  var _mode = PriceMode.retail;
-  var _addedMode = PriceMode.retail;
+  /// Varejo ou atacado tocado na mão, na etiqueta em leitura e no item que
+  /// acabou de entrar. Nulo: segue a quantidade ([priceModeFor]).
+  PriceMode? _manual;
+  PriceMode? _addedManual;
   var _scanLock = 0;
 
   // Adição automática agendada para este travamento.
@@ -142,6 +139,10 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     _noReadTick = Timer.periodic(const Duration(milliseconds: 500), (_) {
       if (!_showNoRead && _searching && _noRead.isDue(DateTime.now())) {
         setState(() => _showNoRead = true);
+        // Não leu: vibração leve duas vezes (o padrão de aviso).
+        if (ref.read(vibrateOnReadProvider).value ?? true) {
+          TinoHaptics.warning();
+        }
       }
     });
   }
@@ -158,6 +159,9 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     _noRead.restart(DateTime.now());
     _showNoRead = false;
   }
+
+  /// Fechar ou arrastar a folha "não leu" pra baixo: volta a mirar.
+  void _keepAiming() => setState(_restartNoRead);
 
   @override
   void didChangeDependencies() {
@@ -207,7 +211,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     // como movimento. Só vibra quando o item entra no carrinho.
     if (price != null && price != _lockedPrice) {
       _locks++;
-      _mode = PriceMode.retail;
+      _manual = null;
     }
     if (stable != null) _quantity = _startQuantity(_withMin(stable));
     _lockedPrice = price;
@@ -218,11 +222,11 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
   bool _direct(TagReading r) => !r.perKg && r.name != null;
 
   /// Entra sozinho: com a chave de Ajustes ligada, por unidade, com nome, e
-  /// sem faltar o mínimo do atacado quando o atacado foi escolhido.
+  /// sem faltar o mínimo do atacado quando o atacado foi tocado.
   bool _auto(TagReading r) =>
       (ref.read(autoAddProvider).value ?? true) &&
       _direct(r) &&
-      !(_mode == PriceMode.bulk && r.bulkPrice != null && r.bulkMin == null);
+      !(_manual == PriceMode.bulk && r.bulkPrice != null && r.bulkMin == null);
 
   void _scheduleAuto() {
     final s = _reader.stable;
@@ -264,16 +268,19 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
         );
 
   int _startQuantity(TagReading r) =>
-      _mode == PriceMode.bulk ? (r.bulkMin ?? 1) : 1;
+      _manual == PriceMode.bulk ? (r.bulkMin ?? 1) : 1;
 
-  /// Atacado escolhido vale sempre; no varejo, o atacado só entra se a
-  /// quantidade atingir o mínimo da etiqueta.
-  Money _priceFor(TagReading r, int quantity, PriceMode mode) =>
-      mode == PriceMode.bulk && r.bulkPrice != null
-      ? r.bulkPrice!
-      : r.priceFor(quantity)!;
+  /// Varejo ou atacado para [quantity]: segue o mínimo da etiqueta, a não
+  /// ser que a pessoa tenha tocado no outro preço.
+  PriceMode _modeFor(TagReading r, int quantity, PriceMode? manual) =>
+      r.bulkPrice == null
+      ? PriceMode.retail
+      : priceModeFor(quantity: quantity, bulkMin: r.bulkMin, manual: manual);
 
-  Money _priceOf(TagReading r) => _priceFor(r, _quantity, _mode);
+  Money _priceFor(TagReading r, int quantity, PriceMode? manual) =>
+      _modeFor(r, quantity, manual) == PriceMode.bulk ? r.bulkPrice! : r.price!;
+
+  Money _priceOf(TagReading r) => _priceFor(r, _quantity, _manual);
 
   TagReading _chosen(TagReading r) => TagReading(
     name: r.name,
@@ -282,13 +289,28 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     perKg: r.perKg,
   );
 
+  /// Toque no outro preço. Atacado abaixo do mínimo sobe a quantidade até
+  /// ele.
   void _setMode(PriceMode mode) {
     final found = _reader.stable;
     setState(() {
-      _mode = mode;
-      if (found != null) _quantity = _startQuantity(_withMin(found));
+      _manual = mode;
+      final min = found == null ? null : _withMin(found).bulkMin;
+      if (mode == PriceMode.bulk && min != null && _quantity < min) {
+        _quantity = min;
+      }
     });
     _scheduleAuto();
+  }
+
+  /// Contador antes de adicionar: com o mínimo conhecido, a quantidade volta
+  /// a decidir o preço.
+  void _setQuantity(int quantity) {
+    final found = _reader.stable;
+    setState(() {
+      _quantity = quantity;
+      if (found != null && _withMin(found).bulkMin != null) _manual = null;
+    });
   }
 
   /// Leva a leitura ao carrinho (sozinho ou pelo botão). Mesmo produto com
@@ -316,7 +338,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
       _scan = ScanAdd(before: cart, item: item);
       _scanReading = r;
       _scanLock = _locks;
-      _addedMode = _mode;
+      _addedManual = _manual;
       _applied = null;
       _quantity = 1;
     });
@@ -332,7 +354,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     // não passam para o próximo travamento.
     _manualMin = null;
     _minFor = null;
-    _mode = PriceMode.retail;
+    _manual = null;
     _quantity = 1;
     _restartNoRead();
     _reader.retry();
@@ -353,38 +375,51 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     setState(() => _applied = result);
   }
 
+  /// Outro preço (Scanner-momento-outro-preco): tocar escolhe e fecha.
+  /// Trocar o preço atualiza a linha e volta a mirar; adicionar mais um
+  /// entra como item novo, com Desfazer. Cancelar descarta a leitura.
   void _resolve(ConflictChoice choice) {
     final scan = _scan!;
-    if (choice == ConflictChoice.keepCurrent) {
-      // Carrinho fica como está; a leitura nova é descartada.
+    if (choice != ConflictChoice.keepCurrent) {
+      _scan = scan.copyWith(choice: choice);
+      _apply();
+    }
+    if (choice != ConflictChoice.separate) {
       setState(() {
         _scan = null;
         _scanReading = null;
+        _applied = null;
       });
-    } else {
-      _scan = scan.copyWith(choice: choice);
-      _apply();
     }
     _scheduleAuto();
   }
 
-  /// Varejo ou atacado trocado depois de adicionar: refaz com o novo preço.
+  /// Varejo ou atacado tocado depois de adicionar: refaz com o novo preço.
+  /// Atacado abaixo do mínimo sobe a quantidade até ele.
   void _setAddedMode(PriceMode mode) {
-    _addedMode = mode;
     final scan = _scan;
-    if (scan != null) _setAddedQuantity(scan.item.quantity);
+    final min = _scanReading?.bulkMin;
+    if (scan == null) return;
+    _addedManual = mode;
+    final q = scan.item.quantity;
+    _reprice(mode == PriceMode.bulk && min != null && q < min ? min : q);
   }
 
   /// Contador da folha depois de adicionar: refaz a adição com outra
-  /// quantidade (o preço pode mudar no atacado).
+  /// quantidade; com o mínimo conhecido, ela volta a decidir o preço.
   void _setAddedQuantity(int quantity) {
+    if (_scanReading?.bulkMin != null) _addedManual = null;
+    _reprice(quantity);
+  }
+
+  void _reprice(int quantity) {
     final scan = _scan;
     final reading = _scanReading;
     if (scan == null || reading == null) return;
     _scan = scan.copyWith(
       item: scan.item.copyWith(
         quantity: quantity,
-        price: _priceFor(reading, quantity, _addedMode),
+        price: _priceFor(reading, quantity, _addedManual),
       ),
     );
     _apply();
@@ -509,6 +544,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
               locks: _locks,
               active: kind != _Sheet.none && kind != _Sheet.noRead,
               reading: kind == _Sheet.reading,
+              aiming: kind == _Sheet.none && _reader.camera != null,
             ),
           ),
           Positioned(
@@ -549,19 +585,22 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: TinoSpace.s16,
+                  // Não leu: a folha traz Digitar e a lanterna; a barra sai.
+                  if (kind != _Sheet.noRead)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: TinoSpace.s16,
+                      ),
+                      child: _Controls(
+                        torch: _reader.camera == null ? null : _reader.torch,
+                        onTorch: _reader.toggleTorch,
+                      ),
                     ),
-                    child: _Controls(
-                      torch: _reader.camera == null ? null : _reader.torch,
-                      onTorch: _reader.toggleTorch,
-                    ),
-                  ),
                   if (kind == _Sheet.none)
                     SizedBox(height: TinoSpace.s40 + bottomInset)
                   else ...[
-                    const SizedBox(height: TinoSpace.s12),
+                    if (kind != _Sheet.noRead)
+                      const SizedBox(height: TinoSpace.s12),
                     // Folha na aparência de Ajustes; o resto é escuro.
                     Theme(
                       data: _sheetThemes[sheetBrightness]!,
@@ -630,30 +669,33 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
         ValueKey('added-$_scanLock'),
         _addedBlocks(context, scan!, applied!),
       ),
-      // 03c: 8 s sem nenhum preço; some quando um preço aparece.
+      // Não leu (03c): 8 s sem nenhum preço; some quando um preço aparece.
       _Sheet.noRead => (
         const ValueKey('no-read'),
         [
-          const _Message(
-            title: 'Não deu pra ler o preço. Quer digitar?',
-            detail: 'Chegue mais perto, segure firme ou ligue a lanterna.',
+          _Message(
+            title: 'Não deu pra ler. Quer digitar?',
+            detail: 'Tente mais perto ou com a lanterna.',
+            onClose: _keepAiming,
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          Row(
             children: [
-              TinoButton.primary(
-                key: const ValueKey('no-read-type'),
-                label: 'Digitar preço',
-                icon: TinoIcons.keyboard,
-                expand: true,
-                onPressed: () => context.pop(const ScanTypeInstead()),
+              TinoRoundButton(
+                icon: TinoIcons.zap,
+                semanticLabel: _reader.torch ? 'Desligar lanterna' : 'Lanterna',
+                active: _reader.torch,
+                onPressed: _reader.camera == null ? null : _reader.toggleTorch,
               ),
-              const SizedBox(height: TinoSpace.s4),
-              TinoButton.text(
-                key: const ValueKey('no-read-retry'),
-                label: 'Continuar tentando',
-                expand: true,
-                onPressed: () => setState(_restartNoRead),
+              const SizedBox(width: TinoSpace.s12),
+              Expanded(
+                child: TinoButton.primary(
+                  key: const ValueKey('no-read-type'),
+                  label: 'Digitar',
+                  icon: TinoIcons.keyboard,
+                  size: TinoButtonSize.scan,
+                  expand: true,
+                  onPressed: () => context.pop(const ScanTypeInstead()),
+                ),
               ),
             ],
           ),
@@ -661,6 +703,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
       ),
     };
     return _SheetFrame(
+      onDismiss: kind == _Sheet.noRead ? _keepAiming : null,
       child: _Swap(
         id: key,
         child: Column(
@@ -676,18 +719,25 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     );
   }
 
-  /// Varejo ou atacado, só quando a etiqueta tem atacado.
-  Widget _priceToggle(
+  /// Varejo e atacado lado a lado, só quando a etiqueta tem atacado.
+  Widget _priceCards(
     TagReading r,
-    PriceMode selected,
+    int quantity,
+    PriceMode? manual,
     ValueChanged<PriceMode> onChanged,
-  ) => _PriceModeSelector(
-    retail: r.price!,
-    bulk: r.bulkPrice!,
-    bulkMin: r.bulkMin,
-    selected: selected,
-    onChanged: onChanged,
-  );
+  ) {
+    final mode = _modeFor(r, quantity, manual);
+    return _PriceCards(
+      retail: r.price!,
+      bulk: r.bulkPrice!,
+      bulkMin: r.bulkMin,
+      selected: mode,
+      savings: mode == PriceMode.bulk
+          ? bulkSavings(r.price!, r.bulkPrice!, quantity)
+          : null,
+      onChanged: onChanged,
+    );
+  }
 
   /// 2c+ · Leitura travada que ainda não entrou: adição direta desligada,
   /// por quilo ou sem nome.
@@ -701,34 +751,36 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     return [
       _ItemHeader(
         name: f.name,
-        detail: _detail(f, _mode),
+        detail: f.perKg
+            ? 'Preço por kg'
+            : _quantity > 1
+            ? '$_quantity × ${price.format()}'
+            : null,
         editLabel: 'Corrigir leitura',
         onEdit: () => context.pop(ScanRead(_chosen(f))),
       ),
-      TinoAmount(price.formatAmount(), size: TinoAmountSize.sheet),
-      if (f.bulkPrice != null) _priceToggle(f, _mode, _setMode),
+      TinoAmount(
+        (price * (direct ? _quantity : 1)).formatAmount(),
+        size: TinoAmountSize.sheet,
+      ),
+      if (f.bulkPrice != null) _priceCards(f, _quantity, _manual, _setMode),
       // Atacado lido sem o mínimo: campo vazio para digitar.
       if (read.bulkPrice != null && read.bulkMin == null)
         _MinField(
           key: ValueKey(read.price),
-          applied:
-              _mode == PriceMode.retail &&
-              f.bulkMin != null &&
-              _quantity >= f.bulkMin!,
           onChanged: (m) => setState(() {
             _manualMin = m;
             _minFor = read.price;
-            if (_mode == PriceMode.bulk && m != null) _quantity = m;
+            if (_manual == PriceMode.bulk && m != null && _quantity < m) {
+              _quantity = m;
+            }
             _scheduleAuto();
           }),
         ),
       Row(
         children: [
           if (direct) ...[
-            TinoQuantityStepper(
-              value: _quantity,
-              onChanged: (q) => setState(() => _quantity = q),
-            ),
+            TinoQuantityStepper(value: _quantity, onChanged: _setQuantity),
             const SizedBox(width: TinoSpace.s12),
           ],
           Expanded(
@@ -773,11 +825,12 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
         child: _ItemHeader(
           name: scan.item.name,
           detail: switch (scan.choice) {
-            ConflictChoice.useNew => 'Preço do carrinho atualizado',
+            ConflictChoice.useNew ||
+            ConflictChoice.replacePrice => 'Preço do carrinho atualizado',
             ConflictChoice.keepCurrent => null,
             ConflictChoice.separate => 'Somado como outro item',
             null when scan.item.quantity > 1 =>
-              '${applied.unitPrice.format()} cada',
+              '${scan.item.quantity} × ${applied.unitPrice.format()}',
             null => null,
           },
           editLabel: 'Editar item',
@@ -787,7 +840,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
       TinoAmount(total.formatAmount(), size: TinoAmountSize.sheet),
       // Depois de adicionar, troca o preço do item que entrou.
       if (reading?.bulkPrice != null)
-        _priceToggle(reading!, _addedMode, _setAddedMode),
+        _priceCards(reading!, scan.item.quantity, _addedManual, _setAddedMode),
       Row(
         children: [
           TinoQuantityStepper(
@@ -810,55 +863,112 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     ];
   }
 
-  /// Mesmo produto no carrinho com outro preço (o momento da planta fica
-  /// para a etapa 5).
+  /// Outro preço (Scanner-momento-outro-preco): o item já está no carrinho
+  /// com outro preço. Cada opção mostra como fica o total da compra.
   List<Widget> _conflictBlocks(BuildContext context, ScanAdd scan) {
     final conflict = scan.conflict!;
+    String totalWith(ConflictChoice choice) {
+      final total = scan.copyWith(choice: choice).apply()?.cart.total;
+      return total == null ? '' : 'Total fica ${total.format()}';
+    }
+
     return [
-      PriceConflictBlock(
-        name: conflict.name,
-        current: conflict.price,
-        next: scan.item.price,
-        nextLabel: 'Leitura nova',
+      _Message(
+        title: '${conflict.name} já está no carrinho',
+        detail:
+            'Antes ${conflict.price.format()}, '
+            'agora ${scan.item.price.format()}.',
       ),
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TinoButton.primary(
-            label: 'Atualizar para ${scan.item.price.format()}',
-            expand: true,
-            onPressed: () => _resolve(ConflictChoice.useNew),
+          _ChoiceRow(
+            key: const ValueKey('scan-conflict-new'),
+            icon: TinoIcons.sync,
+            title: 'Trocar pelo novo preço',
+            detail: totalWith(ConflictChoice.replacePrice),
+            onPressed: () => _resolve(ConflictChoice.replacePrice),
           ),
           const SizedBox(height: TinoSpace.s8),
-          TinoButton.outlined(
-            label: 'Manter ${conflict.price.format()}',
-            expand: true,
-            onPressed: () => _resolve(ConflictChoice.keepCurrent),
-          ),
-          TinoButton.text(
+          _ChoiceRow(
             key: const ValueKey('scan-conflict-separate'),
-            label: 'Somar como outro',
-            expand: true,
+            icon: TinoIcons.plus,
+            title: 'Adicionar mais um',
+            detail: totalWith(ConflictChoice.separate),
             onPressed: () => _resolve(ConflictChoice.separate),
           ),
         ],
       ),
+      TinoButton.text(
+        key: const ValueKey('scan-conflict-cancel'),
+        label: 'Cancelar',
+        muted: true,
+        expand: true,
+        onPressed: () => _resolve(ConflictChoice.keepCurrent),
+      ),
     ];
   }
+}
 
-  /// Linha de apoio do item lido: por kg ou o aviso do atacado.
-  String? _detail(TagReading r, PriceMode mode) {
-    if (r.perKg) return 'Preço por kg';
-    final min = r.bulkMin;
-    return switch ((r.bulkPrice, min)) {
-      (null, _) when mode == PriceMode.bulk =>
-        'Atacado não encontrado nesta etiqueta.',
-      (null, _) => null,
-      (_, final m?) when mode == PriceMode.retail && _quantity >= m =>
-        'Atacado aplicado a partir de $m un.',
-      (_, final m?) => 'Atacado a partir de $m un.',
-      _ => null,
-    };
+/// Opção em linha de 64: ícone `text-secondary`, título 15/600 e apoio,
+/// fundo `surface-soft`, raio 16.
+class _ChoiceRow extends StatelessWidget {
+  const _ChoiceRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.onPressed,
+  });
+  final IconData icon;
+  final String title;
+  final String detail;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return TinoPressable(
+      onPressed: onPressed,
+      scale: TinoPressScale.surface,
+      semanticLabel: '$title. $detail',
+      excludeSemantics: true,
+      builder: (context, pressed) => AnimatedContainer(
+        duration: const Duration(milliseconds: 100),
+        constraints: const BoxConstraints(minHeight: TinoSize.itemRow),
+        padding: const EdgeInsets.symmetric(
+          horizontal: TinoSpace.s16,
+          vertical: TinoSpace.s12,
+        ),
+        decoration: BoxDecoration(
+          color: pressed ? c.border : c.surfaceSoft,
+          borderRadius: BorderRadius.circular(TinoRadius.control),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: TinoSize.icon, color: c.textSecondary),
+            const SizedBox(width: TinoSpace.s12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TinoType.corpo
+                        .withColor(c.textPrimary)
+                        .weight(FontWeight.w600),
+                  ),
+                  Text(
+                    detail,
+                    style: TinoType.secundario.withColor(c.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -954,13 +1064,64 @@ class _Controls extends StatelessWidget {
 }
 
 /// Folha do scanner: raio 28, alça 36 × 5, respiro 8/20/32 e blocos a 16. A
-/// altura acompanha o conteúdo com a mola `cartao`.
-class _SheetFrame extends StatelessWidget {
-  const _SheetFrame({required this.child});
+/// altura acompanha o conteúdo com a mola `cartao`. Com [onDismiss], a
+/// folha segue o dedo pra baixo e, solta longe ou rápido, chama [onDismiss];
+/// senão volta ao lugar.
+class _SheetFrame extends StatefulWidget {
+  const _SheetFrame({required this.child, this.onDismiss});
   final Widget child;
+  final VoidCallback? onDismiss;
+
+  @override
+  State<_SheetFrame> createState() => _SheetFrameState();
+}
+
+class _SheetFrameState extends State<_SheetFrame>
+    with SingleTickerProviderStateMixin {
+  late final _drag = AnimationController.unbounded(vsync: this);
+
+  /// Distância (px) ou velocidade (px/s) que fecham ao soltar.
+  static const _dismissDistance = 80.0;
+  static const _dismissVelocity = 800.0;
+
+  @override
+  void dispose() {
+    _drag.dispose();
+    super.dispose();
+  }
+
+  void _end(double velocity) {
+    if (_drag.value > _dismissDistance || velocity > _dismissVelocity) {
+      _drag.value = 0;
+      widget.onDismiss?.call();
+      return;
+    }
+    _drag.animateWith(
+      TinoMotion.spring(TinoSprings.folha, _drag.value, 0, velocity),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final sheet = _frame(context);
+    if (widget.onDismiss == null) return sheet;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragUpdate: (d) =>
+          _drag.value = math.max(0, _drag.value + d.delta.dy),
+      onVerticalDragEnd: (d) => _end(d.velocity.pixelsPerSecond.dy),
+      onVerticalDragCancel: () => _end(0),
+      child: AnimatedBuilder(
+        animation: _drag,
+        child: sheet,
+        builder: (context, child) =>
+            Transform.translate(offset: Offset(0, _drag.value), child: child),
+      ),
+    );
+  }
+
+  Widget _frame(BuildContext context) {
+    final child = widget.child;
     final c = context.tino;
     final inset = MediaQuery.paddingOf(context).bottom;
     return Container(
@@ -1211,84 +1372,134 @@ class _RiseState extends State<_Rise> with TickerProviderStateMixin {
   );
 }
 
-/// Estado sem item: título e uma frase de apoio.
+/// Título 17/700 e uma frase de apoio; com [onClose], o X à direita.
 class _Message extends StatelessWidget {
-  const _Message({required this.title, required this.detail});
+  const _Message({required this.title, required this.detail, this.onClose});
   final String title;
   final String detail;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    return Column(
+    final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: TinoType.tituloSecao.withColor(c.textPrimary)),
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: TinoType.tituloSecao.withColor(c.textPrimary),
+          ),
+        ),
         const SizedBox(height: TinoSpace.s4),
         Text(detail, style: TinoType.secundario.withColor(c.textSecondary)),
+      ],
+    );
+    final close = onClose;
+    if (close == null) return text;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: text),
+        const SizedBox(width: TinoSpace.s12),
+        // O alvo de 48 avança sobre o respiro, como na planta.
+        Transform.translate(
+          offset: const Offset(TinoSpace.s12, -TinoSpace.s8),
+          child: TinoIconButton(
+            icon: TinoIcons.x,
+            semanticLabel: 'Fechar',
+            muted: true,
+            onPressed: close,
+          ),
+        ),
       ],
     );
   }
 }
 
-/// 3b · Varejo ou atacado: trilho `surface-soft` com 4 px de respiro, raio
-/// 14 (docs/design-scanner); opção ativa cheia em `action`. Rótulo pequeno
-/// em cima, preço embaixo. (O momento da planta fica para a etapa 5.)
-class _PriceModeSelector extends StatelessWidget {
-  const _PriceModeSelector({
+/// Varejo e atacado lado a lado (Scanner-momento-atacado): cartões de 76,
+/// raio 16, rótulo 11, preço 17/700 e a condição. O que vale fica em
+/// `action-soft` com o check; tocar no outro troca. Embaixo, quanto o
+/// atacado economiza.
+class _PriceCards extends StatelessWidget {
+  const _PriceCards({
     required this.retail,
     required this.bulk,
     required this.bulkMin,
     required this.selected,
+    required this.savings,
     required this.onChanged,
   });
   final Money retail;
   final Money bulk;
   final int? bulkMin;
   final PriceMode selected;
+  final Money? savings;
   final ValueChanged<PriceMode> onChanged;
 
-  static const _gap = TinoSpace.s4;
-  static const _radius = 14.0;
-  static const _height = TinoSize.inputHeight;
   static const _fade = Duration(milliseconds: 150);
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    Widget option(PriceMode mode, String label, Money price) {
+    final min = bulkMin;
+    Widget card(PriceMode mode, String label, Money price, String condition) {
       final active = mode == selected;
+      final ink = active ? c.actionSoftText : c.textPrimary;
       return Expanded(
         child: TinoPressable(
           onPressed: active ? () {} : () => onChanged(mode),
           selected: active,
-          semanticLabel: '$label, ${price.format()}',
+          semanticLabel: '$label, ${price.format()}, $condition',
           excludeSemantics: true,
           builder: (context, _) => AnimatedContainer(
             duration: _fade,
             curve: TinoCurves.easeOut,
-            height: _height,
+            constraints: const BoxConstraints(minHeight: 76),
+            padding: const EdgeInsets.symmetric(
+              horizontal: TinoSpace.s16,
+              vertical: TinoSpace.s12,
+            ),
             decoration: BoxDecoration(
-              color: active ? c.action : c.action.withValues(alpha: 0),
-              borderRadius: BorderRadius.circular(_radius - _gap),
+              color: active ? c.actionSoft : c.surfaceSoft,
+              borderRadius: BorderRadius.circular(TinoRadius.control),
             ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TinoType.caption
-                      .withColor(active ? c.onAction : c.textSecondary)
-                      .weight(FontWeight.w600),
+                SizedBox(
+                  height: TinoSize.iconCompact,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          label,
+                          style: TinoType.rotulo.withColor(ink),
+                        ),
+                      ),
+                      if (active)
+                        Icon(
+                          TinoIcons.circleCheck,
+                          size: TinoSize.iconCompact,
+                          fill: 1,
+                          color: ink,
+                        ),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: TinoSpace.s2),
                 Text(
                   price.format(),
                   maxLines: 1,
-                  style: TinoType.corpo
-                      .withColor(active ? c.onAction : c.textPrimary)
-                      .money,
+                  style: TinoType.tituloSecao.withColor(ink).money,
+                ),
+                const SizedBox(height: TinoSpace.s2),
+                Text(
+                  condition,
+                  style: TinoType.secundario.withColor(
+                    active ? ink : c.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -1297,57 +1508,70 @@ class _PriceModeSelector extends StatelessWidget {
       );
     }
 
+    final saved = savings;
     return Semantics(
-      label: 'Tipo de preço',
+      label: 'Preço',
       container: true,
-      child: Container(
-        padding: const EdgeInsets.all(_gap),
-        decoration: BoxDecoration(
-          color: c.surfaceSoft,
-          borderRadius: BorderRadius.circular(_radius),
-        ),
-        child: Row(
-          children: [
-            option(PriceMode.retail, 'Varejo', retail),
-            const SizedBox(width: _gap),
-            option(
-              PriceMode.bulk,
-              bulkMin == null ? 'Atacado' : 'Atacado · $bulkMin+ un',
-              bulk,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              card(
+                PriceMode.retail,
+                'Varejo',
+                retail,
+                min == null ? 'por unidade' : 'até ${min - 1} un',
+              ),
+              const SizedBox(width: TinoSpace.s8),
+              card(
+                PriceMode.bulk,
+                'Atacado',
+                bulk,
+                min == null ? 'mínimo não lido' : '$min un ou mais',
+              ),
+            ],
+          ),
+          if (saved != null) ...[
+            const SizedBox(height: TinoSpace.s8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: TinoSpace.s4),
+              child: Text(
+                '${saved.format()} a menos que no varejo.',
+                style: TinoType.secundario.withColor(c.textSecondary),
+              ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-/// "Atacado a partir de [__] un." com o número vazio até o usuário digitar.
+/// "Atacado a partir de [__] un." com o número vazio até o usuário digitar:
+/// a etiqueta tem atacado, mas o mínimo não foi lido.
 class _MinField extends StatelessWidget {
-  const _MinField({super.key, required this.applied, required this.onChanged});
-  final bool applied;
+  const _MinField({super.key, required this.onChanged});
   final ValueChanged<int?> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final style = TinoType.label.withColor(context.tino.textPrimary);
+    final style = TinoType.corpo.withColor(context.tino.textPrimary);
     return Row(
       children: [
-        Flexible(
-          child: Text(
-            applied ? 'Atacado aplicado a partir de' : 'Atacado a partir de',
-            style: style,
-          ),
-        ),
+        Flexible(child: Text('Atacado a partir de', style: style)),
         const SizedBox(width: TinoSpace.s8),
         SizedBox(
-          width: 64,
-          child: TextField(
+          width: 72,
+          child: TinoInput(
+            hint: '–',
+            money: true,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            maxLength: 3,
-            textAlign: TextAlign.center,
-            decoration: const InputDecoration(counterText: '', hintText: '–'),
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
             onChanged: (v) {
               final n = int.tryParse(v);
               onChanged(n == null || n < 1 ? null : n);
@@ -1370,9 +1594,13 @@ class _CameraLayer extends StatelessWidget {
     required this.locks,
     required this.active,
     required this.reading,
+    required this.aiming,
   });
   final CameraController? camera;
   final int locks;
+
+  /// 2a: mirando, sem folha: "Aponte pra etiqueta." abaixo do visor.
+  final bool aiming;
 
   /// Lendo ou com item na folha: visor em `action`; mirando, em branco.
   final bool active;
@@ -1419,6 +1647,25 @@ class _CameraLayer extends StatelessWidget {
                   opacity: reading ? 1 : 0,
                   duration: TinoMotion.reducedFade,
                   child: const _ReadingPill(),
+                ),
+              ),
+            ),
+          ),
+          // 2a: a dica fica 24 abaixo do visor enquanto mira.
+          Positioned(
+            left: TinoSpace.s16,
+            right: TinoSpace.s16,
+            top: visor.bottom + TinoSpace.s24,
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: aiming ? 1 : 0,
+                duration: TinoMotion.reducedFade,
+                child: Text(
+                  'Aponte pra etiqueta.',
+                  textAlign: TextAlign.center,
+                  style: TinoType.corpo
+                      .withColor(context.tino.textPrimary)
+                      .weight(FontWeight.w600),
                 ),
               ),
             ),

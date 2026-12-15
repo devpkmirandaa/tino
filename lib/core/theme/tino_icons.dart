@@ -30,6 +30,7 @@ abstract final class TinoIcons {
   static const IconData unlink = Symbols.link_off_rounded;
   static const IconData undo2 = Symbols.undo_rounded;
   static const IconData refresh = Symbols.refresh_rounded;
+  static const IconData sync = Symbols.sync_rounded;
   static const IconData progress = Symbols.progress_activity_rounded;
   static const IconData shoppingCart = Symbols.shopping_basket_rounded;
   static const IconData settings = Symbols.settings_rounded;

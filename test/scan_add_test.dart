@@ -51,6 +51,18 @@ void main() {
       expect(r.cart.items.length, 2);
     });
 
+    test('trocar pelo novo preço não muda a quantidade', () {
+      final r = ScanAdd(
+        before: before,
+        item: unit('n', 'Molho de tomate', 349),
+        choice: ConflictChoice.replacePrice,
+      ).apply()!;
+      final line = r.cart.items.first as UnitItem;
+      expect((line.id, line.price, line.quantity), ('a', Money(349), 2));
+      expect(r.cart.total, Money(349 * 2 + 2500));
+      expect(r.cart.items.length, 2);
+    });
+
     test('manter o atual descarta a leitura nova', () {
       final r = ScanAdd(
         before: before,

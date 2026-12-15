@@ -198,8 +198,8 @@ class TinoIconButton extends StatelessWidget {
 
 /// Botão redondo de 56 da barra de ação: fundo `surface-soft`, ícone 24
 /// `text-primary` (Digitar, Finalizar). Sempre com rótulo de acessibilidade.
-/// [danger]: ícone `danger-text` (Tirar do carrinho). [active]: ícone
-/// `action` preenchido (lanterna ligada).
+/// [danger]: ícone `danger-text` (Tirar do carrinho). [active]: fundo
+/// `action` e ícone `on-action` preenchido (lanterna ligada).
 class TinoRoundButton extends StatelessWidget {
   const TinoRoundButton({
     super.key,
@@ -229,7 +229,12 @@ class TinoRoundButton extends StatelessWidget {
         width: TinoSize.buttonHeight,
         height: TinoSize.buttonHeight,
         decoration: BoxDecoration(
-          color: pressed ? c.border : c.surfaceSoft,
+          color: switch ((active, pressed)) {
+            (true, true) => c.actionPressed,
+            (true, false) => c.action,
+            (false, true) => c.border,
+            (false, false) => c.surfaceSoft,
+          },
           shape: BoxShape.circle,
         ),
         child: Icon(
@@ -241,7 +246,7 @@ class TinoRoundButton extends StatelessWidget {
               : danger
               ? c.dangerText
               : active
-              ? c.action
+              ? c.onAction
               : c.textPrimary,
         ),
       ),
