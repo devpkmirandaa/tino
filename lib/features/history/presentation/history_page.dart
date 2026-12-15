@@ -137,6 +137,8 @@ class _Months extends StatelessWidget {
     final months = lastMonths(purchases, now);
     final month = months[selected];
     final list = purchasesIn(purchases, month.year, month.month);
+    // As barras alcançam 6 meses; o que é mais antigo segue embaixo.
+    final older = olderMonths(purchases, now);
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         TinoSpace.s16,
@@ -168,31 +170,60 @@ class _Months extends StatelessWidget {
             ),
           )
         else
-          ClipRRect(
-            borderRadius: BorderRadius.circular(TinoRadius.card),
-            child: ColoredBox(
-              color: c.surface,
-              child: Column(
-                children: [
-                  for (final (i, p) in list.indexed) ...[
-                    if (i > 0)
-                      Divider(
-                        height: 1,
-                        thickness: 1,
-                        indent: TinoSpace.s16,
-                        color: c.border,
-                      ),
-                    CartRowEntrance(
-                      key: ValueKey('history-row-${p.id}'),
-                      play: p.id == fresh,
-                      builder: (_) => _PurchaseRow(p, now: now),
-                    ),
-                  ],
-                ],
+          _PurchasesBlock(list, now: now, fresh: fresh),
+        for (final group in older) ...[
+          const SizedBox(height: TinoSpace.s24),
+          Padding(
+            padding: const EdgeInsets.only(left: TinoSpace.s4),
+            child: Semantics(
+              header: true,
+              child: Text(
+                group.label,
+                style: TinoType.tituloSecao.withColor(c.textPrimary),
               ),
             ),
           ),
+          const SizedBox(height: TinoSpace.s12),
+          _PurchasesBlock(group.purchases, now: now, fresh: fresh),
+        ],
       ],
+    );
+  }
+}
+
+/// Bloco `surface` de raio 24 com as compras, divisória a 16.
+class _PurchasesBlock extends StatelessWidget {
+  const _PurchasesBlock(this.purchases, {required this.now, this.fresh});
+  final List<FinishedPurchase> purchases;
+  final DateTime now;
+  final int? fresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tino;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(TinoRadius.card),
+      child: ColoredBox(
+        color: c.surface,
+        child: Column(
+          children: [
+            for (final (i, p) in purchases.indexed) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: TinoSpace.s16,
+                  color: c.border,
+                ),
+              CartRowEntrance(
+                key: ValueKey('history-row-${p.id}'),
+                play: p.id == fresh,
+                builder: (_) => _PurchaseRow(p, now: now),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

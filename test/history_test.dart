@@ -74,6 +74,25 @@ void main() {
       expect(barHeights(lastMonths(const [], now)), List.filled(6, 0));
     });
 
+    test('compras de antes das barras continuam alcançáveis, por mês', () {
+      // Só compras antigas: as barras ficam zeradas e a lista vem daqui.
+      final old = [
+        purchase(1, DateTime(2026, 3, 10)),
+        purchase(2, DateTime(2025, 12, 24)),
+        purchase(3, DateTime(2026, 3, 28)),
+        purchase(4, DateTime(2026, 5, 31, 23)),
+      ];
+      expect(barHeights(lastMonths(old, now)), List.filled(6, 0));
+      final groups = olderMonths(old, now);
+      expect(
+        [for (final g in groups) g.label],
+        ['Maio', 'Março', 'Dezembro de 2025'],
+      );
+      expect([for (final p in groups[1].purchases) p.id], [3, 1]);
+      // O primeiro mês das barras (junho) não se repete aqui.
+      expect(olderMonths([purchase(5, DateTime(2026, 6, 1))], now), isEmpty);
+    });
+
     test('compras do mês, mais recente primeiro', () {
       final list = purchasesIn(
         [

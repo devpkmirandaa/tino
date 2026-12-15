@@ -88,6 +88,42 @@ List<FinishedPurchase> purchasesIn(
       return c != 0 ? c : b.id.compareTo(a.id);
     });
 
+/// Bloco de um mês fora das barras.
+typedef MonthGroup = ({String label, List<FinishedPurchase> purchases});
+
+/// Compras de antes dos últimos [count] meses (as barras não alcançam),
+/// por mês, da mais recente para a mais antiga. Mês de outro ano leva o
+/// ano: "Março de 2025".
+List<MonthGroup> olderMonths(
+  Iterable<FinishedPurchase> purchases,
+  DateTime now, {
+  int count = 6,
+}) {
+  final start = DateTime(now.year, now.month - (count - 1));
+  final older =
+      [
+        for (final p in purchases)
+          if (p.finishedAt.isBefore(start)) p,
+      ]..sort((a, b) {
+        final c = b.finishedAt.compareTo(a.finishedAt);
+        return c != 0 ? c : b.id.compareTo(a.id);
+      });
+  final groups = <MonthGroup>[];
+  (int, int)? key;
+  for (final p in older) {
+    final at = p.finishedAt;
+    if (key != (at.year, at.month)) {
+      key = (at.year, at.month);
+      final label = at.year == now.year
+          ? monthName(at.month)
+          : '${monthName(at.month)} de ${at.year}';
+      groups.add((label: label, purchases: []));
+    }
+    groups.last.purchases.add(p);
+  }
+  return groups;
+}
+
 /// "Nenhuma compra", "1 compra", "3 compras".
 String purchaseCount(int n) => switch (n) {
   0 => 'Nenhuma compra',
