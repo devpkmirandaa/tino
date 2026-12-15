@@ -12,6 +12,7 @@ import '../application/shopping_controller.dart';
 import '../domain/budget.dart';
 import '../domain/finished_purchase.dart';
 import '../domain/money.dart';
+import 'budget_line.dart';
 import 'cart_removal.dart';
 import 'purchase_saved.dart';
 
@@ -162,7 +163,10 @@ class _FinishBodyState extends ConsumerState<_FinishBody> {
         ),
         if (line != null) ...[
           const SizedBox(height: TinoSpace.s8),
-          _BudgetLine(line),
+          BudgetLine(
+            line,
+            key: ValueKey(line.over ? 'finish-seal-over' : 'finish-seal'),
+          ),
         ],
         if (left != null) ...[
           const SizedBox(height: TinoSpace.s20),
@@ -190,37 +194,6 @@ class _FinishBodyState extends ConsumerState<_FinishBody> {
         _ConcludeButton(
           phase: _phase,
           onPressed: _phase == _Phase.idle ? _finish : null,
-        ),
-      ],
-    );
-  }
-}
-
-/// "R$ X abaixo do orçamento" com check em `action`; acima, alerta em
-/// `danger-text`.
-class _BudgetLine extends StatelessWidget {
-  const _BudgetLine(this.line);
-  final ({String text, bool over}) line;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.tino;
-    final color = line.over ? c.dangerText : c.actionSoftText;
-    return Row(
-      key: ValueKey(line.over ? 'finish-seal-over' : 'finish-seal'),
-      children: [
-        Icon(
-          line.over ? TinoIcons.circleAlert : TinoIcons.circleCheck,
-          fill: 1,
-          size: TinoSize.iconCompact,
-          color: line.over ? c.dangerText : c.action,
-        ),
-        const SizedBox(width: TinoSpace.s8),
-        Expanded(
-          child: Text(
-            line.text,
-            style: TinoType.corpo.withColor(color).weight(FontWeight.w600),
-          ),
         ),
       ],
     );

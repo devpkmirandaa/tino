@@ -18,6 +18,7 @@ FinishedPurchase purchase(
   List<int> prices = const [1000],
   Money? budget,
   String? listName,
+  String? place,
 }) => FinishedPurchase(
   id: id,
   finishedAt: at,
@@ -27,35 +28,64 @@ FinishedPurchase purchase(
   ]),
   budget: budget,
   listName: listName,
+  place: place,
 );
 
 void main() {
   final now = DateTime(2026, 11, 8, 15);
 
-  group('mês atual × anterior', () {
-    test('soma valor e conta compras de cada mês', () {
-      final r = monthComparison([
+  group('barras dos últimos 6 meses', () {
+    test('soma valor e conta compras de cada mês, do mais antigo ao atual', () {
+      final r = lastMonths([
         purchase(1, DateTime(2026, 11, 2), prices: [1000, 550]),
         purchase(2, DateTime(2026, 10, 28), prices: [18740]),
         purchase(3, DateTime(2026, 10, 21), prices: [6490]),
         purchase(4, DateTime(2025, 10, 21), prices: [999]),
+        purchase(5, DateTime(2026, 5, 31), prices: [100]),
       ], now);
-      expect(r.current.month, 11);
-      expect(r.current.total, const Money(1550));
-      expect(r.current.count, 1);
-      expect(r.previous.month, 10);
-      expect(r.previous.total, const Money(25230));
-      expect(r.previous.count, 2);
+      expect([for (final m in r) m.month], [6, 7, 8, 9, 10, 11]);
+      expect(r.last.total, const Money(1550));
+      expect(r.last.count, 1);
+      expect(r[4].total, const Money(25230));
+      expect(r[4].count, 2);
+      expect(r.first.count, 0);
+      expect(monthHeader(r[4]), 'Outubro · 2 compras');
+      expect(monthShort(r.last.month), 'nov');
     });
 
-    test('janeiro compara com dezembro do ano anterior', () {
-      final r = monthComparison([
+    test('virada de ano: janeiro vem depois de dezembro', () {
+      final r = lastMonths([
         purchase(1, DateTime(2026, 12, 30)),
       ], DateTime(2027, 1, 5));
-      expect((r.previous.year, r.previous.month), (2026, 12));
-      expect(r.previous.count, 1);
-      expect(r.current.count, 0);
-      expect(r.current.total, Money.zero);
+      expect([for (final m in r) (m.year, m.month)].sublist(4), [
+        (2026, 12),
+        (2027, 1),
+      ]);
+      expect(r[4].count, 1);
+      expect(r.last.total, Money.zero);
+    });
+
+    test('altura proporcional ao mês de maior gasto', () {
+      final r = lastMonths([
+        purchase(1, DateTime(2026, 11, 2), prices: [2000]),
+        purchase(2, DateTime(2026, 10, 2), prices: [4000]),
+      ], now);
+      expect(barHeights(r), [0, 0, 0, 0, 1, 0.5]);
+      expect(barHeights(lastMonths(const [], now)), List.filled(6, 0));
+    });
+
+    test('compras do mês, mais recente primeiro', () {
+      final list = purchasesIn(
+        [
+          purchase(1, DateTime(2026, 10, 21)),
+          purchase(2, DateTime(2026, 11, 8, 10)),
+          purchase(4, DateTime(2026, 10, 28)),
+          purchase(3, DateTime(2025, 10, 3)),
+        ],
+        2026,
+        10,
+      );
+      expect([for (final p in list) p.id], [4, 1]);
     });
 
     test('contagem de compras', () {
@@ -66,20 +96,6 @@ void main() {
   });
 
   group('lista do Histórico', () {
-    test('agrupa por mês, mais recente primeiro; outro ano leva o ano', () {
-      final groups = groupByMonth([
-        purchase(1, DateTime(2026, 10, 21)),
-        purchase(2, DateTime(2026, 11, 8, 10)),
-        purchase(3, DateTime(2025, 10, 3)),
-        purchase(4, DateTime(2026, 10, 28)),
-      ], now);
-      expect(
-        [for (final g in groups) g.label],
-        ['Novembro', 'Outubro', 'Outubro de 2025'],
-      );
-      expect([for (final p in groups[1].purchases) p.id], [4, 1]);
-    });
-
     test('Hoje, Ontem ou dia do mês, por dia de calendário', () {
       expect(purchaseDay(DateTime(2026, 11, 8, 0, 5), now), 'Hoje');
       expect(purchaseDay(DateTime(2026, 11, 7, 23, 59), now), 'Ontem');
@@ -92,7 +108,7 @@ void main() {
       );
     });
 
-    test('apoio: lista, senão orçamento, senão só os itens', () {
+    test('apoio: lista, senão mercado, senão só os itens', () {
       final at = DateTime(2026, 11, 2);
       expect(
         purchaseLine(
@@ -101,22 +117,14 @@ void main() {
             at,
             prices: [1, 2],
             listName: 'Compra do mês',
-            budget: const Money(1),
+            place: 'Mercado do bairro',
           ),
         ),
         '2 itens · Compra do mês',
       );
       expect(
-        purchaseLine(purchase(2, at, budget: const Money(5000))),
-        '1 item · dentro do orçamento',
-      );
-      expect(
-        purchaseLine(purchase(3, at, budget: const Money(1000))),
-        '1 item · dentro do orçamento',
-      );
-      expect(
-        purchaseLine(purchase(4, at, budget: const Money(999))),
-        '1 item · passou do orçamento',
+        purchaseLine(purchase(2, at, place: 'Mercado do bairro')),
+        '1 item · Mercado do bairro',
       );
       expect(
         purchaseLine(purchase(5, at, prices: List.filled(9, 1))),
@@ -126,19 +134,20 @@ void main() {
   });
 
   group('Resumo da compra', () {
-    test('título e subtítulo', () {
+    test('título, subtítulo e linha do total', () {
       final p = purchase(
         1,
-        DateTime(2026, 11, 3, 18),
+        DateTime(2026, 11, 8, 18),
         prices: List.filled(18, 100),
-        listName: 'Lista do mês',
+        listName: 'Compra do mês',
+        place: 'Mercado do bairro',
       );
-      expect(dayMonth(p.finishedAt, now), '3 de novembro');
-      expect(summarySubtitle(p), 'Terça · 18 itens · Lista do mês');
-      expect(
-        summarySubtitle(purchase(2, DateTime(2026, 11, 8))),
-        'Domingo · 1 item',
-      );
+      expect(dayMonth(p.finishedAt, now), '8 de novembro');
+      expect(summarySubtitle(p), 'Domingo · Mercado do bairro');
+      expect(summaryTotalLine(p), 'Total · 18 itens · Compra do mês');
+      final plain = purchase(2, DateTime(2026, 11, 3));
+      expect(summarySubtitle(plain), 'Terça');
+      expect(summaryTotalLine(plain), 'Total · 1 item');
       expect(dayMonth(DateTime(2025, 12, 24), now), '24 de dezembro de 2025');
     });
   });

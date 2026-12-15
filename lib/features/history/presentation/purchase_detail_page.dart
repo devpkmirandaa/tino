@@ -5,13 +5,16 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/tino_theme.dart';
 import '../../../core/widgets/tino_widgets.dart';
 import '../../shopping/application/shopping_controller.dart';
+import '../../shopping/domain/budget.dart';
 import '../../shopping/domain/finished_purchase.dart';
-import '../../shopping/presentation/budget_seal_chip.dart';
+import '../../shopping/presentation/budget_line.dart';
 import '../../shopping/presentation/cart_item_row.dart';
 import '../domain/history_summary.dart';
 
-/// Resumo da compra (design/telas/Resumo-compra.dc.html), somente leitura: data, "Você
-/// pagou" com selo do orçamento e mercado, e os itens (5 e "Ver os N").
+/// Resumo da compra (design/telas/Resumo-compra.dc.html), somente leitura:
+/// data e mercado, total em destaque com quanto ficou do orçamento, e os
+/// itens com o preço em coluna (os primeiros e "Ver os N itens"). Quilo
+/// mostra a conta na linha de baixo.
 class PurchaseDetailPage extends ConsumerStatefulWidget {
   const PurchaseDetailPage({super.key, required this.id});
   final int id;
@@ -40,6 +43,7 @@ class _PurchaseDetailState extends ConsumerState<PurchaseDetailPage> {
       ),
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Transform.translate(
               offset: const Offset(-TinoSpace.s12, 0),
@@ -53,7 +57,7 @@ class _PurchaseDetailState extends ConsumerState<PurchaseDetailPage> {
             if (purchase != null)
               Expanded(
                 child: Transform.translate(
-                  offset: const Offset(-TinoSpace.s8, 0),
+                  offset: const Offset(-TinoSpace.s8, TinoSpace.s8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -61,9 +65,10 @@ class _PurchaseDetailState extends ConsumerState<PurchaseDetailPage> {
                         header: true,
                         child: Text(
                           dayMonth(purchase.finishedAt, now),
-                          style: TinoType.tela.withColor(c.textPrimary),
+                          style: TinoType.tituloTela.withColor(c.textPrimary),
                         ),
                       ),
+                      const SizedBox(height: TinoSpace.s2),
                       Text(
                         summarySubtitle(purchase),
                         style: TinoType.secundario.withColor(c.textSecondary),
@@ -74,27 +79,25 @@ class _PurchaseDetailState extends ConsumerState<PurchaseDetailPage> {
               ),
           ],
         ),
-        const SizedBox(height: TinoSpace.s16),
+        const SizedBox(height: TinoSpace.s24),
         if (purchase != null) ...[
-          _PaidCard(purchase),
-          const SizedBox(height: TinoSpace.s16),
-          Text(
-            'Itens',
-            style: TinoType.caption
-                .withColor(c.textSecondary)
-                .weight(FontWeight.w600),
+          _TotalCard(purchase),
+          const SizedBox(height: TinoSpace.s24),
+          Padding(
+            padding: const EdgeInsets.only(left: TinoSpace.s4),
+            child: Semantics(
+              header: true,
+              child: Text(
+                'Itens',
+                style: TinoType.tituloSecao.withColor(c.textPrimary),
+              ),
+            ),
           ),
-          const SizedBox(height: TinoSpace.s8),
+          const SizedBox(height: TinoSpace.s12),
           _Items(
             purchase,
             limit: _all ? null : _preview,
             onShowAll: () => setState(() => _all = true),
-          ),
-          const SizedBox(height: TinoSpace.s24),
-          Text(
-            'Compras guardadas ficam como foram registradas.',
-            textAlign: TextAlign.center,
-            style: TinoType.caption.withColor(c.textSecondary),
           ),
         ] else if (!history.isLoading)
           Text(
@@ -106,58 +109,42 @@ class _PurchaseDetailState extends ConsumerState<PurchaseDetailPage> {
   }
 }
 
-/// "Você pagou" 40/48 + selo do orçamento + mercado, cada um só se houver.
-class _PaidCard extends StatelessWidget {
-  const _PaidCard(this.purchase);
+/// "Total · 18 itens · lista", valor 44 e a linha do orçamento.
+class _TotalCard extends StatelessWidget {
+  const _TotalCard(this.purchase);
   final FinishedPurchase purchase;
 
   @override
   Widget build(BuildContext context) {
     final c = context.tino;
-    final seal = budgetSeal(purchase.cart.total, purchase.budget);
-    final place = purchase.place;
-    return TinoCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: TinoSpace.s16,
-        vertical: TinoSpace.s24,
+    final line = finishBudgetLine(purchase.cart.total, purchase.budget);
+    return Container(
+      padding: const EdgeInsets.all(TinoSpace.s16),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(TinoRadius.card),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Você pagou',
+            summaryTotalLine(purchase),
             style: TinoType.secundario.withColor(c.textSecondary),
           ),
           const SizedBox(height: TinoSpace.s4),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
-              purchase.cart.total.format(),
+            alignment: Alignment.centerLeft,
+            child: TinoAmount(
+              purchase.cart.total.formatAmount(),
               key: const ValueKey('purchase-total'),
-              style: TinoType.total.withColor(c.textPrimary).money,
             ),
           ),
-          if (seal != null) ...[
+          if (line != null) ...[
             const SizedBox(height: TinoSpace.s8),
-            BudgetSealChip(
-              key: ValueKey(seal.over ? 'purchase-seal-over' : 'purchase-seal'),
-              seal: seal,
-              icon: TinoIcons.circleCheck,
-            ),
-          ],
-          if (place != null) ...[
-            const SizedBox(height: TinoSpace.s8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(TinoIcons.mapPin, size: 14, color: c.textSecondary),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    place,
-                    style: TinoType.caption.withColor(c.textSecondary),
-                  ),
-                ),
-              ],
+            BudgetLine(
+              line,
+              key: ValueKey(line.over ? 'purchase-seal-over' : 'purchase-seal'),
             ),
           ],
         ],
@@ -166,8 +153,8 @@ class _PaidCard extends StatelessWidget {
   }
 }
 
-/// Cartão de itens com a linha padrão do carrinho; com [limit], mostra só
-/// os primeiros e "Ver os N itens".
+/// Bloco de itens: nome 15/500, conta 13/500 e preço 15/600 em coluna;
+/// com [limit], mostra só os primeiros e "Ver os N itens".
 class _Items extends StatelessWidget {
   const _Items(this.purchase, {required this.limit, required this.onShowAll});
   final FinishedPurchase purchase;
@@ -180,36 +167,82 @@ class _Items extends StatelessWidget {
     final items = purchase.cart.items;
     final cut = limit != null && items.length > limit!;
     final shown = cut ? items.take(limit!) : items;
-    final divider = Divider(
-      height: TinoSize.borderWidth,
-      thickness: TinoSize.borderWidth,
-      color: c.border,
-    );
-    return TinoCard(
-      compact: true,
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, item) in shown.indexed) ...[
-            if (i > 0) divider,
-            TinoItemRow(
-              title: cartItemName(item),
-              titleMuted: item.unnamed,
-              subtitle: cartItemDetail(item),
-              price: item.total.format(),
-            ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(TinoRadius.card),
+      child: ColoredBox(
+        color: c.surface,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, item) in shown.indexed) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: TinoSpace.s16,
+                  color: c.border,
+                ),
+              MergeSemantics(
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 64),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: TinoSpace.s16,
+                    vertical: TinoSpace.s12,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              cartItemName(item),
+                              style: TinoType.corpo.withColor(
+                                item.unnamed ? c.textSecondary : c.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              cartItemDetail(item),
+                              style: TinoType.secundario.withColor(
+                                c.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: TinoSpace.s12),
+                      Text(
+                        item.total.format(),
+                        style: TinoType.preco.withColor(c.textPrimary),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            if (cut) ...[
+              Divider(height: 1, thickness: 1, color: c.border),
+              TinoPressable(
+                key: const ValueKey('purchase-show-all'),
+                scale: TinoPressScale.surface,
+                onPressed: onShowAll,
+                semanticLabel: 'Ver os ${items.length} itens',
+                excludeSemantics: true,
+                builder: (context, pressed) => Container(
+                  height: TinoSize.buttonHeight,
+                  alignment: Alignment.center,
+                  color: pressed ? c.surfaceSoft : null,
+                  child: Text(
+                    'Ver os ${items.length} itens',
+                    style: TinoType.corpo
+                        .withColor(c.textSecondary)
+                        .weight(FontWeight.w600),
+                  ),
+                ),
+              ),
+            ],
           ],
-          if (cut) ...[
-            divider,
-            TinoButton.text(
-              key: const ValueKey('purchase-show-all'),
-              label: 'Ver os ${items.length} itens',
-              expand: true,
-              onPressed: onShowAll,
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

@@ -864,7 +864,7 @@ class _SpentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.tino;
     final now = DateTime.now();
-    final month = monthComparison(history, now).current;
+    final month = lastMonths(history, now, count: 1).single;
     final last = history
         .map((p) => p.finishedAt)
         .reduce((a, b) => a.isAfter(b) ? a : b);

@@ -33,6 +33,7 @@ abstract final class TinoIcons {
   static const IconData sync = Symbols.sync_rounded;
   static const IconData radioOn = Symbols.radio_button_checked_rounded;
   static const IconData radioOff = Symbols.radio_button_unchecked_rounded;
+  static const IconData receipt = Symbols.receipt_long_rounded;
   static const IconData boxOn = Symbols.check_box_rounded;
   static const IconData boxOff = Symbols.check_box_outline_blank_rounded;
   static const IconData progress = Symbols.progress_activity_rounded;

@@ -23,7 +23,7 @@ enum ItemCategory {
 /// adição" (`added` no banco) passa a ser lida como [category].
 enum ListOrder {
   category('Por categoria', 'Agrupa como os corredores do mercado.'),
-  manual('Manual','Você arrasta cada item pra onde quiser.');
+  manual('Manual', 'Você arrasta cada item pra onde quiser.');
 
   const ListOrder(this.label, this.detail);
   final String label;
